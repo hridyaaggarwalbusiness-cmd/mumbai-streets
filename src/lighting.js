@@ -1,35 +1,107 @@
-const still=location.hash==='#still',renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+const still = location.hash === "#still",
+  renderer = new T.WebGLRenderer({
+    antialias: false,
+    alpha: false,
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: still,
+  });
 document.body.prepend(renderer.domElement);
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.065,176),rear=new T.PerspectiveCamera(32,2.68,.1,171);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.outputColorSpace=T.SRGBColorSpace;
-const hemi=new T.HemisphereLight(0xfff5eb,0xcdae91,1.04);hemi.color.set(0xc2d6ec);scene.add(hemi);
-const sun=new T.DirectionalLight(0xffd099,2.9),sunDir=new V(-.058,.204,-1).normalize();
-scene.add(sun,sun.target);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-17,right:17,top:16,bottom:-10,near:.2,far:112});
-sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.000095;sun.shadow.normalBias=.018;
-scene.background=new T.Color(0xf6dabc);scene.fog=new T.FogExp2(0xf4dfc4,.0095);
-const sky=new T.Mesh(new T.SphereGeometry(150,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{s:{value:sunDir}},vertexShader:`varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 ray;uniform vec3 s;
+const scene = new T.Scene(),
+  camera = new T.PerspectiveCamera(52, 1, 0.065, 176),
+  rear = new T.PerspectiveCamera(32, 2.68, 0.1, 171);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputColorSpace = T.SRGBColorSpace;
+const hemi = new T.HemisphereLight(0xfff5eb, 0xcdae91, 1.04);
+hemi.color.set(0xc2d6ec);
+scene.add(hemi);
+const sun = new T.DirectionalLight(0xffd099, 2.9),
+  sunDir = new V(-0.058, 0.204, -1).normalize();
+scene.add(sun, sun.target);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, {
+  left: -17,
+  right: 17,
+  top: 16,
+  bottom: -10,
+  near: 0.2,
+  far: 112,
+});
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.000095;
+sun.shadow.normalBias = 0.018;
+scene.background = new T.Color(0xf6dabc);
+scene.fog = new T.FogExp2(0xf4dfc4, 0.0095);
+const sky = new T.Mesh(
+  new T.SphereGeometry(150, 32, 20),
+  new T.ShaderMaterial({
+    side: T.BackSide,
+    depthWrite: false,
+    uniforms: { s: { value: sunDir } },
+    vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec3 ray;uniform vec3 s;
 void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
 vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
 c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
 gl_FragColor=vec4(c,1.);
 #include <encodings_fragment>
-}`}));
-sky.frustumCulled=false;scene.add(sky);
-const env=tex(1024,512,c=>{
- let grad=c.createLinearGradient(0,0,0,512);for(let [n,col]of [[0,'#83abce'],[.42,'#fff0cf'],[.5,'#fdd094'],[.51,'#716458'],[1,'#3e3932']])grad.addColorStop(n,col);
- c.fillStyle=grad;c.fillRect(0,0,1024,512);let r=rng(384);for(let i=0;i<1024;i+=24){
- let h=Math.pow(Math.abs(Math.cos(i*TAU/1024)),.75)*127*(.7+r()*.5);
- if(h<30)continue;c.fillStyle=['#75645b','#866f61','#645955','#c19668'][Math.floor(r()*4)];c.fillRect(i,260-h,24,h);
- for(let j=0;j<h-15;j+=17){c.fillStyle=r()<.35?'#eeb874':'#35383a';c.fillRect(i+3,244-j,16,10)}
- c.fillStyle='#f1dfbd';c.fillRect(i,238,24,4)
- }});
-env.mapping=T.EquirectangularReflectionMapping;scene.environment=env;
-const hdr=renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType;
-const rt=new T.WebGLRenderTarget(2,2,{type:hdr,depthTexture:new T.DepthTexture(2,2,T.UnsignedIntType)}),flat=new T.Scene(),quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
-const uniforms={lens:{value:1},pic:{value:rt.texture},zMap:{value:rt.depthTexture},stepUV:{value:new T.Vector2()},hi:{value:1},flare:{value:new V()}};
-flat.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
+}`,
+  }),
+);
+sky.frustumCulled = false;
+scene.add(sky);
+const env = tex(1024, 512, (c) => {
+  let grad = c.createLinearGradient(0, 0, 0, 512);
+  for (let [n, col] of [
+    [0, "#83abce"],
+    [0.42, "#fff0cf"],
+    [0.5, "#fdd094"],
+    [0.51, "#716458"],
+    [1, "#3e3932"],
+  ])
+    grad.addColorStop(n, col);
+  c.fillStyle = grad;
+  c.fillRect(0, 0, 1024, 512);
+  let r = rng(384);
+  for (let i = 0; i < 1024; i += 24) {
+    let h = Math.pow(Math.abs(Math.cos((i * TAU) / 1024)), 0.75) * 127 * (0.7 + r() * 0.5);
+    if (h < 30) continue;
+    c.fillStyle = ["#75645b", "#866f61", "#645955", "#c19668"][Math.floor(r() * 4)];
+    c.fillRect(i, 260 - h, 24, h);
+    for (let j = 0; j < h - 15; j += 17) {
+      c.fillStyle = r() < 0.35 ? "#eeb874" : "#35383a";
+      c.fillRect(i + 3, 244 - j, 16, 10);
+    }
+    c.fillStyle = "#f1dfbd";
+    c.fillRect(i, 238, 24, 4);
+  }
+});
+env.mapping = T.EquirectangularReflectionMapping;
+scene.environment = env;
+const hdr = renderer.extensions.has("EXT_color_buffer_float")
+  ? T.HalfFloatType
+  : T.UnsignedByteType;
+const rt = new T.WebGLRenderTarget(2, 2, {
+    type: hdr,
+    depthTexture: new T.DepthTexture(2, 2, T.UnsignedIntType),
+  }),
+  flat = new T.Scene(),
+  quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const uniforms = {
+  lens: { value: 1 },
+  pic: { value: rt.texture },
+  zMap: { value: rt.depthTexture },
+  stepUV: { value: new T.Vector2() },
+  hi: { value: 1 },
+  flare: { value: new V() },
+};
+flat.add(
+  new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms,
+      vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `
 varying vec2 v;
 uniform sampler2D pic,zMap;
 uniform vec2 stepUV;
@@ -70,4 +142,7 @@ void main(){
  gl_FragColor=vec4(c,1.);
  #include <encodings_fragment>
  gl_FragColor.rgb+=(n-.5)*.014;
-}`})));
+}`,
+    }),
+  ),
+);

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset=utf-8><title>Gulmohar Gully - Mumbai</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<script id="assets" type="application/json">/*ASSETS*/</script><style>
+*{box-sizing:border-box;user-select:none}body{margin:0;background:#141919;color:#fff8e0;font:500 13px Arial,sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+#load{position:absolute;inset:0;background:#141919;display:grid;place-content:center;text-align:center;letter-spacing:.19em;text-transform:uppercase}strong{color:#ffc367}#load b{font:italic 54px serif;text-transform:none;letter-spacing:-2px;margin:12px}#line{height:2px;background:linear-gradient(to right,#ffc060,#ff8743);transition:width .3s;margin:18px auto}
+#hud{pointer-events:none;position:absolute;inset:0;text-shadow:0 1px 4px #15120d}
+#hud>div{position:absolute;display:flex;align-items:center;gap:14px;background:#0d161acf;border:1px solid #ffefc72a;padding:12px 17px;border-radius:9px}
+#hud .brand{top:3vh;left:2vw;font:bold italic 21px serif}
+small{font:600 11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+#hud .right{top:3vh;right:2vw}#hud .drive{bottom:4vh;left:2vw}#hud .drive b{font:normal 32px Arial,sans-serif;font-variant-numeric:tabular-nums}
+#hud .keys{bottom:4vh;right:2vw;gap:9px;color:#f9efd9}kbd{font:bold 12px Arial,sans-serif;color:#ffc060}
+#track{width:120px;height:3px;background:#ffffff35;display:block;margin-top:6px}#progress{display:block;background:#ffc060;height:3px}
+#msg{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);padding:20px 32px;background:#0d161ae0;border-radius:10px;text-align:center;font:italic 28px serif;white-space:pre-line}
+#msg:empty{display:none}@media(max-width:850px){#hud .keys{display:none}#hud .brand{font-size:16px}#hud .brand small{display:none}}
+</style>
+<div id="hud"><div class="brand">Gulmohar Gully <small>Mumbai</small></div>
+<div class="right"><small id="cam">Chase</small><strong id="mode">PLAY</strong><span id="fps" hidden></span></div>
+<div class="drive"><b id="speed">0</b><small>km/h</small><span><small id="dist">0 / 600 m</small><i id="track"><i id="progress"></i></i></span></div>
+<div class="keys"><kbd>WASD / Arrows</kbd> Drive <kbd>1 2 3</kbd> View <kbd>C</kbd> Quality <kbd>V</kbd> Record <kbd>P</kbd> Pause <kbd>R</kbd> Reset <kbd>H</kbd> Hide</div></div>
+<div id="msg"></div>
+<div id="load"><strong>Mumbai &nbsp; - &nbsp; 600 m</strong><b>Gulmohar Gully</b><div id="line" style="width:3%"></div><small id="task">Opening the market</small></div>
+<script>/*LIB*/</script><script>
+'use strict';
+const el=id=>document.getElementById(id);
+function fail(e){window.failed=true;console.error(e.stack||e);el('load').style.display='grid';el('task').textContent=e.message||e}
+window.onerror=(m,f,l,c,e)=>fail(e||m);
+const IMG={},BIN={},data=JSON.parse(el('assets').textContent);
+async function start(){
+ await Promise.all(Object.entries(data).map(async ([file,src])=>{let [key,ext]=file.split('.');if(ext==='bin'){let s=atob(src),a=BIN[key]=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)}else{let im=IMG[key]=new Image();im.src='data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+src;await im.decode()}delete data[file]}));
+ /*CODE*/
+}
+start().catch(fail)
+</script></html>

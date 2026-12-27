@@ -1,0 +1,73 @@
+const still=location.hash==='#still',renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:still});
+document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.065,176),rear=new T.PerspectiveCamera(32,2.68,.1,171);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.outputColorSpace=T.SRGBColorSpace;
+const hemi=new T.HemisphereLight(0xfff5eb,0xcdae91,1.04);hemi.color.set(0xc2d6ec);scene.add(hemi);
+const sun=new T.DirectionalLight(0xffd099,2.9),sunDir=new V(-.058,.204,-1).normalize();
+scene.add(sun,sun.target);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-17,right:17,top:16,bottom:-10,near:.2,far:112});
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.000095;sun.shadow.normalBias=.018;
+scene.background=new T.Color(0xf6dabc);scene.fog=new T.FogExp2(0xf4dfc4,.0095);
+const sky=new T.Mesh(new T.SphereGeometry(150,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{s:{value:sunDir}},vertexShader:`varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 ray;uniform vec3 s;
+void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
+vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
+c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
+gl_FragColor=vec4(c,1.);
+#include <encodings_fragment>
+}`}));
+sky.frustumCulled=false;scene.add(sky);
+const env=tex(1024,512,c=>{
+ let grad=c.createLinearGradient(0,0,0,512);for(let [n,col]of [[0,'#83abce'],[.42,'#fff0cf'],[.5,'#fdd094'],[.51,'#716458'],[1,'#3e3932']])grad.addColorStop(n,col);
+ c.fillStyle=grad;c.fillRect(0,0,1024,512);let r=rng(384);for(let i=0;i<1024;i+=24){
+ let h=Math.pow(Math.abs(Math.cos(i*TAU/1024)),.75)*127*(.7+r()*.5);
+ if(h<30)continue;c.fillStyle=['#75645b','#866f61','#645955','#c19668'][Math.floor(r()*4)];c.fillRect(i,260-h,24,h);
+ for(let j=0;j<h-15;j+=17){c.fillStyle=r()<.35?'#eeb874':'#35383a';c.fillRect(i+3,244-j,16,10)}
+ c.fillStyle='#f1dfbd';c.fillRect(i,238,24,4)
+ }});
+env.mapping=T.EquirectangularReflectionMapping;scene.environment=env;
+const hdr=renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType;
+const rt=new T.WebGLRenderTarget(2,2,{type:hdr,depthTexture:new T.DepthTexture(2,2,T.UnsignedIntType)}),flat=new T.Scene(),quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+const uniforms={lens:{value:1},pic:{value:rt.texture},zMap:{value:rt.depthTexture},stepUV:{value:new T.Vector2()},hi:{value:1},flare:{value:new V()}};
+flat.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
+varying vec2 v;
+uniform sampler2D pic,zMap;
+uniform vec2 stepUV;
+uniform float hi,lens;
+uniform vec3 flare;
+float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99963068);}
+float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 film(vec3 v){return clamp((v*(2.51*v+.03))/(v*(2.43*v+.59)+.14),0.,1.);}
+void main(){
+ float d=depth(v),n=noise(gl_FragCoord.xy);
+ vec3 c=texture2D(pic,v).rgb;
+ float occ=0.;vec3 glow=vec3(0.);
+ if(hi>.5){
+ float coc=lens>2.5?smoothstep(5.6,12.2,d)*.004:(lens>1.5?smoothstep(18.,38.,d)*.0013:smoothstep(7.,20.,d)*.0017);
+ vec3 soft=c;
+ float angle=n*6.283;vec2 dir=vec2(cos(angle),sin(angle));
+ vec2 scale=stepUV*clamp(.32/(d*stepUV.y),4.,62.);
+ for(int i=0;i<16;i++){dir=mat2(-.7374,-.6755,.6755,-.7374)*dir;
+ float radius=(float(i)+.5)/16.;
+ vec2 off=dir*scale*radius;
+ soft+=texture2D(pic,v+dir*stepUV/stepUV.y*coc*sqrt(radius)).rgb;
+ float za=depth(v+off),zb=depth(v-off);
+ float m=.012*d+.006;
+ float a=smoothstep(m*.2,m*1.5,d-za)*(1.-smoothstep(.17,.64,d-za));
+ float b=smoothstep(m*.2,m*1.5,d-zb)*(1.-smoothstep(.17,.64,d-zb));
+ occ+=max(0.,a+b-.91)*.7+(a+b)*.16*smoothstep(-.04,.01,2.*d-za-zb);
+ vec3 br=texture2D(pic,v+dir*stepUV*radius*19.).rgb;glow+=max(br-1.,0.)*.008;
+ }
+ c=soft/17.;c*=1.-min(.56,occ*.064)*(1.-smoothstep(14.,42.,d));
+ c+=glow;
+ }
+ vec2 delta=(v-flare.xy)*vec2(stepUV.y/stepUV.x,1.);
+ c+=vec3(1.,.51,.18)*flare.z*.136*exp(-4.8*length(delta));
+ c*=1.02-.42*dot(v-.5,v-.5);
+ c=film(max(vec3(0.),c*.80));
+ c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,0.95);
+ c+=vec3(.002,.004,.008)*(1.-c);
+ gl_FragColor=vec4(c,1.);
+ #include <encodings_fragment>
+ gl_FragColor.rgb+=(n-.5)*.014;
+}`})));

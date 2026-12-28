@@ -146,7 +146,7 @@ function makeHailers(S) {
       p.gaze += (clamp(gaze, -0.84, 0.84) - p.gaze) * (1 - Math.exp(-dt * 8));
       const wave = waving && !i ? 0.76 + 0.24 * Math.sin(beat * 2) : 0;
       p.wave += (wave - p.wave) * (1 - Math.exp(-dt * 7));
-      const umbrella = wet() ? (approach && !i ? 1 - f * 0.3 : 1) : 0;
+      const umbrella = wet() ? 1 : 0;
       p.umbrella += (umbrella - p.umbrella) * (1 - Math.exp(-dt * 5));
       const walk = clamp(step / Math.max(0.001, dt), 0, 1);
       p.walk += (walk - p.walk) * (1 - Math.exp(-dt * 14));

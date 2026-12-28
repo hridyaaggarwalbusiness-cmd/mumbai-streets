@@ -86,7 +86,7 @@ function draw() {
     driver = view === 2;
   // The original side camera already supports either flank. Show the
   // boarding side at stops so the shell cannot conceal the footwork.
-  if (shift.ride && shift.phase!=="ON_TRIP") sideSign=-1;
+  if (shift.ride || shift.candidate && shift.candidate.from.z-z<7) sideSign=-1;
   else if (x < -0.36) sideSign = 1;
   else if (x > 0.36) sideSign = -1;
   for (let { block, detail, lo } of blocks) {
@@ -179,14 +179,18 @@ function draw() {
     rear.position.set(x, 1.64, -z + 0.84);
     rear.lookAt(x - heading * 4, 1.2, -z + 6);
     // A loaded auto sees its passengers in the existing rear-view mirror.
-    rear.aspect=shift.ride?2.44:2.68;
+    const loaded=shift.ride && !["REQUESTED","NEGOTIATING","COMPLETED"].includes(shift.phase);
+    rear.aspect=loaded?2.44:2.68;
+    rear.near=loaded?.83:.1;
     rear.updateProjectionMatrix();
-    if(shift.ride && !["REQUESTED","NEGOTIATING","COMPLETED"].includes(shift.phase)){
+    if(loaded){
+      hero.visible=true;
       rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));
     }
     renderer.setRenderTarget(reflection);
     renderer.render(scene, rear);
+    hero.visible=false;
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }

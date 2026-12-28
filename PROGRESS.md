@@ -4,6 +4,7 @@
 Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, exit and driver shifts to the existing offline 600 m game. Preserve the street, main cameras, driving, weather and quality modes. Keep one HTML download. See [weather history](docs/weather.md).
 
 ## Checkpoints
+- Round 3 fixes keep the canopy upright until folding, brace the hand on the doorway, lift the case above the knee, reflect the actual cab shell in the mirror, keep the same side through the ride, compact boarding controls and improve nearby rain reflections.
 - Round 3 captured in Chromium. Review flagged the rain canopy, rear mirror backdrop, contact at the step, overlaid controls and night lighting.
 - Round 2 adjusted the queue, a fold-out step, rain canopy clearance, passenger glances and the UPI placard. Short-street fare rates are visible. Fuel use now scales with distance, load and acceleration at two pump locations. Added passenger browser regressions.
 - Round 1 reviewed 25 screenshots and recorded footage. Adjusted the service-side camera selection, elbow and lap targets, driver turn and cash transfer, warm reflected light and dashboard legibility. Verified the previous integration checkpoint at b8b57e3.

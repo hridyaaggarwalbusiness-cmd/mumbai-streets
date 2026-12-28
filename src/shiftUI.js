@@ -23,6 +23,8 @@ function makeShiftUI(S){
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
   #shiftUI .right{grid-template-columns:minmax(0,1fr)}
+  #shiftUI.boarding .right{top:auto;bottom:4vh}
+  #shiftUI.boarding .card{width:auto;padding:.4em .8em}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
   #shiftUI[data-view="2"] .right{top:29%;width:min(30vw,19em);max-width:calc(100vw - 120px)}
   #shiftUI[data-view="2"] .right .card{font-size:.91em}
@@ -129,9 +131,10 @@ function makeShiftUI(S){
     }
     if(!r)return "";
     if((p==="REQUESTED"||p==="NEGOTIATING")&&!r.accepted)return request(r);
+    if(p==="BOARDING"&&!r.cancelled)return row(tag("Boarding · "+r.count)+button("cancel","Cancel","X"));
     if(r.cancelled)return tag("Ride cancelled")+big("Passengers leaving");
     if(p==="PAYMENT"){
-      return tag(r.payment==="upi"?"UPI · Processing":"Cash payment")+big(cash(r.total)+" + "+cash(r.tip)+" tip")+dim(r.payment==="upi"?"Waiting for confirmation…":"Received "+cash(r.tender)+(r.keepChange?" · Keep the change":" · Return "+cash(r.change)));
+      return tag(r.payment==="upi"?"UPI · Processing":"Cash payment")+big(cash(r.total)+" + "+cash(r.tip)+" tip")+dim(r.payment==="upi"?"Waiting for confirmation…":(S.age<1.96?"Offering ":"Received ")+cash(r.tender)+(r.keepChange?" · Keep the change":" · Return "+cash(r.change)));
     }
     if(p==="EXITING"||p==="ARRIVED")return tag(p==="EXITING"?"Passengers leaving":"Arrived")+big(r.to.name);
     const trip=p==="ON_TRIP";
@@ -149,6 +152,7 @@ function makeShiftUI(S){
     root.hidden=!S.hud&&!S.panel;
     if(root.hidden)return;
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
+    root.classList.toggle("boarding",S.phase==="BOARDING");
     if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
     const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
     if(root.dataset.dialog!==dialog)root.dataset.dialog=dialog;
@@ -160,7 +164,7 @@ function makeShiftUI(S){
     if(d.fuel<d.capacity*.18)a+=tile('<b class="alert">'+(d.fuel>0?"Low fuel":"Empty")+'</b>'+dim("Tab · Refuel"));
     const card=service(d,r);
     let b=card?tile(card,"card"):"";
-    if(S.notice||S.speech)b+=tile(S.notice?safe(S.notice):"“"+safe(S.speech)+"”","talk");
+    if(S.notice||S.speech && S.phase!=="BOARDING")b+=tile(S.notice?safe(S.notice):"“"+safe(S.speech)+"”","talk");
     if(S.summary)b+=receipt(S.summary);
     update(left,a);update(right,b);
   }

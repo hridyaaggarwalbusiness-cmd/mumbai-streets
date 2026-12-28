@@ -78,12 +78,14 @@ function makeWeather() {
             float low=sin(p.y*1.65+sin(p.x*3.1))+sin(3.6*p.x+.46*p.y)+.47*sin(5.*p.y+p.x*4.);
             float tracks=abs(abs(mod(p.x+2.,4.)-2.)-.78);
             float wet=smoothstep(-1.,.87,low+wave.x*6.-.6*exp(-tracks*tracks*12.));
-            uv+=wave*vec2(.069,.26)*(1.-.8*wet);
+            float ground=1.-smoothstep(1.,3.35,length(street.xz-beam.xy));
+            wet=mix(wet,max(wet,.59),ground);
+            uv+=wave*vec2(.069,.26)*(1.-.8*wet)*(1.-.68*ground);
             vec3 light=texture2D(puddleMap,uv).rgb;
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
             float cab=1.-smoothstep(.85,2.1,length(street.xz-beam.xy));
-            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet+.12*cab);
+            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet+.17*cab);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;

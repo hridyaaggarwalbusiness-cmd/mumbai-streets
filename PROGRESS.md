@@ -4,6 +4,7 @@
 Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, exit and driver shifts to the existing offline 600 m game. Preserve the street, main cameras, driving, weather and quality modes. Keep one HTML download. See [weather history](docs/weather.md).
 
 ## Checkpoints
+- Added hailing, routes, rider rig and shift controller. These modules remain unbundled until the other systems are connected. The playable HTML still matches the pre-passenger backup.
 - Verified original build e4b20cc, backed up as branch backup/pre-passengers-e4b20cc. Captured all nine camera and weather combinations before source edits.
 - Defined the shared ride state and seven [module interfaces](docs/passenger-interfaces.md). The route is a straight street with reverse and no turnaround. Use forward trips, safe stop zones and a return to the start between runs.
 - Running offline Chromium with CPU-only SwiftShader. Pre-upgrade at 960×540, eight frames per sample in Play, measured 0.45 FPS SUN, 0.47 FOG, 0.36 RAIN. No GPU is available to confirm 30 FPS on an ordinary laptop.

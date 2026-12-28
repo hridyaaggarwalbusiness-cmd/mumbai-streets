@@ -1,0 +1,150 @@
+// One party owns the passenger models until it leaves or hands them to boarding.
+function makeHailers(S) {
+  const served = new Set(), stopRadius = 2.3 + 1e-9;
+  let party = null, members = [], movement = 0, duration = 0;
+  S.leaving = false;
+  const wet = () => S.weather === 9;
+  const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function clear() {
+    party = S.candidate = null;
+    S.canStop = S.ready = S.leaving = false;
+    members = [];
+    movement = duration = 0;
+    S.anim.hide();
+  }
+  function reset() {
+    served.clear();
+    clear();
+  }
+  function available(stop) {
+    if (stop.terminal || served.has(stop.index)) return false;
+    // A stable sample per shift prevents an empty stop rerolling every frame.
+    // Every third pickup bay stays busy, even during quiet hours.
+    if (stop.index % 3 === 0 || [1, 4, 8].includes(stop.index) || wet()) return true;
+    const demand = rng((S.day + 97) * 3571 + stop.index * 11887);
+    return demand() < 0.79;
+  }
+  function waitFor(R) {
+    party = R;
+    members = Array.from({length: R.count}, (_, i) => {
+      const x = R.from.x - (i ? 1.02 : 0.45);
+      const z = -R.from.z + [0, 1.06, -1.11][i];
+      return {
+        x, z, y: 0, yaw: Math.atan2(S.x - x, -S.z - z), gaze: 0,
+        wave: 0, walk: 0, umbrella: +wet(), stride: i * 1.9,
+        startX: x, startZ: z,
+      };
+    });
+  }
+  function findParty() {
+    // tick resumes here after the other controller finishes dropping them off.
+    if (party && !S.leaving && served.has(party.from.index)) {
+      if (!party.cancelled) served.add(party.to.index);
+      clear();
+    }
+    if (party && S.z - party.from.z > 6) {
+      served.add(party.from.index);
+      clear();
+    }
+    if (party) return;
+    const stops = S.route.stops;
+    for (let i = 0; i < stops.length - 1; i++) {
+      const stop = stops[i], gap = stop.z - S.z;
+      if (gap > 44) break;
+      if (gap < -stopRadius || !available(stop)) continue;
+      const R = S.route.offer(stop);
+      if (R) {
+        waitFor(R);
+        return;
+      }
+      served.add(stop.index);
+    }
+  }
+  function dismiss() {
+    if (!party || S.leaving) return;
+    served.add(party.from.index);
+    S.leaving = true;
+    S.candidate = null;
+    S.canStop = S.ready = false;
+    movement = duration = 0;
+    for (const p of members) {
+      p.startX = p.x;
+      p.startZ = p.z;
+    }
+  }
+  function tick(dt) {
+    const approach = S.phase === 'REQUESTED' || S.phase === 'NEGOTIATING';
+    if (!approach && S.phase !== 'AVAILABLE') return;
+    S.candidate = null;
+    S.canStop = S.ready = false;
+    if (!approach && S.money?.data.active === false) {
+      if (party) clear();
+      return;
+    }
+    if (approach) {
+      if (!party) waitFor(S.ride);
+      served.add(party.from.index);
+    } else findParty();
+    if (!party) return;
+
+    const gap = party.from.z - S.z, leaving = S.leaving;
+    const waving = !approach && !leaving && gap >= -3.5 && gap <= (wet() ? 28 : 22);
+    if (waving) {
+      party.weather = S.weather;
+      S.candidate = party;
+      S.canStop = Math.abs(gap) <= stopRadius && S.x <= -0.45 && Math.abs(S.v) * 3.6 < 2;
+    }
+
+    // Move the whole triangular formation together so a late stop cannot
+    // send the front passenger through a companion on the way to the door.
+    const c = Math.cos(S.heading), s = Math.sin(S.heading);
+    const moving = leaving || approach;
+    const safe = leaving || (!S.doorBlocked && Math.abs(S.v) * 3.6 < 2);
+    if (moving && !duration) {
+      const speed = party.speed * (wet() ? 1.23 : 1);
+      for (const [i, p] of members.entries()) {
+        const dx = i ? -1.98 : -1.27, dz = [0.31, 1.17, -0.62][i];
+        p.endX = leaving ? -7.95 : S.x + dx * c - dz * s;
+        p.endZ = leaving ? -party.from.z + [0, 1.09, -1.14][i] : -S.z + dx * s + dz * c;
+        duration = Math.max(duration, Math.hypot(p.endX - p.startX, p.endZ - p.startZ) / speed);
+      }
+    }
+    if (moving && safe) movement += dt;
+    const delay = leaving ? 0.37 : 0.14;
+    const t = clamp((movement - delay) / Math.max(0.01, duration), 0, 1);
+    // Short acceleration and braking ramps with a steady walking section.
+    const f = t < 0.1 ? t * t / 0.18 : t > 0.9 ? 1 - (1 - t) ** 2 / 0.18 : (t - 0.05) / 0.9;
+    for (const [i, p] of members.entries()) {
+      let step = 0;
+      if (moving) {
+        const nx = p.startX + (p.endX - p.startX) * f;
+        const nz = p.startZ + (p.endZ - p.startZ) * f;
+        step = Math.hypot(nx - p.x, nz - p.z);
+        p.x = nx;
+        p.z = nz;
+        p.y = 0.15 * clamp((-p.x - 5.35) / 0.3, 0, 1);
+        p.stride += step * 5.6;
+      }
+      const beat = S.clock * 1.48 + i * 2.3 + party.seed % 31;
+      const look = Math.atan2(S.x - p.x, -S.z - 0.32 - p.z);
+      const scanning = !waving && !moving;
+      let facing = scanning ? 0.83 + 0.26 * Math.sin(beat * 0.55) : look;
+      if (moving && (leaving || t < 0.91)) {
+        facing = Math.atan2(p.endX - p.startX, p.endZ - p.startZ);
+      }
+      p.yaw += clamp(angle(facing - p.yaw), -dt * 6, dt * 6);
+      const gaze = leaving ? 0 : scanning ? 0.39 * Math.sin(beat) : angle(look - p.yaw);
+      p.gaze += (clamp(gaze, -0.84, 0.84) - p.gaze) * (1 - Math.exp(-dt * 8));
+      const wave = waving && !i ? 0.76 + 0.24 * Math.sin(beat * 2) : 0;
+      p.wave += (wave - p.wave) * (1 - Math.exp(-dt * 7));
+      const umbrella = wet() ? (approach && !i ? 1 - f * 0.3 : 1) : 0;
+      p.umbrella += (umbrella - p.umbrella) * (1 - Math.exp(-dt * 5));
+      const walk = clamp(step / Math.max(0.001, dt), 0, 1);
+      p.walk += (walk - p.walk) * (1 - Math.exp(-dt * 14));
+      S.anim.pose(party, i, p);
+    }
+    S.ready = approach && safe && movement >= duration + delay + 0.2;
+    if (leaving && t === 1) clear();
+  }
+  return {tick, dismiss, reset};
+}

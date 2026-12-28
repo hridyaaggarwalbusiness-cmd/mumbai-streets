@@ -67,17 +67,56 @@ function update(dt) {
   z = clamp(z + v * Math.cos(heading) * dt, 0, 600);
   if (z === 600 || (z === 0 && v < 0)) v = 0;
   } else v=0;
-  alignCab();
+  moveTraffic(dt);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
   if (z === 600 && !shift.ride) el("msg").innerText = "600 m  ·  Market complete\nR to restart";
 }
-function alignCab(){
-  const bob=Math.sin(z*2.4)*.008 + Math.sin(z*.93)*.008;
-  hero.position.set(x, bob*.32, -z);
-  hero.rotation.set(0,-heading,-turn*v*.002);
-  hero.updateMatrixWorld(true);
+// The exterior has one-sided canvas panels. A lined interior frames the rear
+// window from inside, with a gap for a view of following traffic.
+const lining=group(hero);
+box(lining,0x30282b,0,1.014,1.142,1.29,.343,.039);
+box(lining,0x1d1c24,0,1.553,1.142,1.29,.235,.039);
+for(const side of [-1,1]){
+  box(lining,0x282327,.487*side,1.31,1.142,.324,.258,.039);
+  box(lining,0x232227,.617*side,1.33,.792,.032,.62,.72);
 }
+bake(lining);
+lining.visible=false;
+// Follow the original lane schedule. Traffic approaching the service door
+// brakes behind the stopped auto. Queue behind a slower vehicle in that lane.
+function moveTraffic(dt){
+  const length=u=>u.n===0?5.05:u.n===1?3.66:1;
+  for(const u of vehicles){
+    if(!dt){u.offset=0;u.speed=u.dir===1?9:6.5;}
+    if(u.dir===1 && dt){
+      const here=-u.g.position.z;
+      let gap=z>here && x<-.1 ? z-here-length(u)-2.75 : Infinity;
+      for(const other of vehicles){
+        if(other.dir<0)continue;
+        const d=-other.g.position.z-here;
+        if(d>0&&d<23)gap=Math.min(gap,d-length(u)-length(other)-1.8);
+      }
+      const target=Math.min(9,Math.max(0,gap*1.06));
+      u.speed+=clamp(target-u.speed,-6.7*dt,2.65*dt);
+      u.offset+=(9-u.speed)*dt;
+    }
+  }
+  for(const u of vehicles){
+    const {g,n,dir,z:start}=u;
+    const dz=mod(start+time*dir*(dir===1?9:6.5)-u.offset+55,753)-55-z;
+    u.inRange=dz>-44&&dz<100;
+    const lane=dir===1?-2.65:1.84;
+    g.position.set(lane+.14*Math.sin(start+time*.4),0,-dz-z);
+    // Keep a clear passing line for oncoming traffic and vehicles being overtaken.
+    if(Math.abs(dz)<9 && (dir<0 || dz>=0 && v>u.speed)){
+      const delta=lane-x;
+      g.position.x+=Math.sign(delta||1)*Math.max(0,(n<2?2.15:1.37)-Math.abs(delta))*
+        clamp((9-Math.abs(dz))/5,0,1);
+    }
+  }
+}
+moveTraffic(0);
 function draw() {
   shift.render();
   curtains(0);
@@ -108,22 +147,9 @@ function draw() {
       g.userData.walk(time * 5.35 + start);
     }
   }
-  for (let { g, dir, n, z: start } of vehicles) {
-    let dz = mod(start + time * dir * (dir === 1 ? 9 : 6.5) + 55, 753) - 55 - z;
-    g.visible = dz > -44 && dz < 100;
-    if (g.visible) {
-      let lane = dir === 1 ? -2.65 : 1.84;
-      g.position.set(lane + 0.14 * Math.sin(start + time * 0.4), 0, -dz - z);
-      if (dz < 8 && dz > -8) {
-        let delta = lane - x;
-        g.position.x +=
-          Math.sign(delta || 1) *
-          Math.max(0, (n < 2 ? 2.15 : 1.37) - Math.abs(delta)) *
-          clamp((8 - Math.abs(dz)) / 4, 0, 1);
-      }
-      if (side && Math.abs(dz) < 4.8 && (g.position.x - x) * sideSign > 0) g.visible = false;
-    }
-  }
+  // Culling belongs only to this render pass, never to collision detection.
+  for(const {g,inRange} of vehicles)
+    g.visible=inRange && !(side && Math.abs(g.position.z+z)<4.8 && (g.position.x-x)*sideSign>0);
   birds.forEach((b, i) => {
     let gap = mod((morning ? 14 : 8.6) + i * 0.27 - z + 15, 69) - 15,
       lift = Math.max(0, 7 - gap),
@@ -173,7 +199,6 @@ function draw() {
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = true;
   weather.draw(driver);
-  shift.traffic();
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.set(x, 1.64, -z + 0.84);
@@ -184,13 +209,14 @@ function draw() {
     rear.near=loaded?.83:.1;
     rear.updateProjectionMatrix();
     if(loaded){
-      hero.visible=true;
+      hero.visible=lining.visible=true;
+      hero.updateMatrixWorld();
       rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));
     }
     renderer.setRenderTarget(reflection);
     renderer.render(scene, rear);
-    hero.visible=false;
+    hero.visible=lining.visible=false;
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
@@ -214,6 +240,7 @@ function reset() {
   paused = false;
   keys = {};
   el("msg").textContent = "";
+  moveTraffic(0);
   shift.resetRun();
   mirrorTick=0;
 }
@@ -319,7 +346,7 @@ function frame(now) {
     if (total > 1.25) {
       let rate = ticks / total;
       el("fps").textContent = Math.round(rate) + " FPS";
-      if (!cinema && !paused && !shift.panel && z < 600 && ticks > 1) {
+      if (!cinema && !paused && !shift.panel && z < 600 && ticks > 0 && delta>0 && delta<6) {
         let s = clamp(scale + (rate < 32 ? -0.1 : rate > 47 ? 0.05 : 0), 0.56, 1);
         if (Math.abs(s - scale) > 0.01) {
           scale = s;

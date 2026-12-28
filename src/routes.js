@@ -32,9 +32,9 @@ function makeRoute(S) {
   function offer(from) {
     if (!from || from.terminal) return null;
     const data = S.money.data, day = data.day ?? S.day;
-    const i = from.index, first = i === 0, solo = i === 1 || i === 4;
+    const i = from.index, first = day === 1 && data.completed < 2 && i === 0, solo = day === 1 && data.completed < 2 && (i === 1 || i === 4);
     // Re-evaluating a hailer or changing camera cannot reroll their offer.
-    const seed = Math.imul((day * 8191) ^ ((i + 1) * 104729), 2654435761) >>> 0;
+    const seed = Math.imul((day * 8191) ^ ((i + 1) * 104729) ^ (data.completed>1 ? data.completed*613 : 0), 2654435761) >>> 0;
     const random = rng(seed);
     const pick = (choices) => choices[Math.floor(random() * choices.length)];
     const premium = data.reputation >= 60 && data.rating >= 4 && i >= 5 &&

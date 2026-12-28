@@ -111,11 +111,11 @@ function makeFare(S) {
     const bars = [[8,0,62,14],[63,8,14,49],[63,64,14,49],[8,107,62,14],
                   [0,64,14,49],[0,8,14,49],[8,54,62,14]];
     const digits = amount.toFixed(2);
-    let x = (512 - ((digits.length - 1) * 91 + 16)) / 2 + 7;
+    let x = (512 - ((digits.length - 1) * 91 + 28)) / 2 + 7;
     for (const digit of digits) {
       if (digit === ".") {
-        c.fillRect(x - 7, 176, 14, 14);
-        x += 16;
+        c.fillStyle="#ffe2a0";c.fillRect(x-6,166,23,24);c.fillStyle="#ff8236";
+        x += 28;
         continue;
       }
       bars.forEach(([left, top, w, h], i) => {

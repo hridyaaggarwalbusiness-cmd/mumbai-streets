@@ -108,6 +108,7 @@ function makeRiders(S) {
     for(let i=0;i<3;i++) {
       const a=cast[i], pool=(i===0?R.female:i===1?!R.female:R.female)?female:male;
       a.root.visible=false;
+      a.poseTime=-1; a.pending=null;
       a.rig=skeleton(pool[(n+i)%pool.length]);
       a.body.geometry=a.rig.g;
       a.carry=i===R.count-1 && R.luggage!=="none";
@@ -154,7 +155,7 @@ function makeRiders(S) {
     a.shadow.visible=inside<.66;
     a.shadow.scale.setScalar(1-.68*inside);
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.53*duck+seated*(.116+.041*breathe+.069*Math.sin(1.5*t)+.026*i
+    const lean=.58*duck+seated*(.116+.041*breathe+.069*Math.sin(1.5*t)+.026*i
         +Math.min(1,Math.abs(S.v)/10)*(.045*Math.sin(3*t)-.073)
         +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
       sway=(.013+.024*seated)*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
@@ -230,6 +231,19 @@ function makeRiders(S) {
           a.ribs.scale.set(.06+.94*open,1.01+.21*(1-open),.06+.94*open);
         }
       }
+      // Constrain the elbow and wrist independently, including the
+      // reversed rail reach while climbing down.
+      if(action>0){
+        const limit=(end,start,len)=>{
+          const delta=end.clone().sub(start);
+          if(delta.lengthSq()>len*len)end.copy(start).add(delta.setLength(len));
+        };
+        limit(B,A,shoulder.distanceTo(elbow)*1.12);
+        limit(C,B,elbow.distanceTo(palm)*1.13);
+        if(s>0){
+          a.note.position.copy(C);a.phone.position.copy(C);
+        }else if(a.carry)a.luggage.position.copy(C);
+      }
       parts.push({...joints,upper:aim(shoulder,elbow,A,B),lower:aim(elbow,palm,B,C),action,planted});
     }
     const at=body.geometry.attributes.position,out=at.array,
@@ -264,10 +278,10 @@ function makeRiders(S) {
   function pose(R,i,P) {
     assign(R);
     cast[i].start={...P};
-    render(cast[i],i,P);
+    cast[i].pending=cast[i].start;
   }
   function hide() {
-    for(const root of actors)root.visible=false;
+    for(const a of cast){a.root.visible=false;a.pending=null;}
     current=plan=null;
   }
   function world(x,z) {
@@ -335,10 +349,29 @@ function makeRiders(S) {
         P.stride=distance*5.6;
         P.umbrella=smooth(elapsed,.12,.78);
       }
-      render(a,i,P);
+      a.pending=P;
     }
     return done&&(boarding||exiting);
   }
   for(let i=0;i<3;i++)props(i);
-  return {pose,hide,tick,actors};
+  // Consume only the latest pose after physics. Always follow the moving
+  // cab, even if distant gait or seated skinning runs at a lower rate.
+  function flush(){
+    for(let i=0;i<cast.length;i++){
+      const a=cast[i],p=a.pending;
+      if(!p)continue;
+      a.pending=null;
+      const far=Math.abs(p.z+S.z)>15, seated=S.phase==="ON_TRIP";
+      const interval=far?.1:seated?1/30:0;
+      if(a.posePhase!==S.phase || a.sky!==S.weather || S.clock-a.poseTime+1e-6>=interval){
+        render(a,i,p);
+        a.poseTime=S.clock; a.sky=S.weather; a.posePhase=S.phase;
+        a.offset=a.root.position.y-p.y;
+      }else{
+        a.root.position.set(p.x,p.y+a.offset,p.z);
+        a.root.rotation.y=p.yaw;
+      }
+    }
+  }
+  return {pose,hide,tick,actors,flush};
 }

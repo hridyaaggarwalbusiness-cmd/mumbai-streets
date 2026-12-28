@@ -7,7 +7,7 @@ function makeShift() {
     distance:0, accel:0, lateral:0, blocked:false, doorBlocked:false, danger:false, hit:false,
     say(text,seconds=3){ S.speech=text; speechEnd=S.clock+seconds; },
     toast(text,seconds=3){ S.notice=text; noticeEnd=S.clock+seconds; dirty=true; },
-    change, action, tick, render, resetRun, sync, traffic, locked
+    change, action, tick, render, resetRun, sync, locked
   };
   let speechEnd=0, noticeEnd=0, summaryEnd=0, previousHit=false;
   const receive=makeDriverGesture(S);
@@ -140,20 +140,11 @@ function makeShift() {
     previousHit=false;
     sync();
   }
-  // Reserve the kerb for passengers. Existing left-lane traffic eases out to pass.
-  function traffic(){
-    if(!(S.candidate||S.ride||S.leaving))return;
-    for(const {g,dir} of vehicles){
-      if(!g.visible||dir<0)continue;
-      const gap=Math.abs(g.position.z+z);
-      if(gap<15)g.position.x+=Math.max(0,x+1.62-g.position.x)*clamp((15-gap)/9,0,1);
-    }
-  }
   function nearby(){
     let hit=false;
     S.doorBlocked=S.blocked=S.danger=false;
-    for(const {g,n,dir} of vehicles){
-      if(!g.visible)continue;
+    for(const {g,n,dir,inRange} of vehicles){
+      if(!inRange)continue;
       const dx=g.position.x-x, dz=-g.position.z-z, nose=n===0?5.05:n===1?3.66:1;
       const clearance=(n<2?1.15:.31)+.66;
       if(Math.abs(dx)<clearance+.33 && dz>0 && dz<nose+8)S.blocked=true;
@@ -224,6 +215,7 @@ function makeShift() {
   function render(){
     sync();
     S.route.render();
+    S.anim.flush();
     receive();
     S.fare.render();
     S.ui.render();

@@ -4163,6 +4163,7 @@ function makeRiders(S) {
     for(let i=0;i<3;i++) {
       const a=cast[i], pool=(i===0?R.female:i===1?!R.female:R.female)?female:male;
       a.root.visible=false;
+      a.poseTime=-1; a.pending=null;
       a.rig=skeleton(pool[(n+i)%pool.length]);
       a.body.geometry=a.rig.g;
       a.carry=i===R.count-1 && R.luggage!=="none";
@@ -4209,7 +4210,7 @@ function makeRiders(S) {
     a.shadow.visible=inside<.66;
     a.shadow.scale.setScalar(1-.68*inside);
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.53*duck+seated*(.116+.041*breathe+.069*Math.sin(1.5*t)+.026*i
+    const lean=.58*duck+seated*(.116+.041*breathe+.069*Math.sin(1.5*t)+.026*i
         +Math.min(1,Math.abs(S.v)/10)*(.045*Math.sin(3*t)-.073)
         +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
       sway=(.013+.024*seated)*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
@@ -4285,6 +4286,19 @@ function makeRiders(S) {
           a.ribs.scale.set(.06+.94*open,1.01+.21*(1-open),.06+.94*open);
         }
       }
+      // Constrain the elbow and wrist independently, including the
+      // reversed rail reach while climbing down.
+      if(action>0){
+        const limit=(end,start,len)=>{
+          const delta=end.clone().sub(start);
+          if(delta.lengthSq()>len*len)end.copy(start).add(delta.setLength(len));
+        };
+        limit(B,A,shoulder.distanceTo(elbow)*1.12);
+        limit(C,B,elbow.distanceTo(palm)*1.13);
+        if(s>0){
+          a.note.position.copy(C);a.phone.position.copy(C);
+        }else if(a.carry)a.luggage.position.copy(C);
+      }
       parts.push({...joints,upper:aim(shoulder,elbow,A,B),lower:aim(elbow,palm,B,C),action,planted});
     }
     const at=body.geometry.attributes.position,out=at.array,
@@ -4319,10 +4333,10 @@ function makeRiders(S) {
   function pose(R,i,P) {
     assign(R);
     cast[i].start={...P};
-    render(cast[i],i,P);
+    cast[i].pending=cast[i].start;
   }
   function hide() {
-    for(const root of actors)root.visible=false;
+    for(const a of cast){a.root.visible=false;a.pending=null;}
     current=plan=null;
   }
   function world(x,z) {
@@ -4390,12 +4404,31 @@ function makeRiders(S) {
         P.stride=distance*5.6;
         P.umbrella=smooth(elapsed,.12,.78);
       }
-      render(a,i,P);
+      a.pending=P;
     }
     return done&&(boarding||exiting);
   }
   for(let i=0;i<3;i++)props(i);
-  return {pose,hide,tick,actors};
+  // Consume only the latest pose after physics. Always follow the moving
+  // cab, even if distant gait or seated skinning runs at a lower rate.
+  function flush(){
+    for(let i=0;i<cast.length;i++){
+      const a=cast[i],p=a.pending;
+      if(!p)continue;
+      a.pending=null;
+      const far=Math.abs(p.z+S.z)>15, seated=S.phase==="ON_TRIP";
+      const interval=far?.1:seated?1/30:0;
+      if(a.posePhase!==S.phase || a.sky!==S.weather || S.clock-a.poseTime+1e-6>=interval){
+        render(a,i,p);
+        a.poseTime=S.clock; a.sky=S.weather; a.posePhase=S.phase;
+        a.offset=a.root.position.y-p.y;
+      }else{
+        a.root.position.set(p.x,p.y+a.offset,p.z);
+        a.root.rotation.y=p.yaw;
+      }
+    }
+  }
+  return {pose,hide,tick,actors,flush};
 }
 
 function makeRoute(S) {
@@ -4432,9 +4465,9 @@ function makeRoute(S) {
   function offer(from) {
     if (!from || from.terminal) return null;
     const data = S.money.data, day = data.day ?? S.day;
-    const i = from.index, first = i === 0, solo = i === 1 || i === 4;
+    const i = from.index, first = day === 1 && data.completed < 2 && i === 0, solo = day === 1 && data.completed < 2 && (i === 1 || i === 4);
     // Re-evaluating a hailer or changing camera cannot reroll their offer.
-    const seed = Math.imul((day * 8191) ^ ((i + 1) * 104729), 2654435761) >>> 0;
+    const seed = Math.imul((day * 8191) ^ ((i + 1) * 104729) ^ (data.completed>1 ? data.completed*613 : 0), 2654435761) >>> 0;
     const random = rng(seed);
     const pick = (choices) => choices[Math.floor(random() * choices.length)];
     const premium = data.reputation >= 60 && data.rating >= 4 && i >= 5 &&
@@ -4656,11 +4689,11 @@ function makeFare(S) {
     const bars = [[8,0,62,14],[63,8,14,49],[63,64,14,49],[8,107,62,14],
                   [0,64,14,49],[0,8,14,49],[8,54,62,14]];
     const digits = amount.toFixed(2);
-    let x = (512 - ((digits.length - 1) * 91 + 16)) / 2 + 7;
+    let x = (512 - ((digits.length - 1) * 91 + 28)) / 2 + 7;
     for (const digit of digits) {
       if (digit === ".") {
-        c.fillRect(x - 7, 176, 14, 14);
-        x += 16;
+        c.fillStyle="#ffe2a0";c.fillRect(x-6,166,23,24);c.fillStyle="#ff8236";
+        x += 28;
         continue;
       }
       bars.forEach(([left, top, w, h], i) => {
@@ -5140,6 +5173,11 @@ function makeShiftUI(S){
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
   #shiftUI .right{grid-template-columns:minmax(0,1fr)}
+  #shiftUI[data-view="3"][data-service="yes"] .right{bottom:2vh;top:auto;max-width:49vw;gap:.25em}
+  #shiftUI[data-view="3"][data-service="yes"] .card{width:auto;padding:.47em .82em}
+  #shiftUI[data-view="3"][data-service="yes"] .talk{position:fixed;right:2vw;top:calc(3vh + 50px);max-width:42vw}
+  #shiftUI[data-view="3"][data-service="yes"] .receipt{position:fixed;left:2vw;bottom:19vh;width:19em}
+  body:has(#shiftUI[data-view="3"][data-service="yes"]) #hud .keys{display:none}
   #shiftUI.boarding .right{top:auto;bottom:4vh}
   #shiftUI.boarding .card{width:auto;padding:.4em .8em}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
@@ -5218,12 +5256,17 @@ function makeShiftUI(S){
     foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Pump at depot or Sagar Kirana · Delivery elsewhere.":" · Finish this ride to change shifts or import."));
     return tile(head+'<div class="cols line"><div>'+shift+'</div><div>'+goals+'</div></div>'+foot+(S.notice?mint(safe(S.notice)):""),"sheet");
   }
+  function rate(r){
+    return (r.weather===9?"Rain +15% · Night +10%":r.weather===8?"Fog · Standard rate":"Sun · Standard rate")+
+      (r.caseFee?" · Case +₹5":"");
+  }
   function request(r){
     const talk=S.phase==="NEGOTIATING", meter=r.preference==="meter";
     const sec=Math.max(0,Math.ceil(r.deadline-S.clock));
     let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.to.z-S.z));
     text+='<div class="line"><b>'+r.name+" · "+r.kind+" ("+r.count+")</b>"+dim(r.personality+" · "+(r.luggage==="none"?"no luggage":r.luggage)+" · "+r.payment.toUpperCase())+'</div>';
     text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Est. "+cash(r.expected)+" · ₹5/100 m"),"line");
+    text+=dim((meter?"Locks at pickup · ":"All inclusive · ")+rate(r));
     if(talk)text+=row(button("j","−","J")+big(cash(r.counter))+button("k","+","K")+button("b","Submit","B",true),"line");
     text+=row(button("e","Accept","E",!talk)+(talk?"":button("n","Negotiate","N"))+button("q","Decline","Q"),"line fill");
     return text;
@@ -5256,7 +5299,11 @@ function makeShiftUI(S){
     if(p==="EXITING"||p==="ARRIVED")return tag(p==="EXITING"?"Passengers leaving":"Arrived")+big(r.to.name);
     const trip=p==="ON_TRIP";
     let text=row(tag(trip?"Drop-off":p==="BOARDING"?"Boarding":"Approaching")+mint(trip?metres(S.remaining):r.name+" × "+r.count))+big(r.to.name);
-    if(trip)text+=dim(direction(S.remaining,false));
+    if(trip){
+      text+=dim(direction(S.remaining,false));
+      if(S.view===3)return row(tag(metres(S.remaining))+"<b>"+r.to.name+"</b>"+button("cancel","Cancel","X"))+dim(direction(S.remaining,false));
+      text+=dim(r.fixed!=null?"Fixed · All inclusive":"Locked · "+rate(r));
+    }
     if(trip||p==="BOARDING")text+=row(dim(r.name+" · "+r.personality+" · "+Math.round(r.satisfaction)+"%")+button("cancel","Cancel","X"),"line");
     return text;
   }
@@ -5269,6 +5316,8 @@ function makeShiftUI(S){
     root.hidden=!S.hud&&!S.panel;
     if(root.hidden)return;
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
+    const serviceActive=S.ride&&!["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
+    if(root.dataset.service!==serviceActive)root.dataset.service=serviceActive;
     root.classList.toggle("boarding",S.phase==="BOARDING");
     if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
     const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
@@ -5297,7 +5346,7 @@ function makeShift() {
     distance:0, accel:0, lateral:0, blocked:false, doorBlocked:false, danger:false, hit:false,
     say(text,seconds=3){ S.speech=text; speechEnd=S.clock+seconds; },
     toast(text,seconds=3){ S.notice=text; noticeEnd=S.clock+seconds; dirty=true; },
-    change, action, tick, render, resetRun, sync, traffic, locked
+    change, action, tick, render, resetRun, sync, locked
   };
   let speechEnd=0, noticeEnd=0, summaryEnd=0, previousHit=false;
   const receive=makeDriverGesture(S);
@@ -5430,20 +5479,11 @@ function makeShift() {
     previousHit=false;
     sync();
   }
-  // Reserve the kerb for passengers. Existing left-lane traffic eases out to pass.
-  function traffic(){
-    if(!(S.candidate||S.ride||S.leaving))return;
-    for(const {g,dir} of vehicles){
-      if(!g.visible||dir<0)continue;
-      const gap=Math.abs(g.position.z+z);
-      if(gap<15)g.position.x+=Math.max(0,x+1.62-g.position.x)*clamp((15-gap)/9,0,1);
-    }
-  }
   function nearby(){
     let hit=false;
     S.doorBlocked=S.blocked=S.danger=false;
-    for(const {g,n,dir} of vehicles){
-      if(!g.visible)continue;
+    for(const {g,n,dir,inRange} of vehicles){
+      if(!inRange)continue;
       const dx=g.position.x-x, dz=-g.position.z-z, nose=n===0?5.05:n===1?3.66:1;
       const clearance=(n<2?1.15:.31)+.66;
       if(Math.abs(dx)<clearance+.33 && dz>0 && dz<nose+8)S.blocked=true;
@@ -5514,6 +5554,7 @@ function makeShift() {
   function render(){
     sync();
     S.route.render();
+    S.anim.flush();
     receive();
     S.fare.render();
     S.ui.render();
@@ -5687,17 +5728,56 @@ function update(dt) {
   z = clamp(z + v * Math.cos(heading) * dt, 0, 600);
   if (z === 600 || (z === 0 && v < 0)) v = 0;
   } else v=0;
-  alignCab();
+  moveTraffic(dt);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
   if (z === 600 && !shift.ride) el("msg").innerText = "600 m  ·  Market complete\nR to restart";
 }
-function alignCab(){
-  const bob=Math.sin(z*2.4)*.008 + Math.sin(z*.93)*.008;
-  hero.position.set(x, bob*.32, -z);
-  hero.rotation.set(0,-heading,-turn*v*.002);
-  hero.updateMatrixWorld(true);
+// The exterior has one-sided canvas panels. A lined interior frames the rear
+// window from inside, with a gap for a view of following traffic.
+const lining=group(hero);
+box(lining,0x30282b,0,1.014,1.142,1.29,.343,.039);
+box(lining,0x1d1c24,0,1.553,1.142,1.29,.235,.039);
+for(const side of [-1,1]){
+  box(lining,0x282327,.487*side,1.31,1.142,.324,.258,.039);
+  box(lining,0x232227,.617*side,1.33,.792,.032,.62,.72);
 }
+bake(lining);
+lining.visible=false;
+// Follow the original lane schedule. Traffic approaching the service door
+// brakes behind the stopped auto. Queue behind a slower vehicle in that lane.
+function moveTraffic(dt){
+  const length=u=>u.n===0?5.05:u.n===1?3.66:1;
+  for(const u of vehicles){
+    if(!dt){u.offset=0;u.speed=u.dir===1?9:6.5;}
+    if(u.dir===1 && dt){
+      const here=-u.g.position.z;
+      let gap=z>here && x<-.1 ? z-here-length(u)-2.75 : Infinity;
+      for(const other of vehicles){
+        if(other.dir<0)continue;
+        const d=-other.g.position.z-here;
+        if(d>0&&d<23)gap=Math.min(gap,d-length(u)-length(other)-1.8);
+      }
+      const target=Math.min(9,Math.max(0,gap*1.06));
+      u.speed+=clamp(target-u.speed,-6.7*dt,2.65*dt);
+      u.offset+=(9-u.speed)*dt;
+    }
+  }
+  for(const u of vehicles){
+    const {g,n,dir,z:start}=u;
+    const dz=mod(start+time*dir*(dir===1?9:6.5)-u.offset+55,753)-55-z;
+    u.inRange=dz>-44&&dz<100;
+    const lane=dir===1?-2.65:1.84;
+    g.position.set(lane+.14*Math.sin(start+time*.4),0,-dz-z);
+    // Keep a clear passing line for oncoming traffic and vehicles being overtaken.
+    if(Math.abs(dz)<9 && (dir<0 || dz>=0 && v>u.speed)){
+      const delta=lane-x;
+      g.position.x+=Math.sign(delta||1)*Math.max(0,(n<2?2.15:1.37)-Math.abs(delta))*
+        clamp((9-Math.abs(dz))/5,0,1);
+    }
+  }
+}
+moveTraffic(0);
 function draw() {
   shift.render();
   curtains(0);
@@ -5728,22 +5808,9 @@ function draw() {
       g.userData.walk(time * 5.35 + start);
     }
   }
-  for (let { g, dir, n, z: start } of vehicles) {
-    let dz = mod(start + time * dir * (dir === 1 ? 9 : 6.5) + 55, 753) - 55 - z;
-    g.visible = dz > -44 && dz < 100;
-    if (g.visible) {
-      let lane = dir === 1 ? -2.65 : 1.84;
-      g.position.set(lane + 0.14 * Math.sin(start + time * 0.4), 0, -dz - z);
-      if (dz < 8 && dz > -8) {
-        let delta = lane - x;
-        g.position.x +=
-          Math.sign(delta || 1) *
-          Math.max(0, (n < 2 ? 2.15 : 1.37) - Math.abs(delta)) *
-          clamp((8 - Math.abs(dz)) / 4, 0, 1);
-      }
-      if (side && Math.abs(dz) < 4.8 && (g.position.x - x) * sideSign > 0) g.visible = false;
-    }
-  }
+  // Culling belongs only to this render pass, never to collision detection.
+  for(const {g,inRange} of vehicles)
+    g.visible=inRange && !(side && Math.abs(g.position.z+z)<4.8 && (g.position.x-x)*sideSign>0);
   birds.forEach((b, i) => {
     let gap = mod((morning ? 14 : 8.6) + i * 0.27 - z + 15, 69) - 15,
       lift = Math.max(0, 7 - gap),
@@ -5793,7 +5860,6 @@ function draw() {
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = true;
   weather.draw(driver);
-  shift.traffic();
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.set(x, 1.64, -z + 0.84);
@@ -5804,13 +5870,14 @@ function draw() {
     rear.near=loaded?.83:.1;
     rear.updateProjectionMatrix();
     if(loaded){
-      hero.visible=true;
+      hero.visible=lining.visible=true;
+      hero.updateMatrixWorld();
       rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));
     }
     renderer.setRenderTarget(reflection);
     renderer.render(scene, rear);
-    hero.visible=false;
+    hero.visible=lining.visible=false;
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
@@ -5834,6 +5901,7 @@ function reset() {
   paused = false;
   keys = {};
   el("msg").textContent = "";
+  moveTraffic(0);
   shift.resetRun();
   mirrorTick=0;
 }
@@ -5939,7 +6007,7 @@ function frame(now) {
     if (total > 1.25) {
       let rate = ticks / total;
       el("fps").textContent = Math.round(rate) + " FPS";
-      if (!cinema && !paused && !shift.panel && z < 600 && ticks > 1) {
+      if (!cinema && !paused && !shift.panel && z < 600 && ticks > 0 && delta>0 && delta<6) {
         let s = clamp(scale + (rate < 32 ? -0.1 : rate > 47 ? 0.05 : 0), 0.56, 1);
         if (Math.abs(s - scale) > 0.01) {
           scale = s;

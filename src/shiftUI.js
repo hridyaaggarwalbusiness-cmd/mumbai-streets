@@ -23,6 +23,11 @@ function makeShiftUI(S){
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
   #shiftUI .right{grid-template-columns:minmax(0,1fr)}
+  #shiftUI[data-view="3"][data-service="yes"] .right{bottom:2vh;top:auto;max-width:49vw;gap:.25em}
+  #shiftUI[data-view="3"][data-service="yes"] .card{width:auto;padding:.47em .82em}
+  #shiftUI[data-view="3"][data-service="yes"] .talk{position:fixed;right:2vw;top:calc(3vh + 50px);max-width:42vw}
+  #shiftUI[data-view="3"][data-service="yes"] .receipt{position:fixed;left:2vw;bottom:19vh;width:19em}
+  body:has(#shiftUI[data-view="3"][data-service="yes"]) #hud .keys{display:none}
   #shiftUI.boarding .right{top:auto;bottom:4vh}
   #shiftUI.boarding .card{width:auto;padding:.4em .8em}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
@@ -101,12 +106,17 @@ function makeShiftUI(S){
     foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Pump at depot or Sagar Kirana · Delivery elsewhere.":" · Finish this ride to change shifts or import."));
     return tile(head+'<div class="cols line"><div>'+shift+'</div><div>'+goals+'</div></div>'+foot+(S.notice?mint(safe(S.notice)):""),"sheet");
   }
+  function rate(r){
+    return (r.weather===9?"Rain +15% · Night +10%":r.weather===8?"Fog · Standard rate":"Sun · Standard rate")+
+      (r.caseFee?" · Case +₹5":"");
+  }
   function request(r){
     const talk=S.phase==="NEGOTIATING", meter=r.preference==="meter";
     const sec=Math.max(0,Math.ceil(r.deadline-S.clock));
     let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.to.z-S.z));
     text+='<div class="line"><b>'+r.name+" · "+r.kind+" ("+r.count+")</b>"+dim(r.personality+" · "+(r.luggage==="none"?"no luggage":r.luggage)+" · "+r.payment.toUpperCase())+'</div>';
     text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Est. "+cash(r.expected)+" · ₹5/100 m"),"line");
+    text+=dim((meter?"Locks at pickup · ":"All inclusive · ")+rate(r));
     if(talk)text+=row(button("j","−","J")+big(cash(r.counter))+button("k","+","K")+button("b","Submit","B",true),"line");
     text+=row(button("e","Accept","E",!talk)+(talk?"":button("n","Negotiate","N"))+button("q","Decline","Q"),"line fill");
     return text;
@@ -139,7 +149,11 @@ function makeShiftUI(S){
     if(p==="EXITING"||p==="ARRIVED")return tag(p==="EXITING"?"Passengers leaving":"Arrived")+big(r.to.name);
     const trip=p==="ON_TRIP";
     let text=row(tag(trip?"Drop-off":p==="BOARDING"?"Boarding":"Approaching")+mint(trip?metres(S.remaining):r.name+" × "+r.count))+big(r.to.name);
-    if(trip)text+=dim(direction(S.remaining,false));
+    if(trip){
+      text+=dim(direction(S.remaining,false));
+      if(S.view===3)return row(tag(metres(S.remaining))+"<b>"+r.to.name+"</b>"+button("cancel","Cancel","X"))+dim(direction(S.remaining,false));
+      text+=dim(r.fixed!=null?"Fixed · All inclusive":"Locked · "+rate(r));
+    }
     if(trip||p==="BOARDING")text+=row(dim(r.name+" · "+r.personality+" · "+Math.round(r.satisfaction)+"%")+button("cancel","Cancel","X"),"line");
     return text;
   }
@@ -152,6 +166,8 @@ function makeShiftUI(S){
     root.hidden=!S.hud&&!S.panel;
     if(root.hidden)return;
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
+    const serviceActive=S.ride&&!["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
+    if(root.dataset.service!==serviceActive)root.dataset.service=serviceActive;
     root.classList.toggle("boarding",S.phase==="BOARDING");
     if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
     const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";

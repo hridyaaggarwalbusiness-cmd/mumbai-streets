@@ -203,7 +203,7 @@ for (let i = 0; i < 32; i++) {
     g = person(scene, 0, 0.15, 0, dir < 0 ? PI : 0, i * 3 + 3, true);
   walkers.push({ g, z: i * 21 - 32 + 3.6 * Math.cos(i * 33), dir });
 }
-cow(scene, 3.79, 0, -10.8, -0.54);
+const marketCow = cow(scene, 3.79, 0, -10.8, -0.54);
 for (let j = 0; j < 4; j++) cow(scene, (-1) ** j * 3.94, 0, -122 - j * 136, j + 0.7);
 for (let i = 0; i < 9; i++) birds.push(pigeon(scene));
 const finish = group(scene, 0, 0, -603);

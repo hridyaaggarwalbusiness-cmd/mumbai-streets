@@ -369,6 +369,8 @@ function cockpit(p, reflection) {
   handGeo.setAttribute("color", new T.Float32BufferAttribute(skinCol, 3));
   handGeo.computeVertexNormals();
   mesh(body, handGeo, hm);
+  // Gentle knuckle shading on the existing grip, leaving the sunny mesh untouched.
+  p.userData.hands = hm;
   const needle = group(bars, 0, 0.018, 0.006);
   needle.rotation.x = -0.67;
   const pivot = group(needle, 0, 0, 0.076);
@@ -376,6 +378,8 @@ function cockpit(p, reflection) {
   cyl(pivot, rim, 0, 0, 0.001, 0.009, 0.006, 16).rotation.x = PI / 2;
   bake(body);
   bake(fix);
+  // Keep the same packed metals as the original parked assembly.
+  bake(parked);
   p.traverse((o) => {
     if (o.isMesh) o.castShadow = false;
   });

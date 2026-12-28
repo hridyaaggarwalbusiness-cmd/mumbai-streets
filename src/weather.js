@@ -31,7 +31,26 @@ function makeWeather() {
           vec3 tint=mix(vec3(1.,.42,.13),vec3(.52,.81,1.),step(.64,fract(7.47*shop)));
           vec3 lamp=vec3(sign(street.x)*7.72,2.55,6.*floor(street.z/6.)+3.)-street;
           float facing=max(0.,dot(normal,normalize(mat3(viewMatrix)*lamp)));
-          outgoingLight+=diffuseColor.rgb*tint*(.34+1.7*facing)/(1.+dot(lamp,lamp)*.27);
+          float open=fract(shop*.381966+.32);
+          float power=mix(.24,1.46,smoothstep(.13,.77,open));
+          if(abs(street.x)>7.9) outgoingLight*=mix(.22,1.25,power*.68);
+          outgoingLight+=diffuseColor.rgb*tint*power*(.37+2.5*facing)/(1.+dot(lamp,lamp)*.27);
+        }
+      `;
+      if(m===cockpitRoot.userData.hands) light+=`
+        if(weather>7.) {
+          vec3 hand=(viewMatrix*vec4(street,1.)).xyz;
+          float fold=abs(fract((abs(hand.x)+hand.z*.31)*44.)-.5);
+          float fingers=(1.-smoothstep(.035,.13,fold))*smoothstep(.22,.31,-hand.z);
+          outgoingLight*=1.-.3*fingers;
+          outgoingLight+=diffuseColor.rgb*vec3(.38,.19,.10)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+        }
+      `;
+      if(m===rocketSkin) light+=`
+        if(weather>7.) {
+          vec3 bounce=mix(vec3(.32,.39,.5),vec3(.32,.17,.088),step(8.5,weather));
+          float edge=1.-abs(dot(normal,normalize(vViewPosition)));
+          outgoingLight+=diffuseColor.rgb*bounce*(.28+1.45*edge*edge);
         }
       `;
       if(m===asphalt) {
@@ -59,9 +78,44 @@ function makeWeather() {
           }
         `;
       }
+      shader.fragmentShader=shader.fragmentShader.replace("#include <fog_fragment>", `
+        #include <fog_fragment>
+        if(weather==8.) {
+          float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
+          float low=1.-smoothstep(.0,3.5,street.y);
+          float density=.047+.009*low+.005*layer;
+          float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((haze-fogFactor)/max(.001,1.-fogFactor),0.,1.));
+        }
+      `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };
-    m.customProgramCacheKey=()=>m===asphalt?"pavement":"market";
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":m===cockpitRoot.userData.hands?"hands":"market";
+  }
+  // Light footprints follow the actual lamp positions on approaching traffic.
+  const headlightMap = tex(96,192,c=>{
+    c.scale(48,96);
+    const light=c.createRadialGradient(1,1,0,1,1,1);
+    [[0,.86],[.19,.47],[.53,.14],[1,0]].forEach(([r,a])=>
+      light.addColorStop(r,'rgba(255,213,146,'+a+')'));
+    c.fillStyle=light;
+    c.fillRect(0,0,2,2);
+  });
+  const beams=[];
+  for(const {g,dir,n} of vehicles) {
+    if(dir>0)continue;
+    const front=n===0?5.18:n===1?3.8:.69;
+    for(const sx of n<2?[-.8,.8]:[0]) {
+      for(const pool of [false,true]) {
+        const m=new T.MeshBasicMaterial({map:headlightMap, transparent:true,
+          blending:T.AdditiveBlending, depthWrite:false, fog:false});
+        const light=plane(g,m,sx,pool?.015:.91,-front-(pool?3.5:0),
+          pool?1.7:1.46,pool?11:1.14);
+        light.rotation[pool?'x':'y']=pool?-PI/2:PI;
+        light.castShadow=false;
+        beams.push({light,g,pool});
+      }
+    }
   }
   const originalFog=scene.fog.clone();
   function set(value) {
@@ -71,7 +125,7 @@ function makeWeather() {
     mirrorTick=0;
     const fog=value===8, night=value===9;
     scene.fog.color.set(fog?0xd0dce5:night?0x29384a:originalFog.color);
-    scene.fog.density=fog?.059:night?.026:originalFog.density;
+    scene.fog.density=fog?.040:night?.026:originalFog.density;
     hemi.color.set(fog?0xdaebff:night?0x839fde:0xc2d6ec);
     hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
     hemi.intensity=fog?1.25:night?.33:1.04;
@@ -88,6 +142,13 @@ function makeWeather() {
     lens.visible=value!==7;
     beam.value.set(x,-z,heading);
     trucks(value===8);
+    for(const {light,g,pool} of beams) {
+      light.visible=value!==7;
+      if(light.visible && g.visible) {
+        const d=g.position.z+z;
+        light.material.opacity=(pool?.38:1.45)*Math.exp(-d*d*(value===8?.0015:.00044));
+      }
+    }
     umbrellas(value===9);
     rain(value===9,driver);
   }

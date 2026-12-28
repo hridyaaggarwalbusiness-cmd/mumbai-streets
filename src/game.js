@@ -75,8 +75,13 @@ function draw() {
     detail.visible = d < (cinema ? 67 : 33) && d > -28;
     lo.visible = !detail.visible;
   }
+  const look = sky.material.uniforms.mode.value;
+  const morning = look === 8, night = look === 9;
+  marketCow.visible = !night;
+  marketCow.position.z = morning ? -16.9 : -10.8;
+  marketCow.rotation.y = morning ? .28 : -.54;
   for (let { g, z: start, dir } of walkers) {
-    g.position.z = 60 - mod(start + 60 + time * dir * -0.96, 732);
+    g.position.z = 60 - mod(start + 60 + (morning ? 5 : night ? -3 : 0) + time * dir * -0.96, 732);
     g.visible = Math.abs(g.position.z + z) < (cinema ? 42 : 24);
     if (g.visible) {
       g.position.x = (dir === 1 ? 1 : -1) * 6.38;
@@ -100,10 +105,10 @@ function draw() {
     }
   }
   birds.forEach((b, i) => {
-    let gap = mod(8.6 + i * 0.27 - z + 15, 69) - 15,
+    let gap = mod((morning ? 14 : 8.6) + i * 0.27 - z + 15, 69) - 15,
       lift = Math.max(0, 7 - gap),
       dir = i % 2 ? 1 : -1;
-    b.visible = gap < 38 && gap > -12;
+    b.visible = !night && (!morning || i % 3 === 0) && gap < 38 && gap > -12;
     if (!b.visible) return;
     b.position.set(
       Math.sin(i * 37) * 1.58 - 0.6 + lift * 0.31 * dir,

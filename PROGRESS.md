@@ -12,11 +12,22 @@ Preserve the street, vehicle and all cameras. Add one cycle button and 7 for exa
 - Added isolated convoy and rain renderers. Integrated and rendered.
 - Confirmed main at 003ee0b and matched its offline HTML blob. Saved original chase and driver frames at 960×540 before edits.
 
-## Remaining
-Collect live FPS and repeat the browser checks on the published build.
+## Live benchmark
 
-## Known issues
-This runner has software WebGL only. Laptop performance requires separate hardware verification.
+Chromium with SwiftShader software WebGL, 960×540, chase view, Play, driving forward. Each sample counted 12 successive animation frames after warmup. Timing excludes screenshots and PNG encoding.
+
+| Look | FPS | Key handler (ms) | Next frame (ms) |
+| --- | ---: | ---: | ---: |
+| SUN | 0.52 | 0.6 | 1768 |
+| FOG | 0.47 | 0.8 | 1669 |
+| RAIN | 0.45 | 0.4 | 2024 |
+| SUN restored | 0.55 | 0.3 | 1995 |
+
+## Known issues and remaining work
+
+This CPU-only runner missed 30 FPS in every mode. No GPU device was available. Switching handlers returned quickly, but the next animation frame took 1.67–2.02 seconds. Smooth transitions and 30 FPS on an ordinary laptop still need a hardware test.
 
 ## Testing and deployment
-Original offline build renders in Chromium. Round 3 rendered and smoke tests passed. Preallocated reflection buffer and compiled rain shaders during startup. Deployment succeeded at https://mumbai-streets-gulmohar.hridya-3747.chatgpt.site with existing owner-only access. The published HTML matches GitHub commit f29205c. Verified 25 GitHub file hashes covering the source, dependencies, tests, build script, documentation and HTML.
+
+- Verified the standalone build with `python tools/build.py --check`. Original driving checks and three-camera weather tests passed. Repeat checks after shader warmup are in progress.
+- The existing owner-only site is live at [Mumbai Streets](https://mumbai-streets-gulmohar.hridya-3747.chatgpt.site). Its HTML matches GitHub commit `f29205c`. Verified 25 GitHub file hashes covering source, vendor scripts, tests, the build script, documentation and HTML.

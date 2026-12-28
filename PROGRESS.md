@@ -17,5 +17,5 @@ Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, 
 - Defined the shared ride state and seven [module interfaces](docs/passenger-interfaces.md). The route is a straight street with reverse and no turnaround. Use forward trips, safe stop zones and a return to the start between runs.
 - Running offline Chromium with CPU-only SwiftShader. Pre-upgrade at 960×540, eight frames per sample in Play, measured 0.45 FPS SUN, 0.47 FOG, 0.36 RAIN. No GPU is available to confirm 30 FPS on an ordinary laptop.
 
-## Remaining
-Final packaging and independent scoring. The 30 FPS hardware target is unverified.
+## Validation
+See [validation and limitations](docs/validation.md). Four review rounds and 12 independent journeys are complete. The 30 FPS laptop target is unverified.

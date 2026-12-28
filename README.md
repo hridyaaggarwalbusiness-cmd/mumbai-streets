@@ -43,3 +43,5 @@ Cash and UPI are simulated. No bank account, payment link or network access is u
 **End shift** records the day's result. **Start shift** opens a fresh day and keeps savings, fuel and career progress. Complete rides to improve your reputation and unlock premium customers. Check the daily challenges in the dashboard.
 
 Local saves depend on browser storage permissions. Export a JSON backup before moving or replacing the HTML, using private browsing, or changing browsers. Import a trusted save while free of a ride. Reloading discards an unfinished ride. Only completed payments are credited.
+
+The [test report](docs/validation.md) includes the independent journey ledger, frame times, ratings and limitations.

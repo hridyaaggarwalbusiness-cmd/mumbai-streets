@@ -62,6 +62,7 @@ reflection.texture.repeat.x = -1;
 reflection.texture.offset.x = 1;
 const instrument =
   typeof cockpit === "function" ? cockpit(cockpitRoot, reflection.texture) : () => {};
+const shutters = [], kerbside = [], parkedBikes = [];
 const blocks = [],
   walkers = [],
   vehicles = [],
@@ -128,6 +129,18 @@ for (let i = -3; i < 31; i++) {
           sz = cz + 3 * h;
         if (stores.length)
           place(stores[(k * 7 + Math.floor(k / 23)) % 24], detail, s * 8.4, 0, sz, theta);
+        // Sliding corrugated doors for units closed at dawn or after trading.
+        if (k%5===2 || k%7===1) {
+          const door=group(detail,s*7.96,2.5,sz);
+          door.rotation.y=theta;
+          const steel=k%2?0x496568:0x837867;
+          box(door,steel,0,-1.11,0,5.39,2.22,.045);
+          for(let rib=0;rib<19;rib++)
+            box(door,0x454746,0,-.09-rib*.116,.03,5.39,.018,.02);
+          box(door,0x252728,0,-2.18,.045,5.41,.062,.075);
+          bake(door);
+          shutters.push({door,k});
+        }
         if (r() < 0.58) {
           let pick = (n * 7 + 5 * h + 21) % 8,
             pos = sz + (r() - 0.5) * 2.7,
@@ -183,6 +196,11 @@ for (let i = -3; i < 31; i++) {
       box(g, 0x5e6461, s * 4.4, 5.54, -11, 0.61, 0.114, 0.28);
     }
     if (id % 4 === 2) booth(detail, s, -2.9);
+  }
+  for (const g of detail.children) {
+    if(g.isGroup && Math.abs(g.position.x)<4.1 &&
+       g.children.some(o=>o.material===rocketSkin))
+      kerbside.push({g, home:g.position.clone(), yaw:g.rotation.y});
   }
   bake(g);
   bake(lo);
@@ -259,7 +277,7 @@ if (typeof traffic === "function") {
   bake(park);
   footprint(park, 1.6, 2.8, [[0, 0, 0.74, 1.95, 0.82, 0.27]]);
   for (let i = 0; i < 26; i++)
-    if (i % 4 !== 1) place(park, blocks[i + 3].detail, (-1) ** i * 4.66, 0, -3.8, i * 1.4);
+    if (i % 4 !== 1) parkedBikes.push(place(park, blocks[i + 3].detail, (-1) ** i * 4.66, 0, -3.8, i * 1.4));
 }
 el("line").style.width = "96%";
 el("task").textContent = "Warming up the engine";

@@ -45,7 +45,7 @@ vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
 c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
 if(mode==8.) {
   c=mix(vec3(.66,.73,.79),vec3(.38,.48,.62),smoothstep(.03,.52,h));
-  c+=vec3(.46,.37,.26)*(.71*(1.-smoothstep(.009,.025,d))+.58*exp(-15.*d));
+  c+=vec3(.46,.37,.26)*(.52*(1.-smoothstep(.006,.023,d))+.81*exp(-13.*d));
 }
 if(mode==9.) c=mix(vec3(.024,.038,.066),vec3(.003,.006,.018),smoothstep(0.,.6,h));
 gl_FragColor=vec4(c,1.);

@@ -369,14 +369,38 @@ function cockpit(p, reflection) {
   handGeo.setAttribute("color", new T.Float32BufferAttribute(skinCol, 3));
   handGeo.computeVertexNormals();
   mesh(body, handGeo, hm);
-  // Gentle knuckle shading on the existing grip, leaving the sunny mesh untouched.
-  p.userData.hands = hm;
+  // The rider curls four fingers around each grip in the two cooler looks.
+  const grips = group(bars);
+  const skin = mat(0xa65d3d,.62), joint = mat(0x985132,.73);
+  for (const s of [-1,1]) {
+    const grip = group(grips, s*.224,.002,.03);
+    grip.rotation.y = -s*.292;
+    const palm = group(grip, s*(s<0?.106:.096),0,0);
+    palm.rotation.x = s<0?.02:.14;
+    const wrist = ball(palm,skin,s*.004,-.008,.086,.039,.034,.078);
+    wrist.rotation.x = .28;
+    ball(palm,skin,0,.012,.033,.045,.026,.047).rotation.x=.36;
+    for(let i=0;i<4;i++) {
+      const a=s*(i-1.5)*.021, r=[.011,.0115,.0104,.009][i];
+      const h=.031-.0012*i, reach=.029-(i===3?.004:0);
+      pipe(palm, i%2?joint:skin,[[a,.024,.036],[a,h,.012],
+        [a,h-.005,-.015],[a,.006,-reach],[a,-.014,-reach+.004],[a,-.026,-.009]],r);
+    }
+    pipe(palm,skin,[[-s*.022,.006,.051],[-s*.037,-.005,.031],
+      [-s*.045,-.022,.013],[-s*.038,-.027,-.006]],.013);
+  }
+  bake(grips);
   const needle = group(bars, 0, 0.018, 0.006);
   needle.rotation.x = -0.67;
   const pivot = group(needle, 0, 0, 0.076);
   rod(pivot, new T.MeshBasicMaterial({ color: 0xfc4920 }), [0, -0.015, 0], [0, 0.058, 0], 0.0019);
   cyl(pivot, rim, 0, 0, 0.001, 0.009, 0.006, 16).rotation.x = PI / 2;
   bake(body);
+  const originalGrip=body.children.find(o=>o.material===hm);
+  p.userData.grip = active => {
+    originalGrip.visible=!active;
+    grips.visible=active;
+  };
   bake(fix);
   // Keep the same packed metals as the original parked assembly.
   bake(parked);

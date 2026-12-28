@@ -63,7 +63,7 @@ function makeRain() {
     float a = (1.-abs(corner.x))*(1.-corner.y*corner.y);
     gl_FragColor = vec4(mix(vec3(.46,.64,.87),vec3(.99,.67,.36),warmth),a*intensity);
   `);
-  const ripples = particles(370, `
+  const ripples = particles(278, `
     float age = seconds*(1.24+seed.w)+seed.z;
     float phase = fract(age);
     // Following impacts land elsewhere, even when the player is stationary.
@@ -82,7 +82,7 @@ function makeRain() {
     float ring = 1.-smoothstep(0.,aa,abs(r-.76));
     // Fade shallow, unresolved ellipses instead of collapsing into points.
     float dim = 1.-smoothstep(.51,.96,fwidth(corner.y));
-    float edge = .7+.28*corner.x*warmth-.20*corner.y;
+    float edge = (.59+.28*corner.x*warmth-.20*corner.y)*(.45+.9*intensity);
     vec3 tint = mix(vec3(.12,.21,.30),vec3(.42,.21,.092),abs(warmth));
     gl_FragColor = vec4(tint,ring*intensity*dim*edge*.34);
   `);

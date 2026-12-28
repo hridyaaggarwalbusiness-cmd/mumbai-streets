@@ -37,15 +37,6 @@ function makeWeather() {
           outgoingLight+=diffuseColor.rgb*tint*power*(.37+2.5*facing)/(1.+dot(lamp,lamp)*.27);
         }
       `;
-      if(m===cockpitRoot.userData.hands) light+=`
-        if(weather>7.) {
-          vec3 hand=(viewMatrix*vec4(street,1.)).xyz;
-          float fold=abs(fract((abs(hand.x)+hand.z*.31)*44.)-.5);
-          float fingers=(1.-smoothstep(.035,.13,fold))*smoothstep(.22,.31,-hand.z);
-          outgoingLight*=1.-.3*fingers;
-          outgoingLight+=diffuseColor.rgb*vec3(.38,.19,.10)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-        }
-      `;
       if(m===rocketSkin) light+=`
         if(weather>7.) {
           vec3 bounce=mix(vec3(.32,.39,.5),vec3(.32,.17,.088),step(8.5,weather));
@@ -61,12 +52,17 @@ function makeWeather() {
             vec4 q=reflectVP*vec4(street,1.);
             vec2 uv=q.xy/q.w*.5+.5;
             vec2 wave=texture2D(normalMap,vNormalMapUv).rg-.5;
-            float wet=smoothstep(.14,.52,texture2D(map,vMapUv*.41).g);
-            uv+=wave*vec2(.037,.18)*(1.-.8*wet);
+            // Broken water film. Coarse drainage basins and the tyre paths
+            // share a world-space mask, continuous across road block seams.
+            vec2 p=street.xz;
+            float low=sin(p.y*1.65+sin(p.x*3.1))+sin(3.6*p.x+.46*p.y)+.47*sin(5.*p.y+p.x*4.);
+            float tracks=abs(abs(mod(p.x+2.,4.)-2.)-.78);
+            float wet=smoothstep(-1.,.87,low+wave.x*6.-.6*exp(-tracks*tracks*12.));
+            uv+=wave*vec2(.069,.26)*(1.-.8*wet);
             vec3 light=texture2D(puddleMap,uv).rgb;
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
-            outgoingLight=outgoingLight*.25+light*(.085+.13*wet);
+            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;
@@ -83,14 +79,14 @@ function makeWeather() {
         if(weather==8.) {
           float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
           float low=1.-smoothstep(.0,3.5,street.y);
-          float density=.047+.009*low+.005*layer;
+          float density=.035+.014*low+.007*layer;
           float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
           gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((haze-fogFactor)/max(.001,1.-fogFactor),0.,1.));
         }
       `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };
-    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":m===cockpitRoot.userData.hands?"hands":"market";
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":"market";
   }
   // Light footprints follow the actual lamp positions on approaching traffic.
   const headlightMap = tex(96,192,c=>{
@@ -118,14 +114,41 @@ function makeWeather() {
     }
   }
   const originalFog=scene.fog.clone();
+  function openMarket(value) {
+    cockpitRoot.userData.grip(value!==7);
+    for (const {door,k} of shutters) {
+      door.visible=value===8 ? k%5===2 : value===9 && k%7===1;
+      door.scale.y=k%3===0 ? .49 : 1;
+    }
+    for(const {g,home,yaw} of kerbside) {
+      g.position.copy(home);
+      const side=Math.sign(home.x);
+      if(value===8) {
+        g.position.x+=side*.56;
+        g.position.z-=1.68;
+      } else if(value===9) {
+        g.position.x+=side*.29;
+        g.position.z+=side*.87;
+      }
+      g.rotation.y=yaw+side*(value===7?0:value===8?.84:-.47);
+    }
+    parkedBikes.forEach((g,i)=>{
+      g.visible=value!==8 || i%2!==0;
+      g.position.z=value===9?-5.65:-3.8;
+      g.rotation.y=i===0 && value===9 ? .81 : g.userData.dayAngle;
+    });
+  }
+  parkedBikes.forEach(g=>g.userData.dayAngle=g.rotation.y);
+  openMarket(7);
   function set(value) {
+    openMarket(value);
     mode.value=value;
     button.textContent=["7 SUN","8 FOG","9 RAIN"][value-7];
     dirty=true;
     mirrorTick=0;
     const fog=value===8, night=value===9;
-    scene.fog.color.set(fog?0xd0dce5:night?0x29384a:originalFog.color);
-    scene.fog.density=fog?.040:night?.026:originalFog.density;
+    scene.fog.color.set(fog?0xc1d1de:night?0x29384a:originalFog.color);
+    scene.fog.density=fog?.030:night?.026:originalFog.density;
     hemi.color.set(fog?0xdaebff:night?0x839fde:0xc2d6ec);
     hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
     hemi.intensity=fog?1.25:night?.33:1.04;

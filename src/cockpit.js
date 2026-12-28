@@ -377,17 +377,32 @@ function cockpit(p, reflection) {
     grip.rotation.y = -s*.292;
     const palm = group(grip, s*(s<0?.106:.096),0,0);
     palm.rotation.x = s<0?.02:.14;
-    const wrist = ball(palm,skin,s*.004,-.008,.086,.039,.034,.078);
-    wrist.rotation.x = .28;
-    ball(palm,skin,0,.012,.033,.045,.026,.047).rotation.x=.36;
+    // Loft one continuous palm and wrist, tapering into the knuckles.
+    const vertices=[], triangles=[];
+    const sections=[[.003,.018,.036,.013],[.022,.015,.044,.023],
+      [.039,.013,.044,.025],[.061,.006,.037,.026],[.081,-.002,.034,.027],
+      [.105,-.012,.036,.031],[.16,-.039,.043,.038],[.23,-.077,.052,.043]];
+    sections.forEach(([z,h,w,r],j)=>{
+      for(let i=0;i<18;i++){
+        const a=TAU*i/18;
+        vertices.push(w*Math.cos(a)+s*.075*z,h+r*Math.sin(a),z);
+        const k=j*18+i, next=j*18+(i+1)%18;
+        if(j) triangles.push(k-18,next-18,k,k,next-18,next);
+      }
+    });
+    const hand=new T.BufferGeometry();
+    hand.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    hand.setIndex(triangles);
+    hand.computeVertexNormals();
+    mesh(palm,hand,skin);
     for(let i=0;i<4;i++) {
-      const a=s*(i-1.5)*.021, r=[.011,.0115,.0104,.009][i];
-      const h=.031-.0012*i, reach=.029-(i===3?.004:0);
+      const a=s*(i-1.5)*.0218, r=[.011,.0115,.0104,.009][i];
+      const h=.034-.00145*i, reach=.029-(i===3?.004:0);
       pipe(palm, i%2?joint:skin,[[a,.024,.036],[a,h,.012],
         [a,h-.005,-.015],[a,.006,-reach],[a,-.014,-reach+.004],[a,-.026,-.009]],r);
     }
     pipe(palm,skin,[[-s*.022,.006,.051],[-s*.037,-.005,.031],
-      [-s*.045,-.022,.013],[-s*.038,-.027,-.006]],.013);
+      [-s*.045,-.022,.013],[-s*.038,-.027,-.006],[-s*.029,-.021,-.021]],.012);
   }
   bake(grips);
   const needle = group(bars, 0, 0.018, 0.006);

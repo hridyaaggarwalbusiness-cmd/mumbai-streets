@@ -1405,17 +1405,32 @@ function cockpit(p, reflection) {
     grip.rotation.y = -s*.292;
     const palm = group(grip, s*(s<0?.106:.096),0,0);
     palm.rotation.x = s<0?.02:.14;
-    const wrist = ball(palm,skin,s*.004,-.008,.086,.039,.034,.078);
-    wrist.rotation.x = .28;
-    ball(palm,skin,0,.012,.033,.045,.026,.047).rotation.x=.36;
+    // Loft one continuous palm and wrist, tapering into the knuckles.
+    const vertices=[], triangles=[];
+    const sections=[[.003,.018,.036,.013],[.022,.015,.044,.023],
+      [.039,.013,.044,.025],[.061,.006,.037,.026],[.081,-.002,.034,.027],
+      [.105,-.012,.036,.031],[.16,-.039,.043,.038],[.23,-.077,.052,.043]];
+    sections.forEach(([z,h,w,r],j)=>{
+      for(let i=0;i<18;i++){
+        const a=TAU*i/18;
+        vertices.push(w*Math.cos(a)+s*.075*z,h+r*Math.sin(a),z);
+        const k=j*18+i, next=j*18+(i+1)%18;
+        if(j) triangles.push(k-18,next-18,k,k,next-18,next);
+      }
+    });
+    const hand=new T.BufferGeometry();
+    hand.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    hand.setIndex(triangles);
+    hand.computeVertexNormals();
+    mesh(palm,hand,skin);
     for(let i=0;i<4;i++) {
-      const a=s*(i-1.5)*.021, r=[.011,.0115,.0104,.009][i];
-      const h=.031-.0012*i, reach=.029-(i===3?.004:0);
+      const a=s*(i-1.5)*.0218, r=[.011,.0115,.0104,.009][i];
+      const h=.034-.00145*i, reach=.029-(i===3?.004:0);
       pipe(palm, i%2?joint:skin,[[a,.024,.036],[a,h,.012],
         [a,h-.005,-.015],[a,.006,-reach],[a,-.014,-reach+.004],[a,-.026,-.009]],r);
     }
     pipe(palm,skin,[[-s*.022,.006,.051],[-s*.037,-.005,.031],
-      [-s*.045,-.022,.013],[-s*.038,-.027,-.006]],.013);
+      [-s*.045,-.022,.013],[-s*.038,-.027,-.006],[-s*.029,-.021,-.021]],.012);
   }
   bake(grips);
   const needle = group(bars, 0, 0.018, 0.006);
@@ -1548,6 +1563,7 @@ function building(p, i) {
     }
   });
   const plasterMat = mat(0xffffff, 0.89, 0, { map: wall });
+  plasterMat.userData.windows = true;
   b(plasterMat, 0, Y + H * 0.5, -4.55, 11.997, H, 9.1);
   const rail = (building.rail ??= mat(0xffffff, 0.71, 0.1, {
     map: tex(512, 256, (c) => {
@@ -3462,7 +3478,7 @@ function makeTrucks() {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
-  const convoy = [20, 47].map((start, i) => {
+  const convoy = [17.5, 45].map((start, i) => {
     const g = place(routes[1], scene, 0, 0, 0, PI);
     g.visible = false;
     for (const o of g.children) {
@@ -3599,6 +3615,15 @@ function makeUmbrellas() {
         if (d < best) { point = i; best = d; }
       }
     } else hand.fromArray(anchors[id]);
+    if(!walking) {
+      // A paper chai cup rests between the customer's bent hands at dawn.
+      const cup=group(g,hand.x,hand.y+.035,hand.z);
+      cyl(cup,0xc66531,0,0,0,.044,.107,12);
+      cyl(cup,0xeee1cd,0,.054,0,.046,.009,12);
+      cyl(cup,0x73351d,0,.059,0,.038,.004,12);
+      bake(cup);
+      g.userData.cup=cup;
+    }
     const root = group(g), dome = templates[entries.length % palette.length].clone();
     const shaft = pole.clone();
     root.add(dome, shaft);
@@ -3648,7 +3673,7 @@ function makeWeather() {
       shader.fragmentShader = `varying vec3 street;
         uniform float weather;
         uniform vec3 beam;
-        `+shader.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>`);
+        `+shader.fragmentShader;
       let light = `
         if(weather==9.) {
           float shop=floor(street.z/6.)+step(0.,street.x)*.5;
@@ -3659,8 +3684,22 @@ function makeWeather() {
           float power=mix(.24,1.46,smoothstep(.13,.77,open));
           if(abs(street.x)>7.9) outgoingLight*=mix(.22,1.25,power*.68);
           outgoingLight+=diffuseColor.rgb*tint*power*(.37+2.5*facing)/(1.+dot(lamp,lamp)*.27);
+          if(abs(street.x)<5.5 && street.y>.08 && street.y<3.) {
+            // Grazing reflections from the two rows of storefronts on dark paint.
+            float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+            float side=dot(normal,mat3(viewMatrix)*vec3(1.,0.,0.));
+            vec3 reflected=mix(vec3(1.,.37,.085),vec3(.4,.65,1.),smoothstep(-.5,.5,side));
+            outgoingLight+=reflected*(.011+.096*edge+.048*side*side)*(.55+.45*power);
+          }
         }
       `;
+      // Existing amber panes light up behind the real balcony railings.
+      if(m.userData.windows) light+=`
+        if(weather==9.) {
+          float pane=smoothstep(.23,.35,diffuseColor.r-diffuseColor.g)
+                   *smoothstep(.10,.18,diffuseColor.g-diffuseColor.b);
+          outgoingLight+=pane*vec3(.96,.44,.105);
+        }`;
       if(m===rocketSkin) light+=`
         if(weather>7.) {
           vec3 bounce=mix(vec3(.32,.39,.5),vec3(.32,.17,.088),step(8.5,weather));
@@ -3703,14 +3742,16 @@ function makeWeather() {
         if(weather==8.) {
           float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
           float low=1.-smoothstep(.0,3.5,street.y);
-          float density=.035+.014*low+.007*layer;
+          float density=.038+.007*low+.003*layer;
+          density+=.005*(1.-smoothstep(.0,.14,street.y));
+          density+=.003*sin(street.y*.79+street.z*.29);
           float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
           gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((haze-fogFactor)/max(.001,1.-fogFactor),0.,1.));
         }
       `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };
-    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":"market";
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":m.userData.windows?"windows":"market";
   }
   // Light footprints follow the actual lamp positions on approaching traffic.
   const headlightMap = tex(96,192,c=>{
@@ -3745,16 +3786,17 @@ function makeWeather() {
       door.scale.y=k%3===0 ? .49 : 1;
     }
     for(const {g,home,yaw} of kerbside) {
+      if(g.userData.cup) g.userData.cup.visible=value===8;
       g.position.copy(home);
       const side=Math.sign(home.x);
       if(value===8) {
-        g.position.x+=side*.56;
-        g.position.z-=1.68;
+        g.position.x=side*5.16;
+        g.position.z-=1.18;
       } else if(value===9) {
         g.position.x+=side*.29;
         g.position.z+=side*.87;
       }
-      g.rotation.y=yaw+side*(value===7?0:value===8?.84:-.47);
+      g.rotation.y=yaw+side*(value===7?0:value===8?1.08:-.47);
     }
     parkedBikes.forEach((g,i)=>{
       g.visible=value!==8 || i%2!==0;
@@ -3799,8 +3841,17 @@ function makeWeather() {
     umbrellas(value===9);
     rain(value===9,driver);
   }
+  // World coordinates reproject correctly while the camera moves between
+  // captures. Keep full-rate reflections for Cinema and sharp turns.
+  let lastView=0, lastTime=-1, lastHeading=0, lastZ=0;
   function reflect(driver) {
-    if(mode.value!==9)return;
+    if(mode.value!==9) { lastView=0; return; }
+    if(!cinema && !still && view===lastView && time>=lastTime &&
+       time-lastTime<1/30 && Math.abs(heading-lastHeading)<.018 && Math.abs(z-lastZ)<.42)return;
+    lastView=view;
+    lastTime=time;
+    lastHeading=heading;
+    lastZ=z;
     // Mirror the eye and look direction about the y=0 road plane.
     reflected.position.copy(camera.position);
     reflected.position.y*=-1;
@@ -3816,7 +3867,7 @@ function makeWeather() {
     renderer.render(scene,reflected);
     asphalt.visible=true;
     cockpitRoot.visible=driver;
-    renderer.shadowMap.autoUpdate=!driver;
+    renderer.shadowMap.autoUpdate=!driver || mirrorTick%5!==1;
   }
   return {draw, reflect, set};
 }

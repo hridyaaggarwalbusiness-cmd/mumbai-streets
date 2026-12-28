@@ -24,7 +24,7 @@ function makeWeather() {
       shader.fragmentShader = `varying vec3 street;
         uniform float weather;
         uniform vec3 beam;
-        `+shader.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>`);
+        `+shader.fragmentShader;
       let light = `
         if(weather==9.) {
           float shop=floor(street.z/6.)+step(0.,street.x)*.5;
@@ -35,8 +35,22 @@ function makeWeather() {
           float power=mix(.24,1.46,smoothstep(.13,.77,open));
           if(abs(street.x)>7.9) outgoingLight*=mix(.22,1.25,power*.68);
           outgoingLight+=diffuseColor.rgb*tint*power*(.37+2.5*facing)/(1.+dot(lamp,lamp)*.27);
+          if(abs(street.x)<5.5 && street.y>.08 && street.y<3.) {
+            // Grazing reflections from the two rows of storefronts on dark paint.
+            float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+            float side=dot(normal,mat3(viewMatrix)*vec3(1.,0.,0.));
+            vec3 reflected=mix(vec3(1.,.37,.085),vec3(.4,.65,1.),smoothstep(-.5,.5,side));
+            outgoingLight+=reflected*(.011+.096*edge+.048*side*side)*(.55+.45*power);
+          }
         }
       `;
+      // Existing amber panes light up behind the real balcony railings.
+      if(m.userData.windows) light+=`
+        if(weather==9.) {
+          float pane=smoothstep(.23,.35,diffuseColor.r-diffuseColor.g)
+                   *smoothstep(.10,.18,diffuseColor.g-diffuseColor.b);
+          outgoingLight+=pane*vec3(.96,.44,.105);
+        }`;
       if(m===rocketSkin) light+=`
         if(weather>7.) {
           vec3 bounce=mix(vec3(.32,.39,.5),vec3(.32,.17,.088),step(8.5,weather));
@@ -79,14 +93,16 @@ function makeWeather() {
         if(weather==8.) {
           float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
           float low=1.-smoothstep(.0,3.5,street.y);
-          float density=.035+.014*low+.007*layer;
+          float density=.038+.007*low+.003*layer;
+          density+=.005*(1.-smoothstep(.0,.14,street.y));
+          density+=.003*sin(street.y*.79+street.z*.29);
           float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
           gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((haze-fogFactor)/max(.001,1.-fogFactor),0.,1.));
         }
       `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };
-    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":"market";
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":m.userData.windows?"windows":"market";
   }
   // Light footprints follow the actual lamp positions on approaching traffic.
   const headlightMap = tex(96,192,c=>{
@@ -121,16 +137,17 @@ function makeWeather() {
       door.scale.y=k%3===0 ? .49 : 1;
     }
     for(const {g,home,yaw} of kerbside) {
+      if(g.userData.cup) g.userData.cup.visible=value===8;
       g.position.copy(home);
       const side=Math.sign(home.x);
       if(value===8) {
-        g.position.x+=side*.56;
-        g.position.z-=1.68;
+        g.position.x=side*5.16;
+        g.position.z-=1.18;
       } else if(value===9) {
         g.position.x+=side*.29;
         g.position.z+=side*.87;
       }
-      g.rotation.y=yaw+side*(value===7?0:value===8?.84:-.47);
+      g.rotation.y=yaw+side*(value===7?0:value===8?1.08:-.47);
     }
     parkedBikes.forEach((g,i)=>{
       g.visible=value!==8 || i%2!==0;
@@ -175,8 +192,17 @@ function makeWeather() {
     umbrellas(value===9);
     rain(value===9,driver);
   }
+  // World coordinates reproject correctly while the camera moves between
+  // captures. Keep full-rate reflections for Cinema and sharp turns.
+  let lastView=0, lastTime=-1, lastHeading=0, lastZ=0;
   function reflect(driver) {
-    if(mode.value!==9)return;
+    if(mode.value!==9) { lastView=0; return; }
+    if(!cinema && !still && view===lastView && time>=lastTime &&
+       time-lastTime<1/30 && Math.abs(heading-lastHeading)<.018 && Math.abs(z-lastZ)<.42)return;
+    lastView=view;
+    lastTime=time;
+    lastHeading=heading;
+    lastZ=z;
     // Mirror the eye and look direction about the y=0 road plane.
     reflected.position.copy(camera.position);
     reflected.position.y*=-1;
@@ -192,7 +218,7 @@ function makeWeather() {
     renderer.render(scene,reflected);
     asphalt.visible=true;
     cockpitRoot.visible=driver;
-    renderer.shadowMap.autoUpdate=!driver;
+    renderer.shadowMap.autoUpdate=!driver || mirrorTick%5!==1;
   }
   return {draw, reflect, set};
 }

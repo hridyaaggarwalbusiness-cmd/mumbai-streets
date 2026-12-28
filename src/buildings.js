@@ -105,6 +105,7 @@ function building(p, i) {
     }
   });
   const plasterMat = mat(0xffffff, 0.89, 0, { map: wall });
+  plasterMat.userData.windows = true;
   b(plasterMat, 0, Y + H * 0.5, -4.55, 11.997, H, 9.1);
   const rail = (building.rail ??= mat(0xffffff, 0.71, 0.1, {
     map: tex(512, 256, (c) => {

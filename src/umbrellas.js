@@ -67,6 +67,15 @@ function makeUmbrellas() {
         if (d < best) { point = i; best = d; }
       }
     } else hand.fromArray(anchors[id]);
+    if(!walking) {
+      // A paper chai cup rests between the customer's bent hands at dawn.
+      const cup=group(g,hand.x,hand.y+.035,hand.z);
+      cyl(cup,0xc66531,0,0,0,.044,.107,12);
+      cyl(cup,0xeee1cd,0,.054,0,.046,.009,12);
+      cyl(cup,0x73351d,0,.059,0,.038,.004,12);
+      bake(cup);
+      g.userData.cup=cup;
+    }
     const root = group(g), dome = templates[entries.length % palette.length].clone();
     const shaft = pole.clone();
     root.add(dome, shaft);

@@ -8,7 +8,7 @@ function makeTrucks() {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
-  const convoy = [20, 47].map((start, i) => {
+  const convoy = [17.5, 45].map((start, i) => {
     const g = place(routes[1], scene, 0, 0, 0, PI);
     g.visible = false;
     for (const o of g.children) {

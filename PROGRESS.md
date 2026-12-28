@@ -4,6 +4,7 @@
 Preserve the street, vehicle and all cameras. Add one cycle button and 7 for exact SUN restoration, 8 for a pale 7 AM winter fog with dim sun, headlights and two or three slow trucks, 9 for 8:30 PM after heavy rain. Include fine lamp-lit drops, road rings without white dots, black asphalt reflecting real shops, headlights, people holding umbrellas, windscreen drops and working wiper. Check rear lighting on grey figures. Target 30 FPS on an ordinary laptop and smooth switching. Capture original views, then three independent six-image review rounds and fix each set of five findings. Report measured rates honestly.
 
 ## Completed
+- Added tests/weather.py for exact SUN cycling across three cameras, button, shortcut, animation and live FPS checks. Tests pending execution.
 - Round 2 added curled fingers and wrists for adverse weather, staggered shop shutters, new curbside poses and parking, patchy wetness and layered mist. All six follow-up views rendered, SUN still pixel-identical.
 - Round 1 addressed grip shading, repetitive shop lighting, animal and pedestrian placement, fog depth and headlight spill. Improved wiper clearance, streaks and rings. Both new SUN frames match the archived originals pixel for pixel at 960×540 in Play.
 - Added 7–9 and a HUD button, lighting, real planar reflections, umbrellas, moving blade and refractive droplets. Captured all six first-round views.

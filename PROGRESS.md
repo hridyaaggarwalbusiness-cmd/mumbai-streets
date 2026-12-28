@@ -13,10 +13,10 @@ Preserve the street, vehicle and all cameras. Add one cycle button and 7 for exa
 - Confirmed main at 003ee0b and matched its offline HTML blob. Saved original chase and driver frames at 960×540 before edits.
 
 ## Remaining
-Repeat checks after shader warmup, benchmark and publish the offline build.
+Collect live FPS and repeat the browser checks on the published build.
 
 ## Known issues
 This runner has software WebGL only. Laptop performance requires separate hardware verification.
 
 ## Testing and deployment
-Original offline build renders in Chromium. Round 3 rendered and smoke tests passed. Preallocated reflection buffer and compiled rain shaders during startup. Deployment pending.
+Original offline build renders in Chromium. Round 3 rendered and smoke tests passed. Preallocated reflection buffer and compiled rain shaders during startup. Deployment succeeded at https://mumbai-streets-gulmohar.hridya-3747.chatgpt.site with existing owner-only access. The published HTML matches GitHub commit f29205c. Verified 25 GitHub file hashes covering the source, dependencies, tests, build script, documentation and HTML.

@@ -1,6 +1,6 @@
 # Mumbai Streets · Gulmohar Gully
 
-Drive a black-and-yellow auto rickshaw through a fictional 600-metre Mumbai market in golden-hour light. This single-player Three.js game runs entirely on your computer.
+Drive a black-and-yellow auto rickshaw through a fictional 600-metre Mumbai market in golden-hour light, winter fog or night rain. This single-player Three.js game runs entirely on your computer.
 
 ## Play offline
 
@@ -12,10 +12,13 @@ Drive a black-and-yellow auto rickshaw through a fictional 600-metre Mumbai mark
 | A D / ← → | Steer |
 | S / ↓ | Brake, then reverse |
 | 1 / 2 / 3 | Chase, driver, side |
+| 7 / 8 / 9 | Original sunlight, 7 AM fog or 8:30 PM rain |
 | C | Toggle adaptive Play and higher-quality Cinema |
 | V | Start Cinema recording or stop and download the silent take |
 | F / H | Show FPS or hide the interface |
 | P / R | Pause or restart |
+
+The small weather button cycles through all three looks. Try the driver camera in rain to see the wiper clear the windscreen. Weather changes preserve your position, speed and camera.
 
 The drive ends at the 600 m banner. Traffic steers around you. There is no damage simulation. Recording uses the browser's MediaRecorder implementation. Output format and speed vary with browser and hardware.
 
@@ -39,9 +42,11 @@ python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/smoke.py
 python tests/smoke.py --capture --record
+python tests/weather.py
+python tests/weather.py --benchmark 120
 ```
 
-For an existing Chromium installation, add `--chromium /absolute/path/to/chromium`. The test opens a local file with networking disabled. The optional capture and recording checks write to `test-output/`. These are correctness tests. Use F during a real drive to measure performance on the target machine.
+For an existing Chromium installation, add `--chromium /absolute/path/to/chromium`. The test opens a local file with networking disabled. The optional capture and recording checks write to `test-output/`. The weather test compares restored frames in all three views. The benchmark drives in adaptive Play mode and reports animation frame rate, switch handler time, time to the next animation frame and final render resolution. Use F to check performance during a real drive.
 
 ## Assets
 

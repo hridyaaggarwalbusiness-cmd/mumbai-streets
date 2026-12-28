@@ -87,6 +87,10 @@ function makeRain() {
     gl_FragColor = vec4(tint,ring*intensity*dim*edge*.34);
   `);
 
+  // Compile both particle programs during startup, before the first switch.
+  const effects = new T.Scene();
+  effects.add(streaks.clone(),ripples.clone());
+  renderer.compile(effects,camera);
   // Refract the actual frame inside beads. Project each ray into the raked
   // glass plane, rejecting foreground geometry (mirror, garland, pillars).
   const film = flat.children[0].material;

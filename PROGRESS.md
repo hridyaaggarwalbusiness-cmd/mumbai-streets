@@ -4,8 +4,8 @@
 Preserve the street, vehicle and all cameras. Add one cycle button and 7 for exact SUN restoration, 8 for a pale 7 AM winter fog with dim sun, headlights and two or three slow trucks, 9 for 8:30 PM after heavy rain. Include fine lamp-lit drops, road rings without white dots, black asphalt reflecting real shops, headlights, people holding umbrellas, windscreen drops and working wiper. Check rear lighting on grey figures. Target 30 FPS on an ordinary laptop and smooth switching. Capture original views, then three independent six-image review rounds and fix each set of five findings. Report measured rates honestly.
 
 ## Completed
-- Round 3 changes include continuous wrist geometry, individual lit windows, kerbside chai cups, better truck and fog depth, vehicle edge reflections and a Play reflection rate limit. Final browser checks in progress.
-- Added tests/weather.py for exact SUN cycling across three cameras, button, shortcut, animation and live FPS checks. Tests pending execution.
+- Round 3 changes include continuous wrist geometry, individual lit windows, kerbside chai cups, better truck and fog depth, vehicle edge reflections and a Play reflection rate limit. All six final views captured. Original SUN chase and driver frames still match pixel for pixel.
+- Added tests/weather.py for exact SUN cycling across three cameras, button, shortcut, animation and live FPS checks. Passed in Chromium at 640×360, including exact restoration in all three cameras.
 - Round 2 added curled fingers and wrists for adverse weather, staggered shop shutters, new curbside poses and parking, patchy wetness and layered mist. All six follow-up views rendered, SUN still pixel-identical.
 - Round 1 addressed grip shading, repetitive shop lighting, animal and pedestrian placement, fog depth and headlight spill. Improved wiper clearance, streaks and rings. Both new SUN frames match the archived originals pixel for pixel at 960×540 in Play.
 - Added 7–9 and a HUD button, lighting, real planar reflections, umbrellas, moving blade and refractive droplets. Captured all six first-round views.
@@ -13,10 +13,10 @@ Preserve the street, vehicle and all cameras. Add one cycle button and 7 for exa
 - Confirmed main at 003ee0b and matched its offline HTML blob. Saved original chase and driver frames at 960×540 before edits.
 
 ## Remaining
-Test cycling, benchmark and publish the offline build.
+Repeat checks after shader warmup, benchmark and publish the offline build.
 
 ## Known issues
 This runner has software WebGL only. Laptop performance requires separate hardware verification.
 
 ## Testing and deployment
-Original offline build renders in Chromium. Round 3 changes built. Deployment pending.
+Original offline build renders in Chromium. Round 3 rendered and smoke tests passed. Preallocated reflection buffer and compiled rain shaders during startup. Deployment pending.

@@ -4,6 +4,9 @@ function makeWeather() {
   const mode = sky.material.uniforms.mode, beam = { value: new V() };
   const asphalt = road.materials[0], reflected = camera.clone();
   const puddles = new T.WebGLRenderTarget(448,252,{type:hdr});
+  // Allocate the mirror before driving so the first rainy frame can reuse it.
+  renderer.setRenderTarget(puddles);
+  renderer.setRenderTarget(null);
   const mirrorMatrix = new T.Matrix4(), direction = new V();
   const button = el("weather");
   button.onclick = () => set(mode.value===9 ? 7 : mode.value+1);
@@ -213,12 +216,13 @@ function makeWeather() {
     reflected.updateMatrixWorld();
     mirrorMatrix.multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse);
     asphalt.visible=cockpitRoot.visible=false;
+    const updateShadows=renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate=false;
     renderer.setRenderTarget(puddles);
     renderer.render(scene,reflected);
     asphalt.visible=true;
     cockpitRoot.visible=driver;
-    renderer.shadowMap.autoUpdate=!driver || mirrorTick%5!==1;
+    renderer.shadowMap.autoUpdate=updateShadows;
   }
   return {draw, reflect, set};
 }

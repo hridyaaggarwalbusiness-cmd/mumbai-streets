@@ -3920,8 +3920,8 @@ function makeHailers(S) {
   function waitFor(R) {
     party = R;
     members = Array.from({length: R.count}, (_, i) => {
-      const x = R.from.x - (i ? 1.02 : 0.45);
-      const z = -R.from.z + [0, 1.06, -1.11][i];
+      const x = R.from.x - (i ? 1.10 : 0.65);
+      const z = -R.from.z + [0, 1.02, 2.06][i];
       return {
         x, z, y: 0, yaw: Math.atan2(S.x - x, -S.z - z), gaze: 0,
         wave: 0, walk: 0, umbrella: +wet(), stride: i * 1.9,
@@ -3994,9 +3994,10 @@ function makeHailers(S) {
     const moving = leaving || approach;
     const safe = leaving || (!S.doorBlocked && Math.abs(S.v) * 3.6 < 2);
     if (moving && !duration) {
+      for(const p of members){p.startX=p.x; p.startZ=p.z;}
       const speed = party.speed * (wet() ? 1.23 : 1);
       for (const [i, p] of members.entries()) {
-        const dx = i ? -1.98 : -1.27, dz = [0.31, 1.17, -0.62][i];
+        const dx = [-1.27,-1.58,-2.18][i], dz = [.31,1.32,2.24][i];
         p.endX = leaving ? -7.95 : S.x + dx * c - dz * s;
         p.endZ = leaving ? -party.from.z + [0, 1.09, -1.14][i] : -S.z + dx * s + dz * c;
         duration = Math.max(duration, Math.hypot(p.endX - p.startX, p.endZ - p.startZ) / speed);
@@ -4009,6 +4010,14 @@ function makeHailers(S) {
     const f = t < 0.1 ? t * t / 0.18 : t > 0.9 ? 1 - (1 - t) ** 2 / 0.18 : (t - 0.05) / 0.9;
     for (const [i, p] of members.entries()) {
       let step = 0;
+      // One small step out as the driver notices the raised hand.
+      if(!moving){
+        const next=p.startX+(waving?(i?.12:.65):0);
+        const amount=clamp(next-p.x,-dt*.79,dt*.79);
+        p.x+=amount;
+        step=Math.abs(amount);
+        p.stride+=step*5.6;
+      }
       if (moving) {
         const nx = p.startX + (p.endX - p.startX) * f;
         const nz = p.startZ + (p.endZ - p.startZ) * f;
@@ -4133,7 +4142,7 @@ function makeRiders(S) {
     const phone=group(root), note=group(root);
     round(phone,dark,0,.043,0,.077,.155,.012,.005);
     ball(phone,0x858b97,.022,.097,.006,.009,.009,.002);
-    box(phone,mat(0x285c77,.38,0,{emissive:0x356b88}),0,.043,-.006,.069,.139,.002);
+    box(phone,mat(0x285c77,.38,0,{emissive:0x4eb7cf,emissiveIntensity:1.6}),0,.043,-.006,.069,.139,.002);
     for(let k=0;k<3;k++)box(phone,0xb0ded8,0,.088-k*.014,-.008,.043,.006,.002);
     bake(phone);
     box(note,0xadc6a7,0,.018,.04,.127,.002,.071);
@@ -4187,9 +4196,9 @@ function makeRiders(S) {
       talking=current.personality==="talkative"||current.personality==="friendly",
       browse=seated*(i===0&&!upi||a.carry?0:.5+.5*Math.sin(t*.73)),
       usePhone=paying?(upi?reach:0):browse,
-      look=P.gaze||0, breathe=Math.sin(2.7*t),
-      height=mix(a.size,r.female?.878:.845,inside),
-      width=mix(a.size,r.female?.814:.761,inside),
+      look=(P.gaze||0)+seated*(i-1)*.17, breathe=Math.sin(2.7*t),
+      height=mix(a.size,r.female?.867:.837,inside),
+      width=mix(a.size,r.female?.836:.797,inside),
       hipY=mix(h*a.size,.928,inside)+.03*rise-.077*duck+.009*seated*breathe;
     root.visible=true;
     root.position.set(P.x,P.y+hipY-height*h,P.z);
@@ -4197,7 +4206,7 @@ function makeRiders(S) {
     root.scale.set(width,height,height);
     a.shadow.visible=inside<.1;
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.52*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
+    const lean=.56*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
         +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
       sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
       tilt=rot(Z,sway).multiply(rot(X,lean)),
@@ -4213,7 +4222,9 @@ function makeRiders(S) {
     for(const s of [-1,1]) {
       const step=s<0?(P.first||0):(P.last||0),
         planted=P.plant||0, lift=Math.sin(step*PI),
-        ankle=(.081-hipY+.4*step+.122*lift)/height+h,
+        // Rest the lead shoe on the fold-out step before lifting to floor height.
+        stepY=s<0 ? .255*smooth(step,0,.57)+.145*smooth(step,.72,1) : .4*step,
+        ankle=(.081-hipY+stepY+.069*lift)/height+h,
         foot=.46*inside+.012*lift;
       const joints=leg(r,s,(s<0?-1:1)*lift*.16,ankle,foot-.018);
       const shoulder=vec((r.female?.163:.19)*s,sh,r.female?-.055:0),
@@ -4231,13 +4242,14 @@ function makeRiders(S) {
         gesture(smooth(wave,0,.74),vec(-.441,sh+.042+.03*pulse,.143),
           vec(-.484+.138*pulse,sh+.392+.03*Math.cos(t*5),.242));
       }
-      if(s>0&&rain)gesture(1,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
+      if(s>0&&rain)gesture(open,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
+      if(s>0 && duck>.01)gesture(duck*(1-inside*.38),vec(.19,sh-.13,.14),vec(.26,sh-.155,.377));
       if(s<0&&a.carry)gesture(1-wave,vec(-.279,sh-.296,-.01),vec(-.366,.814,.095+.051*Math.sin(stride)*walk));
-      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.01*i),h+.105+.008*i,.302));
+      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.032*(i-1)),h+.105+.008*i,.302));
       if(s<0&&a.carry)gesture(inside,vec(-.195,h+.24,.117),vec(-.046,h+.239,.48));
       if(s>0) {
         gesture(usePhone,vec(.189,h+.237,.141),vec(.122,h+.39,.388));
-        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-.29)/width,h+(upi?.335:.265),upi?.49:.63));
+        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-(upi?-.14:.29))/width,h+(upi?.335:.265),upi?.49:.63));
       }
       if(s<0&&talking&&!a.carry)
         gesture(seated*(i===0?.48+.36*Math.sin(t*3.3):0),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
@@ -4249,12 +4261,14 @@ function makeRiders(S) {
         a.phone.visible=usePhone>.15 || (paying&&upi&&reach>.014);
         a.note.visible=paying&&!upi&&S.age<1.96&&reach>.051;
         a.phone.position.copy(C); a.note.position.copy(C);
-        a.phone.rotation.set(.53-.85*reach,reach*((P.seat||0)-.27)*2.1,0);
-        a.umbrella.visible=rain;
+        a.phone.rotation.set(.53-.69*reach,reach*(1.02+((P.seat||0)-.27)*1.2),0);
+        a.phone.scale.setScalar(1+.16*reach);
+        a.umbrella.visible=rain && inside<.16 && open>.015;
         if(rain) {
           a.umbrella.position.copy(C);
+          a.umbrella.position.x+=.075*(1-open);
           a.umbrella.rotation.set(-.19*open-2.68*(1-open),-.36*(1-open),.17*open);
-          const length=.43+.57*open;
+          const length=.27+.90*open;
           a.stick.scale.y=length;
           a.ribs.position.y=.844*length-(.26+.12*(1-open));
           a.ribs.scale.set(.06+.94*open,1.01+.47*(1-open),.06+.94*open);
@@ -4332,7 +4346,7 @@ function makeRiders(S) {
         lz=mix(.372,.537,smooth(moment,0,.82))+.226*seatDown+wiggle,
         P={...world(lx,lz),yaw:mix(exiting?-PI/2:PI/2,exiting?-PI:PI,turn)-S.heading,
           y:cabY*inside,duck,inside,seated:seatDown,seat,
-          first:smooth(moment,.08,.77),last:smooth(moment,.65,1.31),
+          first:smooth(moment,.1,1.17),last:smooth(moment,.71,1.38),
           plant:smooth(moment,-.12,.11),rise:Math.sin(enter*PI)+Math.abs(wiggle)*14,
           gaze:exiting?-.48*duck:.41*duck,umbrella:0};
       if(boarding) {
@@ -4659,7 +4673,9 @@ function makeFare(S) {
 
   // Passenger-side placard clipped to the chrome grab rail. The abstract
   // printed mosaic contains no QR payload, account, link or payment details.
-  const placard = group(hero, 0.27, 1.06, 0.174);
+  const placard = group(hero, -.26, 1.06, .174);
+  placard.rotation.y=-.62;
+  placard.scale.setScalar(1.18);
   const print = tex(240, 304, c => {
     const dark = "#103947", paper = "#fff9e4";
     c.fillStyle = paper;
@@ -4932,8 +4948,9 @@ function makeLedger(S) {
   function station(){
     let best = {name:"Depot",z:0,distance:Math.abs(S.z)};
     for(const stop of S.route.stops){
+      if(stop.index!==8)continue;
       const distance = Math.abs(S.z-stop.z);
-      if(distance<best.distance)best={name:stop.name,z:stop.z,distance};
+      if(distance<best.distance)best={name:"Gully Fuel · "+stop.name,z:stop.z,distance};
     }
     return best;
   }
@@ -4947,7 +4964,7 @@ function makeLedger(S) {
     // Street-scale simulation. Idling uses a trickle even when stationary.
     const metres = Math.max(0,S.distance||0);
     const accel = Math.min(6,Math.max(0,(S.accel||0)*(S.v<0?-1:1)));
-    const fuel = Math.min(d.fuel,.0007*dt+metres*.0012*(1+load+.1*accel));
+    const fuel = Math.min(d.fuel,.000085*dt+metres*.000044*(1+load+.1*accel));
     d.distance+=metres;
     d.fuel-=fuel;
     d.consumed+=fuel;
@@ -5086,6 +5103,7 @@ function makeLedger(S) {
 function makeShiftUI(S){
   const style=document.createElement("style");
   style.textContent=`
+  #shiftUI,#shiftUI *{box-sizing:border-box;min-width:0}
   #shiftUI{position:fixed;inset:0;pointer-events:none;z-index:2;--ink:#0e1b1ded;--gold:#ffc56d;--mint:#96ecc4;--soft:#c5d3cf;--edge:#fff1ce33;--accent:var(--gold);color:#fff9e9;font:500 clamp(12px,1vw,15px)/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
   #shiftUI[data-sky="8"]{--accent:#cce3eb;--ink:#192429f2}
   #shiftUI[data-sky="9"]{--accent:#9adffd;--ink:#0c1927ef}
@@ -5106,10 +5124,11 @@ function makeShiftUI(S){
   #shiftUI .stack{position:absolute;display:grid;gap:.55em;top:calc(3vh + 61px)}
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
+  #shiftUI .right{grid-template-columns:minmax(0,1fr)}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
-  #shiftUI[data-view="2"] .right{top:29%;max-width:min(29vw,19em)}
+  #shiftUI[data-view="2"] .right{top:29%;width:min(30vw,19em);max-width:calc(100vw - 120px)}
   #shiftUI[data-view="2"] .right .card{font-size:.91em}
-  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);max-width:45vw}
+  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);width:min(45vw,24em);max-width:45vw}
   body:has(#shiftUI[data-view="2"]) #hud .keys{display:none}
   body:has(#shiftUI[data-view="2"]) #hud .drive{bottom:1vh;left:.7vw;padding:5px 9px;transform:scale(.76);transform-origin:left bottom}
   #shiftUI .talk{max-width:23em;font-style:italic}
@@ -5179,7 +5198,7 @@ function makeShiftUI(S){
     let goals=row(tag("Daily challenges")+mint("Today ★ "+d.dailyRating.toFixed(1)))+d.goals.map(g=>row('<b>'+safe(g.label)+'</b>'+mint(g.done?"✓ "+cash(g.reward):g.progress+"/"+g.target+" · +"+cash(g.reward)))+bar(g.progress,g.target)).join("");
     goals+='<div class="line">'+tag("Career")+pair("Completed · Cancelled",d.completed+" · "+d.cancelled)+pair("Reputation · Best",d.reputation+" · "+cash(d.best))+'</div>';
     let foot=row(button("i","Riders "+(S.indicator?"on":"off"),"I")+button("m","Meter "+(S.showMeter?"on":"off"),"M")+button("export","Export")+button("import","Import","",false,!free)+button(d.active?"end":"start",d.active?"End shift":"Start shift","",true,!free),"line");
-    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Refuel within 5 m of any stop or the start.":" · Finish this ride to change shifts or import."));
+    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Pump at depot or Sagar Kirana · Delivery elsewhere.":" · Finish this ride to change shifts or import."));
     return tile(head+'<div class="cols line"><div>'+shift+'</div><div>'+goals+'</div></div>'+foot+(S.notice?mint(safe(S.notice)):""),"sheet");
   }
   function request(r){
@@ -5187,7 +5206,7 @@ function makeShiftUI(S){
     const sec=Math.max(0,Math.ceil(r.deadline-S.clock));
     let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.to.z-S.z));
     text+='<div class="line"><b>'+r.name+" · "+r.kind+" ("+r.count+")</b>"+dim(r.personality+" · "+(r.luggage==="none"?"no luggage":r.luggage)+" · "+r.payment.toUpperCase())+'</div>';
-    text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Meter est. "+cash(r.expected)),"line");
+    text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Est. "+cash(r.expected)+" · ₹5/100 m"),"line");
     if(talk)text+=row(button("j","−","J")+big(cash(r.counter))+button("k","+","K")+button("b","Submit","B",true),"line");
     text+=row(button("e","Accept","E",!talk)+(talk?"":button("n","Negotiate","N"))+button("q","Decline","Q"),"line fill");
     return text;
@@ -5487,6 +5506,11 @@ function makeShift() {
 // edges up for service, using the same cut in both colour and shadow passes.
 function fitCurtains(S) {
   const opening={value:0}, panels={value:0};
+  const step=group(hero,-.612,.233,.421);
+  round(step,0xa4a7a7,0,0,0,.244,.042,.48,.01);
+  box(step,0x292827,0,.024,0,.223,.012,.46);
+  for(let i=-3;i<=3;i++) box(step,0x494644,0,.032,i*.052,.215,.006,.009);
+  bake(step);
   function portal(shader){
     shader.uniforms.serviceWindow=panels;
     shader.uniforms.serviceDoor=opening;
@@ -5527,6 +5551,8 @@ function fitCurtains(S) {
     }
     const service=S.ride&&S.phase!=="COMPLETED";
     const door=service && S.phase!=="ON_TRIP";
+    step.visible=opening.value>.01;
+    step.scale.x=Math.max(.01,opening.value);
     panels.value=clamp(panels.value+(service?1:-1)*dt*3,0,1);
     opening.value=clamp(opening.value+(door?1:-1)*dt*3,0,1);
   };
@@ -5754,6 +5780,8 @@ function draw() {
     rear.position.set(x, 1.64, -z + 0.84);
     rear.lookAt(x - heading * 4, 1.2, -z + 6);
     // A loaded auto sees its passengers in the existing rear-view mirror.
+    rear.aspect=shift.ride?2.44:2.68;
+    rear.updateProjectionMatrix();
     if(shift.ride && !["REQUESTED","NEGOTIATING","COMPLETED"].includes(shift.phase)){
       rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));

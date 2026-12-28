@@ -89,7 +89,7 @@ function makeRiders(S) {
     const phone=group(root), note=group(root);
     round(phone,dark,0,.043,0,.077,.155,.012,.005);
     ball(phone,0x858b97,.022,.097,.006,.009,.009,.002);
-    box(phone,mat(0x285c77,.38,0,{emissive:0x356b88}),0,.043,-.006,.069,.139,.002);
+    box(phone,mat(0x285c77,.38,0,{emissive:0x4eb7cf,emissiveIntensity:1.6}),0,.043,-.006,.069,.139,.002);
     for(let k=0;k<3;k++)box(phone,0xb0ded8,0,.088-k*.014,-.008,.043,.006,.002);
     bake(phone);
     box(note,0xadc6a7,0,.018,.04,.127,.002,.071);
@@ -143,9 +143,9 @@ function makeRiders(S) {
       talking=current.personality==="talkative"||current.personality==="friendly",
       browse=seated*(i===0&&!upi||a.carry?0:.5+.5*Math.sin(t*.73)),
       usePhone=paying?(upi?reach:0):browse,
-      look=P.gaze||0, breathe=Math.sin(2.7*t),
-      height=mix(a.size,r.female?.878:.845,inside),
-      width=mix(a.size,r.female?.814:.761,inside),
+      look=(P.gaze||0)+seated*(i-1)*.17, breathe=Math.sin(2.7*t),
+      height=mix(a.size,r.female?.867:.837,inside),
+      width=mix(a.size,r.female?.836:.797,inside),
       hipY=mix(h*a.size,.928,inside)+.03*rise-.077*duck+.009*seated*breathe;
     root.visible=true;
     root.position.set(P.x,P.y+hipY-height*h,P.z);
@@ -153,7 +153,7 @@ function makeRiders(S) {
     root.scale.set(width,height,height);
     a.shadow.visible=inside<.1;
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.52*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
+    const lean=.56*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
         +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
       sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
       tilt=rot(Z,sway).multiply(rot(X,lean)),
@@ -169,7 +169,9 @@ function makeRiders(S) {
     for(const s of [-1,1]) {
       const step=s<0?(P.first||0):(P.last||0),
         planted=P.plant||0, lift=Math.sin(step*PI),
-        ankle=(.081-hipY+.4*step+.122*lift)/height+h,
+        // Rest the lead shoe on the fold-out step before lifting to floor height.
+        stepY=s<0 ? .255*smooth(step,0,.57)+.145*smooth(step,.72,1) : .4*step,
+        ankle=(.081-hipY+stepY+.069*lift)/height+h,
         foot=.46*inside+.012*lift;
       const joints=leg(r,s,(s<0?-1:1)*lift*.16,ankle,foot-.018);
       const shoulder=vec((r.female?.163:.19)*s,sh,r.female?-.055:0),
@@ -187,13 +189,14 @@ function makeRiders(S) {
         gesture(smooth(wave,0,.74),vec(-.441,sh+.042+.03*pulse,.143),
           vec(-.484+.138*pulse,sh+.392+.03*Math.cos(t*5),.242));
       }
-      if(s>0&&rain)gesture(1,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
+      if(s>0&&rain)gesture(open,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
+      if(s>0 && duck>.01)gesture(duck*(1-inside*.38),vec(.19,sh-.13,.14),vec(.26,sh-.155,.377));
       if(s<0&&a.carry)gesture(1-wave,vec(-.279,sh-.296,-.01),vec(-.366,.814,.095+.051*Math.sin(stride)*walk));
-      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.01*i),h+.105+.008*i,.302));
+      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.032*(i-1)),h+.105+.008*i,.302));
       if(s<0&&a.carry)gesture(inside,vec(-.195,h+.24,.117),vec(-.046,h+.239,.48));
       if(s>0) {
         gesture(usePhone,vec(.189,h+.237,.141),vec(.122,h+.39,.388));
-        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-.29)/width,h+(upi?.335:.265),upi?.49:.63));
+        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-(upi?-.14:.29))/width,h+(upi?.335:.265),upi?.49:.63));
       }
       if(s<0&&talking&&!a.carry)
         gesture(seated*(i===0?.48+.36*Math.sin(t*3.3):0),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
@@ -205,12 +208,14 @@ function makeRiders(S) {
         a.phone.visible=usePhone>.15 || (paying&&upi&&reach>.014);
         a.note.visible=paying&&!upi&&S.age<1.96&&reach>.051;
         a.phone.position.copy(C); a.note.position.copy(C);
-        a.phone.rotation.set(.53-.85*reach,reach*((P.seat||0)-.27)*2.1,0);
-        a.umbrella.visible=rain;
+        a.phone.rotation.set(.53-.69*reach,reach*(1.02+((P.seat||0)-.27)*1.2),0);
+        a.phone.scale.setScalar(1+.16*reach);
+        a.umbrella.visible=rain && inside<.16 && open>.015;
         if(rain) {
           a.umbrella.position.copy(C);
+          a.umbrella.position.x+=.075*(1-open);
           a.umbrella.rotation.set(-.19*open-2.68*(1-open),-.36*(1-open),.17*open);
-          const length=.43+.57*open;
+          const length=.27+.90*open;
           a.stick.scale.y=length;
           a.ribs.position.y=.844*length-(.26+.12*(1-open));
           a.ribs.scale.set(.06+.94*open,1.01+.47*(1-open),.06+.94*open);
@@ -288,7 +293,7 @@ function makeRiders(S) {
         lz=mix(.372,.537,smooth(moment,0,.82))+.226*seatDown+wiggle,
         P={...world(lx,lz),yaw:mix(exiting?-PI/2:PI/2,exiting?-PI:PI,turn)-S.heading,
           y:cabY*inside,duck,inside,seated:seatDown,seat,
-          first:smooth(moment,.08,.77),last:smooth(moment,.65,1.31),
+          first:smooth(moment,.1,1.17),last:smooth(moment,.71,1.38),
           plant:smooth(moment,-.12,.11),rise:Math.sin(enter*PI)+Math.abs(wiggle)*14,
           gaze:exiting?-.48*duck:.41*duck,umbrella:0};
       if(boarding) {

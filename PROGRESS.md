@@ -4,6 +4,7 @@
 Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, exit and driver shifts to the existing offline 600 m game. Preserve the street, main cameras, driving, weather and quality modes. Keep one HTML download. See [weather history](docs/weather.md).
 
 ## Checkpoints
+- Round 2 adjusted the queue, a fold-out step, rain canopy clearance, passenger glances and the UPI placard. Short-street fare rates are visible. Fuel use now scales with distance, load and acceleration at two pump locations. Added passenger browser regressions.
 - Round 1 reviewed 25 screenshots and recorded footage. Adjusted the service-side camera selection, elbow and lap targets, driver turn and cash transfer, warm reflected light and dashboard legibility. Verified the previous integration checkpoint at b8b57e3.
 - Integrated all seven passenger modules into the original game, including the physical meter, animation and dashboard. The first browser review is underway.
 - Added hailing, routes, rider rig and shift controller. These modules remain unbundled until the other systems are connected. The playable HTML still matches the pre-passenger backup.

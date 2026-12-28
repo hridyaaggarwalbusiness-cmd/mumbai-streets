@@ -235,6 +235,11 @@ function makeShift() {
 // edges up for service, using the same cut in both colour and shadow passes.
 function fitCurtains(S) {
   const opening={value:0}, panels={value:0};
+  const step=group(hero,-.612,.233,.421);
+  round(step,0xa4a7a7,0,0,0,.244,.042,.48,.01);
+  box(step,0x292827,0,.024,0,.223,.012,.46);
+  for(let i=-3;i<=3;i++) box(step,0x494644,0,.032,i*.052,.215,.006,.009);
+  bake(step);
   function portal(shader){
     shader.uniforms.serviceWindow=panels;
     shader.uniforms.serviceDoor=opening;
@@ -275,6 +280,8 @@ function fitCurtains(S) {
     }
     const service=S.ride&&S.phase!=="COMPLETED";
     const door=service && S.phase!=="ON_TRIP";
+    step.visible=opening.value>.01;
+    step.scale.x=Math.max(.01,opening.value);
     panels.value=clamp(panels.value+(service?1:-1)*dt*3,0,1);
     opening.value=clamp(opening.value+(door?1:-1)*dt*3,0,1);
   };

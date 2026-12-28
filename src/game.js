@@ -179,6 +179,8 @@ function draw() {
     rear.position.set(x, 1.64, -z + 0.84);
     rear.lookAt(x - heading * 4, 1.2, -z + 6);
     // A loaded auto sees its passengers in the existing rear-view mirror.
+    rear.aspect=shift.ride?2.44:2.68;
+    rear.updateProjectionMatrix();
     if(shift.ride && !["REQUESTED","NEGOTIATING","COMPLETED"].includes(shift.phase)){
       rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));

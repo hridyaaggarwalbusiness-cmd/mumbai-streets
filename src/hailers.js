@@ -27,8 +27,8 @@ function makeHailers(S) {
   function waitFor(R) {
     party = R;
     members = Array.from({length: R.count}, (_, i) => {
-      const x = R.from.x - (i ? 1.02 : 0.45);
-      const z = -R.from.z + [0, 1.06, -1.11][i];
+      const x = R.from.x - (i ? 1.10 : 0.65);
+      const z = -R.from.z + [0, 1.02, 2.06][i];
       return {
         x, z, y: 0, yaw: Math.atan2(S.x - x, -S.z - z), gaze: 0,
         wave: 0, walk: 0, umbrella: +wet(), stride: i * 1.9,
@@ -101,9 +101,10 @@ function makeHailers(S) {
     const moving = leaving || approach;
     const safe = leaving || (!S.doorBlocked && Math.abs(S.v) * 3.6 < 2);
     if (moving && !duration) {
+      for(const p of members){p.startX=p.x; p.startZ=p.z;}
       const speed = party.speed * (wet() ? 1.23 : 1);
       for (const [i, p] of members.entries()) {
-        const dx = i ? -1.98 : -1.27, dz = [0.31, 1.17, -0.62][i];
+        const dx = [-1.27,-1.58,-2.18][i], dz = [.31,1.32,2.24][i];
         p.endX = leaving ? -7.95 : S.x + dx * c - dz * s;
         p.endZ = leaving ? -party.from.z + [0, 1.09, -1.14][i] : -S.z + dx * s + dz * c;
         duration = Math.max(duration, Math.hypot(p.endX - p.startX, p.endZ - p.startZ) / speed);
@@ -116,6 +117,14 @@ function makeHailers(S) {
     const f = t < 0.1 ? t * t / 0.18 : t > 0.9 ? 1 - (1 - t) ** 2 / 0.18 : (t - 0.05) / 0.9;
     for (const [i, p] of members.entries()) {
       let step = 0;
+      // One small step out as the driver notices the raised hand.
+      if(!moving){
+        const next=p.startX+(waving?(i?.12:.65):0);
+        const amount=clamp(next-p.x,-dt*.79,dt*.79);
+        p.x+=amount;
+        step=Math.abs(amount);
+        p.stride+=step*5.6;
+      }
       if (moving) {
         const nx = p.startX + (p.endX - p.startX) * f;
         const nz = p.startZ + (p.endZ - p.startZ) * f;

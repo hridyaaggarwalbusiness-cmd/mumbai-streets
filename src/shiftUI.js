@@ -1,6 +1,7 @@
 function makeShiftUI(S){
   const style=document.createElement("style");
   style.textContent=`
+  #shiftUI,#shiftUI *{box-sizing:border-box;min-width:0}
   #shiftUI{position:fixed;inset:0;pointer-events:none;z-index:2;--ink:#0e1b1ded;--gold:#ffc56d;--mint:#96ecc4;--soft:#c5d3cf;--edge:#fff1ce33;--accent:var(--gold);color:#fff9e9;font:500 clamp(12px,1vw,15px)/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
   #shiftUI[data-sky="8"]{--accent:#cce3eb;--ink:#192429f2}
   #shiftUI[data-sky="9"]{--accent:#9adffd;--ink:#0c1927ef}
@@ -21,10 +22,11 @@ function makeShiftUI(S){
   #shiftUI .stack{position:absolute;display:grid;gap:.55em;top:calc(3vh + 61px)}
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
+  #shiftUI .right{grid-template-columns:minmax(0,1fr)}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
-  #shiftUI[data-view="2"] .right{top:29%;max-width:min(29vw,19em)}
+  #shiftUI[data-view="2"] .right{top:29%;width:min(30vw,19em);max-width:calc(100vw - 120px)}
   #shiftUI[data-view="2"] .right .card{font-size:.91em}
-  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);max-width:45vw}
+  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);width:min(45vw,24em);max-width:45vw}
   body:has(#shiftUI[data-view="2"]) #hud .keys{display:none}
   body:has(#shiftUI[data-view="2"]) #hud .drive{bottom:1vh;left:.7vw;padding:5px 9px;transform:scale(.76);transform-origin:left bottom}
   #shiftUI .talk{max-width:23em;font-style:italic}
@@ -94,7 +96,7 @@ function makeShiftUI(S){
     let goals=row(tag("Daily challenges")+mint("Today ★ "+d.dailyRating.toFixed(1)))+d.goals.map(g=>row('<b>'+safe(g.label)+'</b>'+mint(g.done?"✓ "+cash(g.reward):g.progress+"/"+g.target+" · +"+cash(g.reward)))+bar(g.progress,g.target)).join("");
     goals+='<div class="line">'+tag("Career")+pair("Completed · Cancelled",d.completed+" · "+d.cancelled)+pair("Reputation · Best",d.reputation+" · "+cash(d.best))+'</div>';
     let foot=row(button("i","Riders "+(S.indicator?"on":"off"),"I")+button("m","Meter "+(S.showMeter?"on":"off"),"M")+button("export","Export")+button("import","Import","",false,!free)+button(d.active?"end":"start",d.active?"End shift":"Start shift","",true,!free),"line");
-    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Refuel within 5 m of any stop or the start.":" · Finish this ride to change shifts or import."));
+    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Pump at depot or Sagar Kirana · Delivery elsewhere.":" · Finish this ride to change shifts or import."));
     return tile(head+'<div class="cols line"><div>'+shift+'</div><div>'+goals+'</div></div>'+foot+(S.notice?mint(safe(S.notice)):""),"sheet");
   }
   function request(r){
@@ -102,7 +104,7 @@ function makeShiftUI(S){
     const sec=Math.max(0,Math.ceil(r.deadline-S.clock));
     let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.to.z-S.z));
     text+='<div class="line"><b>'+r.name+" · "+r.kind+" ("+r.count+")</b>"+dim(r.personality+" · "+(r.luggage==="none"?"no luggage":r.luggage)+" · "+r.payment.toUpperCase())+'</div>';
-    text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Meter est. "+cash(r.expected)),"line");
+    text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Est. "+cash(r.expected)+" · ₹5/100 m"),"line");
     if(talk)text+=row(button("j","−","J")+big(cash(r.counter))+button("k","+","K")+button("b","Submit","B",true),"line");
     text+=row(button("e","Accept","E",!talk)+(talk?"":button("n","Negotiate","N"))+button("q","Decline","Q"),"line fill");
     return text;

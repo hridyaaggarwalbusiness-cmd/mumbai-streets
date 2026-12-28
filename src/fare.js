@@ -143,7 +143,9 @@ function makeFare(S) {
 
   // Passenger-side placard clipped to the chrome grab rail. The abstract
   // printed mosaic contains no QR payload, account, link or payment details.
-  const placard = group(hero, 0.27, 1.06, 0.174);
+  const placard = group(hero, -.26, 1.06, .174);
+  placard.rotation.y=-.62;
+  placard.scale.setScalar(1.18);
   const print = tex(240, 304, c => {
     const dark = "#103947", paper = "#fff9e4";
     c.fillStyle = paper;

@@ -76,8 +76,9 @@ function makeLedger(S) {
   function station(){
     let best = {name:"Depot",z:0,distance:Math.abs(S.z)};
     for(const stop of S.route.stops){
+      if(stop.index!==8)continue;
       const distance = Math.abs(S.z-stop.z);
-      if(distance<best.distance)best={name:stop.name,z:stop.z,distance};
+      if(distance<best.distance)best={name:"Gully Fuel · "+stop.name,z:stop.z,distance};
     }
     return best;
   }
@@ -91,7 +92,7 @@ function makeLedger(S) {
     // Street-scale simulation. Idling uses a trickle even when stationary.
     const metres = Math.max(0,S.distance||0);
     const accel = Math.min(6,Math.max(0,(S.accel||0)*(S.v<0?-1:1)));
-    const fuel = Math.min(d.fuel,.0007*dt+metres*.0012*(1+load+.1*accel));
+    const fuel = Math.min(d.fuel,.000085*dt+metres*.000044*(1+load+.1*accel));
     d.distance+=metres;
     d.fuel-=fuel;
     d.consumed+=fuel;

@@ -1,53 +1,45 @@
-# Mumbai Streets · Gulmohar Gully
+# Mumbai Streets | Driver guide
 
-Drive a black-and-yellow auto rickshaw through a fictional 600-metre Mumbai market in golden-hour light, winter fog or night rain. This single-player Three.js game runs entirely on your computer.
+Open the downloaded **index.html** in a desktop browser with WebGL 2. The game runs offline. Day one starts on duty with ₹500 and a full three-litre tank.
 
-## Play offline
+## Your first fare
 
-[Download index.html](https://raw.githubusercontent.com/hridyaaggarwalbusiness-cmd/mumbai-streets/main/index.html) and open the saved file in a WebGL 2 desktop browser. If the browser displays the HTML source, save the page as `index.html`. The game needs no server, account, or internet connection. The first frame can take a few seconds while the browser prepares geometry and shaders.
+1. Press **W** briefly, then brake with **S** for the first family near Manik Tailors at 18 m. Stay in the left lane. Release the brake as you stop or you will reverse.
+2. Stop within about 2 m of the pickup at less than 2 km/h. Asha asks for Khushbu Dupatta. Press **E** to take her offer or **N** to bargain. Use **J/K** to change your counter and **B** to submit.
+3. Press **3** to watch boarding. The auto remains stopped until everyone is seated. Press **2** to see the live meter and the passengers in the mirror.
+4. Stop beside the gold bay at about 82 m in the left lane. Hold below 1.2 km/h for a moment. If you overshoot, reverse slowly. Payment and change are automatic. Wait for the group to clear the doorway.
+5. Head for the next pickup near 104 m. Open **Tab** to review the shift, refuel or back up your progress.
+
+## Controls
 
 | Key | Action |
 | --- | --- |
 | W / ↑ | Accelerate |
-| A D / ← → | Steer |
-| S / ↓ | Brake, then reverse |
+| A / D or ← / → | Steer |
+| S / ↓ | Brake and then reverse |
 | 1 / 2 / 3 | Chase, driver, side |
-| 7 / 8 / 9 | Original sunlight, 7 AM fog or 8:30 PM rain |
-| C | Toggle adaptive Play and higher-quality Cinema |
-| V | Start Cinema recording or stop and download the silent take |
-| F / H | Show FPS or hide the interface |
-| P / R | Pause or restart |
+| 7 / 8 / 9 | Sun, winter fog, night rain |
+| E / Q | Accept the current offer or decline |
+| N | Start bargaining, then submit a counter |
+| J / K | Decrease or increase your counter by ₹1 |
+| B | Submit your counter |
+| X | Decline or cancel safely while stopped on the left |
+| I / M | Toggle pickup hints or the exterior meter |
+| Tab / Esc | Open or close the paused shift dashboard |
+| C | Switch Play and Cinema quality |
+| V | Start or stop silent Cinema recording |
+| F / H | Toggle FPS or the interface |
+| P / R | Pause or restart the street |
+| Mouse | Weather, ride actions and dashboard buttons |
 
-The small weather button cycles through all three looks. Try the driver camera in rain to see the wiper clear the windscreen. Weather changes preserve your position, speed and camera.
+At the 600 m banner, use **Next run** or **R** to return to the start in the same shift. This road has no turnaround. Destinations are always ahead at pickup. Restarting on the way to a destination counts as a cancellation. Boarding, payment and departure are protected from a restart.
 
-The drive ends at the 600 m banner. Traffic steers around you. There is no damage simulation. Recording uses the browser's MediaRecorder implementation. Output format and speed vary with browser and hardware.
+## Fares and money
 
-## Work on the game
+These are fictional short-street prices. A metered ride starts at ₹25, with ₹5 per 100 m prorated to the nearest rupee. Reversing and retracing a section cannot add distance fees. The first five seconds of each stop are free, followed by ₹2 per 30 accumulated chargeable seconds. Night rain adds 15% for rain and 10% for night, rounded together on the distance-inclusive fare. A suitcase adds ₹5. Weather is locked at request time for pricing. Fixed fares include all charges.
 
-The editable code lives in [src](src). [Architecture](docs/architecture.md) describes the coordinate system, each scene module and the frame loop. The root HTML is generated. Change the source and rebuild with Python 3.10 or newer.
+Cash and UPI are simulated. No bank account, payment link or network access is used. The shift total includes tips and challenge rewards. Net profit subtracts refuelling costs. Fill up at the starting depot or near Sagar Kirana, or pay ₹25 for delivery. Fuel costs ₹100 per litre. Refuelling can put your balance into credit owed.
 
-```sh
-python tools/build.py
-python tools/build.py --check
-```
+**End shift** records the day's result. **Start shift** opens a fresh day and keeps savings, fuel and career progress. Complete rides to improve your reputation and unlock premium customers. Check the daily challenges in the dashboard.
 
-The build uses the Python standard library and the checked-in assets and Three.js r152. Commit the regenerated HTML with source changes so downloads always work. No npm installation or development server is needed.
-
-## Test
-
-Install the browser test tools once in a development environment.
-
-```sh
-python -m pip install -r tests/requirements.txt
-python -m playwright install chromium
-python tests/smoke.py
-python tests/smoke.py --capture --record
-python tests/weather.py
-python tests/weather.py --benchmark 120
-```
-
-For an existing Chromium installation, add `--chromium /absolute/path/to/chromium`. The test opens a local file with networking disabled. The optional capture and recording checks write to `test-output/`. The weather test compares restored frames in all three views. The benchmark drives in adaptive Play mode and reports animation frame rate, switch handler time, time to the next animation frame and final render resolution. Use F to check performance during a real drive.
-
-## Assets
-
-[CREDITS.txt](CREDITS.txt) includes the MIT notices for Three.js and Microsoft Rocketbox plus the CC0 sources from Poly Haven and ambientCG. The same notices are bundled inside the HTML. The painted boards use invented shop names.
+Local saves depend on browser storage permissions. Export a JSON backup before moving or replacing the HTML, using private browsing, or changing browsers. Import a trusted save while free of a ride. Reloading discards an unfinished ride. Only completed payments are credited.

@@ -29,5 +29,5 @@ This CPU-only runner missed 30 FPS in every mode. No GPU device was available. S
 
 ## Testing and deployment
 
-- Verified the standalone build with `python tools/build.py --check`. Original driving checks and three-camera weather tests passed. Repeat checks after shader warmup are in progress.
+- Verified the standalone build with `python tools/build.py --check`. Original driving checks and three-camera weather tests passed. After shader warmup, repeated all three camera cycles, keyboard, HUD button, animation, steering, reverse, pause, quality modes, 600 m finish and restart checks successfully. All six release screenshots matched the post-review captures byte for byte. Both SUN images matched the original baseline.
 - The existing owner-only site is live at [Mumbai Streets](https://mumbai-streets-gulmohar.hridya-3747.chatgpt.site). Its HTML matches GitHub commit `f29205c`. Verified 25 GitHub file hashes covering source, vendor scripts, tests, the build script, documentation and HTML.

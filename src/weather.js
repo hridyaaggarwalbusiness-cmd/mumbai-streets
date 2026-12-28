@@ -1,0 +1,114 @@
+// All resources live across changes, including the low-resolution planar reflection.
+function makeWeather() {
+  const rain = makeRain(), trucks = makeTrucks(), umbrellas = makeUmbrellas();
+  const mode = sky.material.uniforms.mode, beam = { value: new V() };
+  const asphalt = road.materials[0], reflected = camera.clone();
+  const puddles = new T.WebGLRenderTarget(448,252,{type:hdr});
+  const mirrorMatrix = new T.Matrix4(), direction = new V();
+  const button = el("weather");
+  button.onclick = () => set(mode.value===9 ? 7 : mode.value+1);
+  const headlamp = mat(0xffeedd, .3, 0, {emissive:0xffcf81, emissiveIntensity:4});
+  const lens = ball(hero, headlamp, 0,.716,-1.217,.118,.094,.042);
+  lens.castShadow = false;
+  const materials = new Set();
+  scene.traverse(o=>{if(o.material?.isMeshStandardMaterial)materials.add(o.material)});
+  const lamps = [], tails = [];
+  for(const m of materials) {
+    if(m.emissive.getHex()===0x775326) lamps.push(m);
+    if([0x380400,0x3b0601].includes(m.emissive.getHex())) tails.push(m);
+    // Local illumination along the two lines of shopfronts. No camera fill light.
+    m.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, {weather:mode, beam});
+      shader.vertexShader = "varying vec3 street;\n"+shader.vertexShader.replace(
+        "#include <project_vertex>", "#include <project_vertex>\nstreet=(modelMatrix*vec4(transformed,1.)).xyz;");
+      shader.fragmentShader = `varying vec3 street;
+        uniform float weather;
+        uniform vec3 beam;
+        `+shader.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>`);
+      let light = `
+        if(weather==9.) {
+          float shop=floor(street.z/6.)+step(0.,street.x)*.5;
+          vec3 tint=mix(vec3(1.,.42,.13),vec3(.52,.81,1.),step(.64,fract(7.47*shop)));
+          vec3 lamp=vec3(sign(street.x)*7.72,2.55,6.*floor(street.z/6.)+3.)-street;
+          float facing=max(0.,dot(normal,normalize(mat3(viewMatrix)*lamp)));
+          outgoingLight+=diffuseColor.rgb*tint*(.34+1.7*facing)/(1.+dot(lamp,lamp)*.27);
+        }
+      `;
+      if(m===asphalt) {
+        Object.assign(shader.uniforms,{puddleMap:{value:puddles.texture},reflectVP:{value:mirrorMatrix}});
+        shader.fragmentShader="uniform sampler2D puddleMap;uniform mat4 reflectVP;\n"+shader.fragmentShader;
+        light+=`
+          if(weather==9.) {
+            vec4 q=reflectVP*vec4(street,1.);
+            vec2 uv=q.xy/q.w*.5+.5;
+            vec2 wave=texture2D(normalMap,vNormalMapUv).rg-.5;
+            float wet=smoothstep(.14,.52,texture2D(map,vMapUv*.41).g);
+            uv+=wave*vec2(.037,.18)*(1.-.8*wet);
+            vec3 light=texture2D(puddleMap,uv).rgb;
+            light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
+            light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
+            outgoingLight=outgoingLight*.25+light*(.085+.13*wet);
+          }
+          if(weather>7.) {
+            vec2 rel=street.xz-beam.xy;
+            float dist=dot(rel,vec2(sin(beam.z),-cos(beam.z)));
+            float side=dot(rel,vec2(cos(beam.z),sin(beam.z)));
+            float pool=smoothstep(1.3,3.7,dist)*(1.-smoothstep(5.,17.,dist));
+            pool*=exp(-side*side/max(.01,.09*dist*dist));
+            outgoingLight+=diffuseColor.rgb*vec3(1.,.78,.42)*pool*1.8;
+          }
+        `;
+      }
+      shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
+    };
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":"market";
+  }
+  const originalFog=scene.fog.clone();
+  function set(value) {
+    mode.value=value;
+    button.textContent=["7 SUN","8 FOG","9 RAIN"][value-7];
+    dirty=true;
+    mirrorTick=0;
+    const fog=value===8, night=value===9;
+    scene.fog.color.set(fog?0xd0dce5:night?0x29384a:originalFog.color);
+    scene.fog.density=fog?.059:night?.026:originalFog.density;
+    hemi.color.set(fog?0xdaebff:night?0x839fde:0xc2d6ec);
+    hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
+    hemi.intensity=fog?1.25:night?.33:1.04;
+    sun.color.set(fog?0xffedd2:night?0x99c4ff:0xffd099);
+    sun.intensity=fog?.48:night?.24:2.9;
+    for(const m of materials)m.envMapIntensity=night?.048:fog?.44:1;
+    for(const m of lamps)m.emissiveIntensity=value===7?1:32;
+    for(const m of tails)m.emissiveIntensity=value===7?1:28;
+    goodsPaint.emissiveIntensity=night?6:1;
+  }
+  function draw(driver) {
+    const value=mode.value;
+    if(value!==7)uniforms.flare.value.z=0;
+    lens.visible=value!==7;
+    beam.value.set(x,-z,heading);
+    trucks(value===8);
+    umbrellas(value===9);
+    rain(value===9,driver);
+  }
+  function reflect(driver) {
+    if(mode.value!==9)return;
+    // Mirror the eye and look direction about the y=0 road plane.
+    reflected.position.copy(camera.position);
+    reflected.position.y*=-1;
+    camera.getWorldDirection(direction);
+    direction.y*=-1;
+    reflected.lookAt(direction.add(reflected.position));
+    reflected.projectionMatrix.copy(camera.projectionMatrix);
+    reflected.updateMatrixWorld();
+    mirrorMatrix.multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse);
+    asphalt.visible=cockpitRoot.visible=false;
+    renderer.shadowMap.autoUpdate=false;
+    renderer.setRenderTarget(puddles);
+    renderer.render(scene,reflected);
+    asphalt.visible=true;
+    cockpitRoot.visible=driver;
+    renderer.shadowMap.autoUpdate=!driver;
+  }
+  return {draw, reflect, set};
+}

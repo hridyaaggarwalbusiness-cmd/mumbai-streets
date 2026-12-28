@@ -108,10 +108,13 @@ function cockpit(p, reflection) {
   round(fix, steel, 0, -0.309, -0.529, 1.135, 0.006, 0.008, 0.003);
   for (let i = -3; i <= 3; i++) screw(fix, i * 0.157, -0.283, -0.54);
   // Driver's sprung wiper arm with lower pivot
-  rod(fix, ink, [-0.16, -0.268, -0.657], [-0.33, -0.182, -0.645], 0.006);
-  rod(fix, steel, [-0.22, -0.234, -0.649], [-0.338, -0.174, -0.639], 0.0025);
-  rod(fix, ink, [-0.471, -0.143, -0.623], [-0.197, -0.207, -0.647], 0.004);
-  rod(fix, char, [-0.43, -0.156, -0.625], [-0.24, -0.199, -0.639], 0.003);
+  const blade = group(p, -.16, -.268, -.657);
+  p.userData.blade = blade;
+  const parked = group(blade, .16, .268, .657);
+  rod(parked, ink, [-0.16, -0.268, -0.657], [-0.33, -0.182, -0.645], 0.006);
+  rod(parked, steel, [-0.22, -0.234, -0.649], [-0.338, -0.174, -0.639], 0.0025);
+  rod(parked, ink, [-0.471, -0.143, -0.623], [-0.197, -0.207, -0.647], 0.004);
+  rod(parked, char, [-0.43, -0.156, -0.625], [-0.24, -0.199, -0.639], 0.003);
   screw(fix, -0.16, -0.254, -0.639, 0.011);
   // Riveted operator plate
   const badge = group(fix, -0.337, -0.34, -0.454);

@@ -7,7 +7,7 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "core", "auto", "cockpit", "buildings", "road", "shops", "traffic",
-    "people", "lighting", "world", "game",
+    "people", "lighting", "world", "rain", "trucks", "umbrellas", "weather", "game",
 )
 
 

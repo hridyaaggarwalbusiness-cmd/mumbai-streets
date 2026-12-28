@@ -12,9 +12,10 @@ small{font:600 11px Arial,sans-serif;letter-spacing:.13em;text-transform:upperca
 #track{width:120px;height:3px;background:#ffffff35;display:block;margin-top:6px}#progress{display:block;background:#ffc060;height:3px}
 #msg{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);padding:20px 32px;background:#0d161ae0;border-radius:10px;text-align:center;font:italic 28px serif;white-space:pre-line}
 #msg:empty{display:none}@media(max-width:850px){#hud .keys{display:none}#hud .brand{font-size:16px}#hud .brand small{display:none}}
+#weather{pointer-events:auto;cursor:pointer;border:1px solid #ffcf7855;border-radius:6px;background:#ffbf581a;color:#ffd68b;font:bold 11px Arial;letter-spacing:.08em;padding:6px 9px}#weather:hover{background:#ffbf5838}
 </style>
 <div id="hud"><div class="brand">Gulmohar Gully <small>Mumbai</small></div>
-<div class="right"><small id="cam">Chase</small><strong id="mode">PLAY</strong><span id="fps" hidden></span></div>
+<div class="right"><button id="weather" title="Cycle weather · 7 Sun · 8 Fog · 9 Rain">7 SUN</button><small id="cam">Chase</small><strong id="mode">PLAY</strong><span id="fps" hidden></span></div>
 <div class="drive"><b id="speed">0</b><small>km/h</small><span><small id="dist">0 / 600 m</small><i id="track"><i id="progress"></i></i></span></div>
 <div class="keys"><kbd>WASD / Arrows</kbd> Drive <kbd>1 2 3</kbd> View <kbd>C</kbd> Quality <kbd>V</kbd> Record <kbd>P</kbd> Pause <kbd>R</kbd> Reset <kbd>H</kbd> Hide</div></div>
 <div id="msg"></div>

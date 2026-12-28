@@ -12,9 +12,10 @@ small{font:600 11px Arial,sans-serif;letter-spacing:.13em;text-transform:upperca
 #track{width:120px;height:3px;background:#ffffff35;display:block;margin-top:6px}#progress{display:block;background:#ffc060;height:3px}
 #msg{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);padding:20px 32px;background:#0d161ae0;border-radius:10px;text-align:center;font:italic 28px serif;white-space:pre-line}
 #msg:empty{display:none}@media(max-width:850px){#hud .keys{display:none}#hud .brand{font-size:16px}#hud .brand small{display:none}}
+#weather{pointer-events:auto;cursor:pointer;border:1px solid #ffcf7855;border-radius:6px;background:#ffbf581a;color:#ffd68b;font:bold 11px Arial;letter-spacing:.08em;padding:6px 9px}#weather:hover{background:#ffbf5838}
 </style>
 <div id="hud"><div class="brand">Gulmohar Gully <small>Mumbai</small></div>
-<div class="right"><small id="cam">Chase</small><strong id="mode">PLAY</strong><span id="fps" hidden></span></div>
+<div class="right"><button id="weather" title="Cycle weather · 7 Sun · 8 Fog · 9 Rain">7 SUN</button><small id="cam">Chase</small><strong id="mode">PLAY</strong><span id="fps" hidden></span></div>
 <div class="drive"><b id="speed">0</b><small>km/h</small><span><small id="dist">0 / 600 m</small><i id="track"><i id="progress"></i></i></span></div>
 <div class="keys"><kbd>WASD / Arrows</kbd> Drive <kbd>1 2 3</kbd> View <kbd>C</kbd> Quality <kbd>V</kbd> Record <kbd>P</kbd> Pause <kbd>R</kbd> Reset <kbd>H</kbd> Hide</div></div>
 <div id="msg"></div>
@@ -1135,10 +1136,13 @@ function cockpit(p, reflection) {
   round(fix, steel, 0, -0.309, -0.529, 1.135, 0.006, 0.008, 0.003);
   for (let i = -3; i <= 3; i++) screw(fix, i * 0.157, -0.283, -0.54);
   // Driver's sprung wiper arm with lower pivot
-  rod(fix, ink, [-0.16, -0.268, -0.657], [-0.33, -0.182, -0.645], 0.006);
-  rod(fix, steel, [-0.22, -0.234, -0.649], [-0.338, -0.174, -0.639], 0.0025);
-  rod(fix, ink, [-0.471, -0.143, -0.623], [-0.197, -0.207, -0.647], 0.004);
-  rod(fix, char, [-0.43, -0.156, -0.625], [-0.24, -0.199, -0.639], 0.003);
+  const blade = group(p, -.16, -.268, -.657);
+  p.userData.blade = blade;
+  const parked = group(blade, .16, .268, .657);
+  rod(parked, ink, [-0.16, -0.268, -0.657], [-0.33, -0.182, -0.645], 0.006);
+  rod(parked, steel, [-0.22, -0.234, -0.649], [-0.338, -0.174, -0.639], 0.0025);
+  rod(parked, ink, [-0.471, -0.143, -0.623], [-0.197, -0.207, -0.647], 0.004);
+  rod(parked, char, [-0.43, -0.156, -0.625], [-0.24, -0.199, -0.639], 0.003);
   screw(fix, -0.16, -0.254, -0.639, 0.011);
   // Riveted operator plate
   const badge = group(fix, -0.337, -0.34, -0.454);
@@ -2862,12 +2866,14 @@ const sky = new T.Mesh(
   new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { s: { value: sunDir } },
+    uniforms: { s: { value: sunDir }, mode: {value:7} },
     vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 ray;uniform vec3 s;
+    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;
 void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
 vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
 c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
+if(mode==8.) c=vec3(.63,.71,.78)+vec3(.65,.52,.37)*(1.-smoothstep(.016,.020,d)+.15*exp(-10.*d));
+if(mode==9.) c=mix(vec3(.024,.038,.066),vec3(.003,.006,.018),smoothstep(0.,.6,h));
 gl_FragColor=vec4(c,1.);
 #include <encodings_fragment>
 }`,
@@ -3239,6 +3245,427 @@ el("line").style.width = "96%";
 el("task").textContent = "Warming up the engine";
 await yieldFrame();
 
+// World-space streaks and ripples use two instanced draws, with no CPU particle loop.
+function makeRain() {
+  const clock = { value: 0 }, location = { value: new V() };
+  const random = rng(901);
+  function particles(count, vertex, fragment) {
+    const geometry = new T.InstancedBufferGeometry();
+    geometry.copy(new T.PlaneGeometry(2, 2));
+    geometry.instanceCount = count;
+    geometry.setAttribute("seed", new T.InstancedBufferAttribute(
+      Float32Array.from({ length: count * 4 }, () => random()), 4));
+    const material = new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.DoubleSide,
+      uniforms: { seconds: clock, eye: location },
+      vertexShader: `
+        attribute vec4 seed;
+        varying vec2 corner;
+        varying float intensity;
+        uniform float seconds;
+        uniform vec3 eye;
+        void main() {
+          corner = position.xy;
+          ${vertex}
+        }`,
+      fragmentShader: `
+        varying vec2 corner;
+        varying float intensity;
+        void main() {
+          ${fragment}
+        }`,
+    });
+    material.forceSinglePass = true;
+    const object = new T.Mesh(geometry, material);
+    object.frustumCulled = false;
+    object.renderOrder = 5;
+    scene.add(object);
+    return object;
+  }
+  const streaks = particles(4200, `
+    vec3 p = vec3(seed.x*12., mod(seed.y*7.-seconds*(6.+2.*seed.w),7.), seed.z*27.);
+    p.x += .16*p.y;
+    p.xz = mod(p.xz-eye.xz+vec2(6.,21.),vec2(12.,27.))+eye.xz-vec2(6.,21.);
+    vec4 q = viewMatrix*vec4(p,1.);
+    float d = -q.z;
+    // Each drop catches more light near the shopfronts and within the beam.
+    float lamps = smoothstep(2.4,5.8,abs(p.x));
+    float beam = (1.-smoothstep(.35,2.,p.y))*(1.-smoothstep(1.,3.2,abs(p.x-eye.x)));
+    intensity = (.018+.067*lamps+.052*beam)*(.28+.95*seed.w)
+              * smoothstep(.85,2.6,d)*(1.-smoothstep(8.,19.,d));
+    q.xyz += mat3(viewMatrix)*vec3(.16,1.,0.)*corner.y*(.033+.044*seed.w);
+    q.x += corner.x * max(.002,.00155*d);
+    gl_Position = projectionMatrix*q;
+  `, `
+    float a = (1.-abs(corner.x))*(1.-corner.y*corner.y);
+    gl_FragColor = vec4(.56,.71,.89,a*intensity);
+  `);
+  const ripples = particles(370, `
+    float phase = fract(seconds*(1.24+seed.w)+seed.z);
+    float radius = .019 + phase*(.05+.058*seed.w);
+    vec3 p = vec3((seed.x-.5)*10.7,.006,mod(seed.y*16.-eye.z+12.,16.)+eye.z-12.);
+    vec4 q = viewMatrix*vec4(p,1.);
+    intensity = smoothstep(.04,.18,phase)*(1.-smoothstep(.38,.96,phase))
+              * (1.-smoothstep(4.,10.,-q.z));
+    p.xz += corner*radius;
+    gl_Position = projectionMatrix*viewMatrix*vec4(p,1.);
+  `, `
+    float r = length(corner);
+    float aa = max(.055,fwidth(r)*.7);
+    float ring = 1.-smoothstep(0.,aa,abs(r-.77));
+    float dim = 1.-smoothstep(.34,.66,aa);
+    gl_FragColor = vec4(.13,.21,.28,ring*intensity*dim*.28);
+  `);
+
+  // Refract the actual frame inside beads. Project each ray into the raked
+  // glass plane, rejecting foreground geometry (mirror, garland, pillars).
+  const film = flat.children[0].material;
+  const pane = { value: new T.Vector2(-1, 0) };
+  film.uniforms.pane = pane;
+  film.fragmentShader = `
+    uniform vec2 pane;
+    vec3 beads(vec3 color, vec2 glass, vec2 pixel, sampler2D picture, float grid) {
+      float t=pane.x;
+      vec2 id=floor(glass*grid);
+      vec3 h=fract(id.xyx*vec3(.1031,.1030,.0973));
+      h+=dot(h,h.yzx+33.33);
+      h=fract((h.xxy+h.yzz)*h.zyx);
+      float age=fract(.19*t+h.z);
+      vec2 center=id+.21+.58*h.xy;
+      center.y-=.42*pow(age,4.)*h.z;
+      vec2 p=glass*grid-center;
+      p.y*=.95-.24*h.z;
+      float size=(.063+.19*h.z*h.z)*smoothstep(.0,.1,age)*(1.-smoothstep(.83,1.,age));
+      // Last passage of either stroke through this bead's radius, measured
+      // from the existing arm pivot. Drops reform between passes.
+      vec2 arm=(center/grid+vec2(.16,.268))*vec2(1.,1.04);
+      float radius=length(arm);
+      float angle=atan(arm.y,arm.x);
+      float rest=2.90-.048/max(radius,.068);
+      float phi=rest-angle;
+      if(radius>.071 && radius<.338 && phi>0. && phi<1.97) {
+        float crossing=acos(clamp(1.-phi/0.985,-1.,1.));
+        float phase=t*3.1+.85;
+        float elapsed=min(mod(phase-crossing,6.283185),mod(phase+crossing,6.283185));
+        size*=smoothstep(.08,1.6+5.*h.x,elapsed);
+      }
+      vec2 u=p/max(size,.0001);
+      float r=length(u);
+      if(r>=1. || size<.04) return color;
+      vec3 lens=texture2D(picture,pixel-u*vec2(.009,.015)+vec2(0.,.008)).rgb;
+      float glint=1.-smoothstep(.04,.41,length(u-vec2(-.28,.56)));
+      float rim=smoothstep(.48,.84,r)*max(0.,-u.y);
+      lens=lens*(.53+.48*r)+vec3(.52,.69,.92)*(.34*glint+.12*rim+.016);
+      return mix(color,lens,1.-smoothstep(.75,1.,r));
+    }
+  ` + film.fragmentShader.replace("vec2 delta=(v-flare.xy)", `
+    if(pane.x>=0. && d>.67) {
+      vec2 ray=(2.*v-1.)*vec2(stepUV.y/stepUV.x,1.)*pane.y;
+      // Undo driver's fixed downward camera tilt.
+      float ry=ray.y*.99257-.1217, rz=.99257+ray.y*.1217;
+      vec2 glass=vec2(ray.x,ry)*(.588/(rz+.289*ry));
+      if(abs(glass.x)<.482 && glass.y>-.258 && glass.y<.194) {
+        c=beads(c,glass,v,pic,35.);
+        c=beads(c,glass,v,pic,78.);
+      }
+    }
+    vec2 delta=(v-flare.xy)`);
+  const normal = new V(0,-.289,1).normalize();
+  return (active, driver) => {
+    streaks.visible = ripples.visible = active;
+    clock.value = time;
+    location.value.copy(camera.position);
+    pane.value.set(active && driver ? time : -1, Math.tan(camera.fov * PI / 360));
+    const angle = active ? .985 * (1 - Math.cos(time * 3.1 + .85)) : 0;
+    cockpitRoot.userData.blade.quaternion.setFromAxisAngle(normal, -angle);
+  };
+}
+
+// Share the baked Kaveri freight lorry and its contact shadow. Only the paint,
+// destination signs and lamps differ. No textures are made on a weather change.
+function makeTrucks() {
+  const halo = tex(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (const [p, a] of [[0,1],[.065,.85],[.14,.39],[.32,.15],[.6,.052],[1,0]])
+      g.addColorStop(p, 'rgba(255,222,148,' + a + ')');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+  });
+  const convoy = [20, 47].map((start, i) => {
+    const g = place(routes[1], scene, 0, 0, 0, PI);
+    g.visible = false;
+    for (const o of g.children) {
+      const m = o.material;
+      if (m?.emissive?.getHex() === 0x775326) {
+        o.material = m.clone();
+        o.material.emissive.setRGB(7, 5, 2.4);
+      }
+      if (i && m?.vertexColors) {
+        const col = o.geometry.attributes.color;
+        const teal = new T.Color(0x167b82), red = new T.Color(0xbe4729);
+        const paint = new T.Color();
+        for (let j = 0; j < col.count; j++) {
+          paint.fromBufferAttribute(col, j);
+          if (Math.abs(paint.g - teal.g) + Math.abs(paint.b - teal.b) < .0001) {
+            if (o.geometry.attributes.color === col) o.geometry = o.geometry.clone();
+            o.geometry.attributes.color.setXYZ(j, red.r, red.g, red.b);
+          }
+        }
+      }
+    }
+    if (i) plane(g, txt('KONKAN  EXPRESS', '#721f19', '#fff8cc'), 0, 2.838, -3.782, 2.19, .248).rotation.y = PI;
+    const glow = new T.MeshBasicMaterial({
+      transparent: true, map: halo, blending: T.AdditiveBlending,
+      depthWrite: false, fog: false, side: T.FrontSide,
+    });
+    const pool = glow.clone();
+    pool.opacity = .38;
+    pool.fog = true;
+    for (const s of [-1, 1]) {
+      plane(g, glow, .802 * s, .907, -3.79, 2.18, 1.72).rotation.y = PI;
+      plane(g, pool, .89 * s, .025, -6.4, 3.0, 8.2).rotation.x = -PI / 2;
+    }
+    return {g, start, glow};
+  });
+  // Match the opposing lane's pace and stagger the existing bus and bikes
+  // between pairs of lorries. Their original paths resume on the next dry frame.
+  const oncoming = vehicles.filter(o => o.dir < 0);
+  return (active) => {
+    if (!active) {
+      for (const {g} of convoy) g.visible = false;
+      return;
+    }
+    const travel = z + time * 3.75;
+    function position(g, d, wide) {
+      g.visible = d > -37 && d < 81;
+      if (!g.visible) return;
+      const lane = 1.94 + .09 * Math.sin((d + z) * .24);
+      const clearance = wide ? 2.24 : 1.34;
+      const shift = Math.max(0, clearance - Math.abs(lane - x)) * clamp((15 - Math.abs(d)) / 9, 0, 1);
+      g.position.set(lane + (lane < x ? -shift : shift), 0, -z - d);
+      if (view === 3 && Math.abs(d) < 6 && (g.position.x - x) * sideSign > 0) g.visible = false;
+    }
+    for (const {g, start, glow} of convoy) {
+      const d = mod(start - travel + 39, 125.5) - 39;
+      position(g, d, true);
+      glow.opacity = 1.53 * Math.exp(-.00105 * d * d);
+    }
+    let offset = 0;
+    for (const {g, n, z: start} of oncoming) {
+      if (n === 1) { g.visible = false; continue; }
+      const slot = Math.floor(start / 251) * 251 + [81, 109, 207][offset++ % 3];
+      position(g, mod(slot - travel + 45, 753) - 45, n === 0);
+    }
+  };
+}
+
+// Umbrellas attach to local hand positions, so they follow each person's scale and yaw.
+function makeUmbrellas() {
+  const palette = [0xe1433b, 0x236cae, 0xeaa129, 0x0d927c, 0x692f7a, 0x24334b];
+  const paint = (c) => mat(c, 0.38, 0, { side: T.DoubleSide });
+  const metal = paint(0x949598), grip = paint(0x251e20);
+  const templates = palette.map((color, k) => {
+    const dome = new T.Group(), fabric = paint(color);
+    const accent = paint(new T.Color(color).lerp(new T.Color(0xffedcb), k === 1 ? 0.67 : 0.06));
+    // Cut each gore along curved ribs and lift the hem between the tips.
+    for (let panel = 0; panel < 8; panel++) {
+      const points = [], faces = [];
+      for (let i = 0; i <= 5; i++) {
+        for (let j = 0; j <= 4; j++) {
+          const a = (panel + j / 4) * PI / 4, u = i / 5;
+          const arch = Math.sin(j * PI / 4), r = u * (0.594 - arch * 0.028 * u);
+          const h = -u * (0.073 + 0.247 * u) + arch * u ** 5 * 0.044;
+          const p = [r * Math.cos(a), h, r * Math.sin(a)];
+          if (j === 0 && i > 0) rod(dome, grip, points.slice(-15, -12), p, 0.004, 4);
+          if (i === 5 && j > 0) rod(dome, metal, points.slice(-3), p, 0.005, 4);
+          points.push(...p);
+          const n = i * 5 + j;
+          if (i && j) faces.push(n - 6, n - 5, n, n - 6, n, n - 1);
+        }
+      }
+      const canopy = new T.BufferGeometry();
+      canopy.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+      canopy.setIndex(faces);
+      mesh(dome, canopy, panel % 2 ? accent : fabric);
+      const angle = panel * PI / 4;
+      rod(dome, metal, [0, -0.27, 0], [0.35 * Math.cos(angle), -0.13, 0.35 * Math.sin(angle)], 0.005, 4);
+    }
+    cyl(dome, grip, 0, 0.025, 0, 0.014, 0.072, 6);
+    return bake(dome);
+  });
+  const pole = new T.Group();
+  cyl(pole, metal, 0, 0.5, 0, 0.009, 1, 6);
+  cyl(pole, grip, 0, -0.017, 0, 0.021, 0.16, 7);
+  bake(pole);
+  const entries = [], up = new V(0, 1, 0), axis = new V();
+  // Choose poses with forward hands for stationary customers at the kerb.
+  const anchors = [[-0.1, 1.16, 0.3], null, null, [-0.06, 1.27, 0.26],
+    [0.16, 1.05, 0.59], null, null, [-0.02, 1.26, 0.37]];
+  const fit = (e) => {
+    const { hand, shaft, dome, point, pos } = e;
+    if (pos) hand.fromBufferAttribute(pos, point);
+    dome.position.set(hand.x * 0.63, 2.09 + (pos ? (hand.y - 0.82) * 0.52 : 0),
+      0.03 + hand.z * 0.33);
+    axis.subVectors(dome.position, hand);
+    shaft.position.copy(hand);
+    shaft.scale.y = axis.length();
+    shaft.quaternion.setFromUnitVectors(up, axis.normalize());
+    dome.quaternion.copy(shaft.quaternion);
+  };
+  function attach(g, walking) {
+    const body = g.children.find(o => o.material === rocketSkin);
+    if (!body) return;
+    const id = rocketModels.findIndex(m => m.base === body.geometry);
+    if (!walking && !anchors[id]) return;
+    const hand = new V(), pos = walking ? body.geometry.attributes.position : null;
+    let point = 0;
+    if (walking) {
+      // Walkers are initially at stride zero. Track the same palm vertex throughout the cycle.
+      let best = Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        hand.fromBufferAttribute(pos, i);
+        const d = (hand.x - 0.2) ** 2 + (hand.y - 0.83) ** 2 + (hand.z - 0.21) ** 2;
+        if (d < best) { point = i; best = d; }
+      }
+    } else hand.fromArray(anchors[id]);
+    const root = group(g), dome = templates[entries.length % palette.length].clone();
+    const shaft = pole.clone();
+    root.add(dome, shaft);
+    root.visible = false;
+    const entry = { root, dome, shaft, hand, point, pos };
+    entries.push(entry);
+    fit(entry);
+  }
+  for (const { g } of walkers) attach(g, true);
+  for (const { detail } of blocks)
+    for (const g of detail.children)
+      if (g.isGroup && Math.abs(g.position.x) < 4.1) attach(g, false);
+  const moving = entries.filter(e => e.pos);
+  let visible = false;
+  return active => {
+    if (visible !== active) {
+      for (const e of entries) e.root.visible = active;
+      visible = active;
+    }
+    if (active) for (const e of moving) if (e.root.parent.visible) fit(e);
+  };
+}
+
+// All resources live across changes, including the low-resolution planar reflection.
+function makeWeather() {
+  const rain = makeRain(), trucks = makeTrucks(), umbrellas = makeUmbrellas();
+  const mode = sky.material.uniforms.mode, beam = { value: new V() };
+  const asphalt = road.materials[0], reflected = camera.clone();
+  const puddles = new T.WebGLRenderTarget(448,252,{type:hdr});
+  const mirrorMatrix = new T.Matrix4(), direction = new V();
+  const button = el("weather");
+  button.onclick = () => set(mode.value===9 ? 7 : mode.value+1);
+  const headlamp = mat(0xffeedd, .3, 0, {emissive:0xffcf81, emissiveIntensity:4});
+  const lens = ball(hero, headlamp, 0,.716,-1.217,.118,.094,.042);
+  lens.castShadow = false;
+  const materials = new Set();
+  scene.traverse(o=>{if(o.material?.isMeshStandardMaterial)materials.add(o.material)});
+  const lamps = [], tails = [];
+  for(const m of materials) {
+    if(m.emissive.getHex()===0x775326) lamps.push(m);
+    if([0x380400,0x3b0601].includes(m.emissive.getHex())) tails.push(m);
+    // Local illumination along the two lines of shopfronts. No camera fill light.
+    m.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, {weather:mode, beam});
+      shader.vertexShader = "varying vec3 street;\n"+shader.vertexShader.replace(
+        "#include <project_vertex>", "#include <project_vertex>\nstreet=(modelMatrix*vec4(transformed,1.)).xyz;");
+      shader.fragmentShader = `varying vec3 street;
+        uniform float weather;
+        uniform vec3 beam;
+        `+shader.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>`);
+      let light = `
+        if(weather==9.) {
+          float shop=floor(street.z/6.)+step(0.,street.x)*.5;
+          vec3 tint=mix(vec3(1.,.42,.13),vec3(.52,.81,1.),step(.64,fract(7.47*shop)));
+          vec3 lamp=vec3(sign(street.x)*7.72,2.55,6.*floor(street.z/6.)+3.)-street;
+          float facing=max(0.,dot(normal,normalize(mat3(viewMatrix)*lamp)));
+          outgoingLight+=diffuseColor.rgb*tint*(.34+1.7*facing)/(1.+dot(lamp,lamp)*.27);
+        }
+      `;
+      if(m===asphalt) {
+        Object.assign(shader.uniforms,{puddleMap:{value:puddles.texture},reflectVP:{value:mirrorMatrix}});
+        shader.fragmentShader="uniform sampler2D puddleMap;uniform mat4 reflectVP;\n"+shader.fragmentShader;
+        light+=`
+          if(weather==9.) {
+            vec4 q=reflectVP*vec4(street,1.);
+            vec2 uv=q.xy/q.w*.5+.5;
+            vec2 wave=texture2D(normalMap,vNormalMapUv).rg-.5;
+            float wet=smoothstep(.14,.52,texture2D(map,vMapUv*.41).g);
+            uv+=wave*vec2(.037,.18)*(1.-.8*wet);
+            vec3 light=texture2D(puddleMap,uv).rgb;
+            light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
+            light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
+            outgoingLight=outgoingLight*.25+light*(.085+.13*wet);
+          }
+          if(weather>7.) {
+            vec2 rel=street.xz-beam.xy;
+            float dist=dot(rel,vec2(sin(beam.z),-cos(beam.z)));
+            float side=dot(rel,vec2(cos(beam.z),sin(beam.z)));
+            float pool=smoothstep(1.3,3.7,dist)*(1.-smoothstep(5.,17.,dist));
+            pool*=exp(-side*side/max(.01,.09*dist*dist));
+            outgoingLight+=diffuseColor.rgb*vec3(1.,.78,.42)*pool*1.8;
+          }
+        `;
+      }
+      shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
+    };
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":"market";
+  }
+  const originalFog=scene.fog.clone();
+  function set(value) {
+    mode.value=value;
+    button.textContent=["7 SUN","8 FOG","9 RAIN"][value-7];
+    dirty=true;
+    mirrorTick=0;
+    const fog=value===8, night=value===9;
+    scene.fog.color.set(fog?0xd0dce5:night?0x29384a:originalFog.color);
+    scene.fog.density=fog?.059:night?.026:originalFog.density;
+    hemi.color.set(fog?0xdaebff:night?0x839fde:0xc2d6ec);
+    hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
+    hemi.intensity=fog?1.25:night?.33:1.04;
+    sun.color.set(fog?0xffedd2:night?0x99c4ff:0xffd099);
+    sun.intensity=fog?.48:night?.24:2.9;
+    for(const m of materials)m.envMapIntensity=night?.048:fog?.44:1;
+    for(const m of lamps)m.emissiveIntensity=value===7?1:32;
+    for(const m of tails)m.emissiveIntensity=value===7?1:28;
+    goodsPaint.emissiveIntensity=night?6:1;
+  }
+  function draw(driver) {
+    const value=mode.value;
+    if(value!==7)uniforms.flare.value.z=0;
+    lens.visible=value!==7;
+    beam.value.set(x,-z,heading);
+    trucks(value===8);
+    umbrellas(value===9);
+    rain(value===9,driver);
+  }
+  function reflect(driver) {
+    if(mode.value!==9)return;
+    // Mirror the eye and look direction about the y=0 road plane.
+    reflected.position.copy(camera.position);
+    reflected.position.y*=-1;
+    camera.getWorldDirection(direction);
+    direction.y*=-1;
+    reflected.lookAt(direction.add(reflected.position));
+    reflected.projectionMatrix.copy(camera.projectionMatrix);
+    reflected.updateMatrixWorld();
+    mirrorMatrix.multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse);
+    asphalt.visible=cockpitRoot.visible=false;
+    renderer.shadowMap.autoUpdate=false;
+    renderer.setRenderTarget(puddles);
+    renderer.render(scene,reflected);
+    asphalt.visible=true;
+    cockpitRoot.visible=driver;
+    renderer.shadowMap.autoUpdate=!driver;
+  }
+  return {draw, reflect, set};
+}
+
 let sideSign = 1;
 let filmCanvas, filmCtx;
 let x = -1.22,
@@ -3256,6 +3683,7 @@ let x = -1.22,
   mirrorTick = 0,
   rec = null;
 const mod = (a, b) => ((a % b) + b) % b;
+const weather = makeWeather();
 function resize() {
   const w = innerWidth,
     h = innerHeight;
@@ -3387,6 +3815,7 @@ function draw() {
   const a = sunDir.clone().multiplyScalar(85).add(camera.position).project(camera);
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = true;
+  weather.draw(driver);
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.set(x, 1.64, -z + 0.84);
@@ -3396,6 +3825,7 @@ function draw() {
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
+  weather.reflect(driver);
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   if (still) console.log(JSON.stringify(renderer.info.render));
@@ -3470,6 +3900,7 @@ addEventListener("keydown", (e) => {
   if (k.startsWith("arrow")) e.preventDefault();
   keys[k] = true;
   if (e.repeat) return;
+  if (["7","8","9"].includes(k)) weather.set(+k);
   if (["1", "2", "3"].includes(k)) {
     view = Number(k);
     mirrorTick = 0;

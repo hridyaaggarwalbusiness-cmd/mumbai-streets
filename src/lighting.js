@@ -37,12 +37,14 @@ const sky = new T.Mesh(
   new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { s: { value: sunDir } },
+    uniforms: { s: { value: sunDir }, mode: {value:7} },
     vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 ray;uniform vec3 s;
+    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;
 void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
 vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
 c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
+if(mode==8.) c=vec3(.63,.71,.78)+vec3(.65,.52,.37)*(1.-smoothstep(.016,.020,d)+.15*exp(-10.*d));
+if(mode==9.) c=mix(vec3(.024,.038,.066),vec3(.003,.006,.018),smoothstep(0.,.6,h));
 gl_FragColor=vec4(c,1.);
 #include <encodings_fragment>
 }`,

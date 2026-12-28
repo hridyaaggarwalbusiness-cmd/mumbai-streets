@@ -15,6 +15,7 @@ let x = -1.22,
   mirrorTick = 0,
   rec = null;
 const mod = (a, b) => ((a % b) + b) % b;
+const weather = makeWeather();
 function resize() {
   const w = innerWidth,
     h = innerHeight;
@@ -146,6 +147,7 @@ function draw() {
   const a = sunDir.clone().multiplyScalar(85).add(camera.position).project(camera);
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = true;
+  weather.draw(driver);
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.set(x, 1.64, -z + 0.84);
@@ -155,6 +157,7 @@ function draw() {
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
+  weather.reflect(driver);
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   if (still) console.log(JSON.stringify(renderer.info.render));
@@ -229,6 +232,7 @@ addEventListener("keydown", (e) => {
   if (k.startsWith("arrow")) e.preventDefault();
   keys[k] = true;
   if (e.repeat) return;
+  if (["7","8","9"].includes(k)) weather.set(+k);
   if (["1", "2", "3"].includes(k)) {
     view = Number(k);
     mirrorTick = 0;

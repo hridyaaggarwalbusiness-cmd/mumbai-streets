@@ -96,6 +96,7 @@ function makeShift() {
     if(key==="m"){S.showMeter=!S.showMeter;return;}
     if(["start","end","import","export","fuel","next"].includes(key)){
       if(key==="export")return S.money.action(key);
+      if(key==="fuel" && S.phase==="ON_TRIP")return S.money.action(key);
       if(S.phase!=="AVAILABLE")return S.toast("Complete or cancel this ride first.");
       if(key==="next" || key==="start" && !S.money.data.active){
         if(key==="start")S.money.action(key);

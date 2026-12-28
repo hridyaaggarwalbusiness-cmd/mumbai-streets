@@ -57,3 +57,10 @@ Poly Haven • Jacaranda Tree • https://polyhaven.com/a/jacaranda_tree • opt
 Poly Haven • Island Tree 01 • https://polyhaven.com/a/island_tree_01 • leaf textures
 Poly Haven • Asphalt 02 • https://polyhaven.com/a/asphalt_02
 ambientCG • Asphalt 012 • https://ambientcg.com/view?id=Asphalt012
+
+Passenger service upgrade
+Ride state, tariff, seven-segment artwork, offline UPI mock-up, joint weighting,
+procedural gestures, bags, suitcases, controls and confirmation effect created
+for this game. Passenger animation adapts the existing Rocketbox crowd assets
+credited above. No new third-party assets or online services are required.
+All fares, rider names, payment identifiers and income figures are fictional.

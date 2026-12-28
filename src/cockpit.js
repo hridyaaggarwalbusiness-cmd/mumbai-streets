@@ -219,6 +219,7 @@ function cockpit(p, reflection) {
     c.font = "bold 122px monospace";
     c.fillText("26.00", 110, 165);
   });
+  p.userData.fareDisplay = display;
   plane(fare, new T.MeshBasicMaterial({ map: display }), 0, 0.009, 0.0465, 0.184, 0.077);
   for (let j of [-1, 1]) {
     screw(fare, j * 0.097, 0.052, 0.044, 0.0035);

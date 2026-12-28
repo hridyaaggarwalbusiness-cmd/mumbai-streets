@@ -15,7 +15,10 @@ let x = -1.22,
   mirrorTick = 0,
   rec = null;
 const mod = (a, b) => ((a % b) + b) % b;
+let dirty = true;
+const shift = makeShift();
 const weather = makeWeather();
+const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
     h = innerHeight;
@@ -41,16 +44,18 @@ function resize() {
 }
 addEventListener("resize", resize);
 function update(dt) {
-  if (paused || z >= 600) return;
+  if (paused || shift.panel || (z >= 600 && !shift.ride)) return;
+  const ox=x, oz=z, ov=v, oh=heading;
   time += dt;
+  if (!shift.locked()) {
   let steer = +!!(keys.d || keys.arrowright) - +!!(keys.a || keys.arrowleft);
   turn += (steer - turn) * (1 - Math.exp(-dt * 9));
-  const up = keys.w || keys.arrowup,
+  const up = (keys.w || keys.arrowup) && shift.money.data.fuel>0,
     down = keys.s || keys.arrowdown;
   let acc = down
     ? v > 0
       ? -10
-      : -3
+      : shift.money.data.fuel>0 ? -3 : 0
     : up
       ? v < 0
         ? 9
@@ -61,9 +66,21 @@ function update(dt) {
   x = clamp(x + v * Math.sin(heading) * dt, -2.83, 2.86);
   z = clamp(z + v * Math.cos(heading) * dt, 0, 600);
   if (z === 600 || (z === 0 && v < 0)) v = 0;
-  if (z === 600) el("msg").innerText = "600 m  ·  Market complete\nR to restart";
+  } else v=0;
+  alignCab();
+  shift.tick(dt,ox,oz,ov,oh);
+  curtains(dt);
+  if (z === 600 && !shift.ride) el("msg").innerText = "600 m  ·  Market complete\nR to restart";
+}
+function alignCab(){
+  const bob=Math.sin(z*2.4)*.008 + Math.sin(z*.93)*.008;
+  hero.position.set(x, bob*.32, -z);
+  hero.rotation.set(0,-heading,-turn*v*.002);
+  hero.updateMatrixWorld(true);
 }
 function draw() {
+  shift.render();
+  curtains(0);
   uniforms.lens.value = view;
   let side = view === 3,
     driver = view === 2;
@@ -153,10 +170,16 @@ function draw() {
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = true;
   weather.draw(driver);
+  shift.traffic();
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.set(x, 1.64, -z + 0.84);
     rear.lookAt(x - heading * 4, 1.2, -z + 6);
+    // A loaded auto sees its passengers in the existing rear-view mirror.
+    if(shift.ride && !["REQUESTED","NEGOTIATING","COMPLETED"].includes(shift.phase)){
+      rear.position.set(0,1.52,-.54).applyMatrix4(hero.matrixWorld);
+      rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));
+    }
     renderer.setRenderTarget(reflection);
     renderer.render(scene, rear);
     cockpitRoot.visible = true;
@@ -182,6 +205,8 @@ function reset() {
   paused = false;
   keys = {};
   el("msg").textContent = "";
+  shift.resetRun();
+  mirrorTick=0;
 }
 async function record() {
   if (rec) {
@@ -234,7 +259,12 @@ async function record() {
 }
 addEventListener("keydown", (e) => {
   let k = e.key.toLowerCase();
-  if (k.startsWith("arrow")) e.preventDefault();
+  if (k.startsWith("arrow")||k==="tab")e.preventDefault();
+  if (!e.repeat && ["tab","e","q","n","j","k","b","i","m","x","escape"].includes(k)){
+    shift.action(k==="x"?"cancel":k==="escape"?"tab":k);
+    return;
+  }
+  if(shift.panel)return;
   keys[k] = true;
   if (e.repeat) return;
   if (["7","8","9"].includes(k)) weather.set(+k);
@@ -246,7 +276,10 @@ addEventListener("keydown", (e) => {
     paused = !paused;
     el("msg").textContent = paused ? "Paused  ·  P to resume" : "";
   }
-  if (k === "r") reset();
+  if (k === "r") {
+    if(shift.locked())shift.toast("Finish the stop before restarting.");
+    else reset();
+  }
   if (k === "v") record().catch(fail);
   if (k === "f") el("fps").hidden = !el("fps").hidden;
   if (k === "h" && !rec) {
@@ -263,13 +296,12 @@ addEventListener("blur", () => (keys = {}));
 addEventListener("keyup", (e) => delete keys[e.key.toLowerCase()]);
 let last = 0,
   total = 0,
-  ticks = 0,
-  dirty = true;
+  ticks = 0;
 addEventListener("resize", () => (dirty = true));
 function frame(now) {
   let delta = (now - last) * 0.001;
   last = now;
-  if (dirty || (!paused && z < 600)) {
+  if (dirty || (!paused && !shift.panel && (z < 600 || shift.ride))) {
     update(clamp(delta, 0.001, 0.09));
     draw();
     dirty = false;
@@ -278,7 +310,7 @@ function frame(now) {
     if (total > 1.25) {
       let rate = ticks / total;
       el("fps").textContent = Math.round(rate) + " FPS";
-      if (!cinema && !paused && z < 600 && ticks > 1) {
+      if (!cinema && !paused && !shift.panel && z < 600 && ticks > 1) {
         let s = clamp(scale + (rate < 32 ? -0.1 : rate > 47 ? 0.05 : 0), 0.56, 1);
         if (Math.abs(s - scale) > 0.01) {
           scale = s;
@@ -303,8 +335,8 @@ if (still)
       draw();
       return renderer.domElement.toDataURL("image/png");
     },
-    update,
-    draw,
+    update, draw, shift, renderer,
+    get controls(){return keys;},
     get state() {
       return { x, z, v, view, cinema, paused, time, flight: birds[0].position.y };
     },

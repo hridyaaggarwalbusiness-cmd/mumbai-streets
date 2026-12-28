@@ -10,6 +10,7 @@ function makeShift() {
     change, action, tick, render, resetRun, sync, traffic, locked
   };
   let speechEnd=0, noticeEnd=0, summaryEnd=0, previousHit=false;
+  const receive=makeDriverGesture(S);
   S.money=makeLedger(S);
   S.day=S.money.data.day;
   S.route=makeRoute(S);
@@ -223,6 +224,7 @@ function makeShift() {
   function render(){
     sync();
     S.route.render();
+    receive();
     S.fare.render();
     S.ui.render();
   }
@@ -275,5 +277,46 @@ function fitCurtains(S) {
     const door=service && S.phase!=="ON_TRIP";
     panels.value=clamp(panels.value+(service?1:-1)*dt*3,0,1);
     opening.value=clamp(opening.value+(door?1:-1)*dt*3,0,1);
+  };
+}
+
+// Joint pivots are in cab coordinates on the existing seated driver.
+function makeDriverGesture(S){
+  const driver=car.children.find(o=>o.geometry.attributes.position.count===auto.driver.attributes.position.count);
+  if(!driver)return ()=>{};
+  const pos=driver.geometry.attributes.position, rest=pos.array.slice(), up=new V(0,1,0);
+  const note=box(hero,0x95b492,.29,1.16,.18,.127,.003,.07);
+  note.visible=false;
+  const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+  let previous=0;
+  const vtx=new V(),dest=new V(),elbow=new V(.267,1.024,-.277),neck=new V(0,1.31,-.188);
+  const target=new V(), q=new T.Quaternion(), hand=new V(.026,.007,-.3).normalize();
+  return ()=>{
+    const t=S.phase==="PAYMENT"?S.age:0, cash=S.ride?.payment==="cash";
+    const reach=smooth(.21,1.52,t)*(1-smooth(2.05,3.39,t));
+    if(!reach&&!previous)return;
+    previous=reach;
+    // Sweep the forearm out to the side before bringing the palm behind the driver.
+    const pivot=target.set(.267+.125*Math.sin(reach*PI),1.024+.092*reach,-.277+.164*reach);
+    const angle=reach*3.09;
+    const forward=new V(.024+.278*Math.sin(angle),.023+.032*reach,-.3*Math.cos(angle));
+    q.setFromUnitVectors(hand,forward.clone().normalize());
+    note.visible=cash&&t>=1.96&&t<3.28;
+    note.position.copy(pivot).add(forward);
+    note.rotation.y=-angle;
+    for(let i=0;i<pos.count;i++){
+      vtx.fromArray(rest,3*i);
+      if(vtx.y>1.25){
+        dest.copy(vtx).sub(neck).applyAxisAngle(up,-reach*1.04).add(neck);
+        vtx.lerp(dest,smooth(1.25,1.38,vtx.y));
+      }else if(cash&&vtx.x>.148&&vtx.y>.84){
+        const arm=smooth(.148,.218,vtx.x)*smooth(.85,.97,vtx.y);
+        dest.copy(vtx).sub(elbow).applyQuaternion(q).add(pivot);
+        vtx.lerp(dest,arm*(1-smooth(1.06,1.25,vtx.y)));
+      }
+      vtx.toArray(pos.array,i*3);
+    }
+    pos.needsUpdate=true;
+    driver.geometry.computeVertexNormals();
   };
 }

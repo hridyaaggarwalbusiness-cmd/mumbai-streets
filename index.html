@@ -1275,6 +1275,12 @@ function cockpit(p, reflection) {
       0.008,
       0.003,
     );
+  const legends=tex(512,68,c=>{
+    c.font="bold 37px Arial"; c.fillStyle="#efdfac"; c.textAlign="center";
+    ["SET","RUN","STOP","CLR"].forEach((word,i)=>c.fillText(word,64+128*i,46));
+  });
+  plane(fare,new T.MeshBasicMaterial({map:legends,transparent:true,depthWrite:false}),
+    0,-.031,.051,.183,.014);
   const bars = group(p, 0, -0.308, -0.469),
     body = group(bars);
   const clock = group(body, 0, 0.018, 0.006);
@@ -3697,7 +3703,10 @@ function makeWeather() {
             float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
             float side=dot(normal,mat3(viewMatrix)*vec3(1.,0.,0.));
             vec3 reflected=mix(vec3(1.,.37,.085),vec3(.4,.65,1.),smoothstep(-.5,.5,side));
-            outgoingLight+=reflected*(.011+.096*edge+.048*side*side)*(.55+.45*power);
+            float nearCab=1.-smoothstep(1.05,2.,length(street.xz-beam.xy));
+            float height=smoothstep(.12,.82,street.y);
+            outgoingLight+=reflected*(.008+.079*edge+.033*side*side)*(.55+.45*power);
+            outgoingLight+=nearCab*height*vec3(1.,.61,.27)*diffuseColor.rgb*(.33+.31*abs(side));
           }
         }
       `;
@@ -3733,7 +3742,8 @@ function makeWeather() {
             vec3 light=texture2D(puddleMap,uv).rgb;
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
-            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet);
+            float cab=1.-smoothstep(.85,2.1,length(street.xz-beam.xy));
+            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet+.12*cab);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;
@@ -4187,9 +4197,9 @@ function makeRiders(S) {
     root.scale.set(width,height,height);
     a.shadow.visible=inside<.1;
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.52*duck+seated*(.151+.026*breathe+.03*Math.sin(1.5*t)
-        +clamp((S.accel||0)*-.008,-.042,.059))+.27*reach,
-      sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.012,-.06,.06),
+    const lean=.52*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
+        +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
+      sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
       tilt=rot(Z,sway).multiply(rot(X,lean)),
       spine=bone(vec(0,h),vec(0,h),tilt),
       neck=vec(0,sh+.077,.007),
@@ -4223,23 +4233,23 @@ function makeRiders(S) {
       }
       if(s>0&&rain)gesture(1,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
       if(s<0&&a.carry)gesture(1-wave,vec(-.279,sh-.296,-.01),vec(-.366,.814,.095+.051*Math.sin(stride)*walk));
-      gesture(inside,vec(s*.19,h+.17,.117),vec(s*.098,h+.184,.415));
+      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.01*i),h+.105+.008*i,.302));
       if(s<0&&a.carry)gesture(inside,vec(-.195,h+.24,.117),vec(-.046,h+.239,.48));
       if(s>0) {
         gesture(usePhone,vec(.189,h+.237,.141),vec(.122,h+.39,.388));
-        gesture(reach,vec(.147,h+.328,.34),vec(upi?.095:.038,h+(upi?.382:.31),upi?.475:.646));
+        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-.29)/width,h+(upi?.335:.265),upi?.49:.63));
       }
       if(s<0&&talking&&!a.carry)
-        gesture(seated*(.46+.42*Math.sin(t*3.3)),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
+        gesture(seated*(i===0?.48+.36*Math.sin(t*3.3):0),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
       if(s<0&&a.carry) {
         a.luggage.position.copy(C);
-        a.luggage.rotation.set(1.52*inside,0,.067*walk*Math.sin(stride));
+        a.luggage.rotation.set(1.42*inside,0,.067*walk*Math.sin(stride));
       }
       if(s>0) {
         a.phone.visible=usePhone>.15 || (paying&&upi&&reach>.014);
-        a.note.visible=paying&&!upi&&S.age<2.1&&reach>.051;
+        a.note.visible=paying&&!upi&&S.age<1.96&&reach>.051;
         a.phone.position.copy(C); a.note.position.copy(C);
-        a.phone.rotation.set(.53-.69*reach,reach*((P.seat||0)-.27)*2.1,0);
+        a.phone.rotation.set(.53-.85*reach,reach*((P.seat||0)-.27)*2.1,0);
         a.umbrella.visible=rain;
         if(rain) {
           a.umbrella.position.copy(C);
@@ -4257,19 +4267,19 @@ function makeRiders(S) {
       u2=u*u,u3=u2*u, a0=1-2.5*u2+1.5*u3,a1=.5*u+2*u2-1.5*u3,
       a2=.5*(u3-u2),a3=u2-.5*(u3+u),
       f0=f[k&3],f1=f[(k+1)&3],f2=f[(k+2)&3],f3=f[(k+3)&3],
-      v=vec(),b=vec(),c=vec();
+      v=vec(),b=vec(),c=vec(),tmp=vec();
     for(let n=0,j=0;n<p.length;n+=3,j+=5) {
       const m=parts[p[n]<0?0:1], arm=w[j], y=p[n+1];
       v.fromArray(p,n);
       b.copy(v).applyMatrix4(spine);
       if(arm) {
         c.copy(v).applyMatrix4(m.upper);
-        if(w[j+1])c.lerp(v.clone().applyMatrix4(m.lower),w[j+1]);
+        if(w[j+1])c.lerp(tmp.copy(v).applyMatrix4(m.lower),w[j+1]);
         b.lerp(c,arm);
       } else if(w[j+2])b.lerp(c.copy(v).applyMatrix4(head),w[j+2]);
       else if(w[j+3]) {
         c.copy(v).applyMatrix4(m.thigh);
-        if(w[j+4])c.lerp(v.clone().applyMatrix4(m.shin),w[j+4]);
+        if(w[j+4])c.lerp(tmp.copy(v).applyMatrix4(m.shin),w[j+4]);
         if(y<.175)c.lerp(v.applyMatrix4(m.shoe),1-smooth(y,.092,.175));
         b.lerp(c,w[j+3]*m.planted);
       }
@@ -4373,7 +4383,8 @@ function makeRoute(S) {
     name, index, x: -4.05,
     z: index === 0 ? 18 : 24 * index + (index % 4 === 3 ? 9.5 : 8),
     terminal: index === all.length - 1,
-  }));
+  })).filter(stop=>![10,13,16,19,22].includes(stop.index));
+  stops.forEach((stop,i)=>stop.index=i);
 
   const women = ["Asha", "Nisha", "Fatima", "Sunita", "Leela", "Priya",
                  "Meera", "Kavya", "Diya", "Tara", "Lata", "Farah"];
@@ -5096,6 +5107,11 @@ function makeShiftUI(S){
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
+  #shiftUI[data-view="2"] .right{top:29%;max-width:min(29vw,19em)}
+  #shiftUI[data-view="2"] .right .card{font-size:.91em}
+  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);max-width:45vw}
+  body:has(#shiftUI[data-view="2"]) #hud .keys{display:none}
+  body:has(#shiftUI[data-view="2"]) #hud .drive{bottom:1vh;left:.7vw;padding:5px 9px;transform:scale(.76);transform-origin:left bottom}
   #shiftUI .talk{max-width:23em;font-style:italic}
   #shiftUI .panel:not(:empty){position:absolute;inset:0;display:flex;overflow:auto;pointer-events:auto;background:#071212a8;padding:2vh}
   #shiftUI .sheet{margin:auto;width:min(52em,96vw);padding:1.4em;background:var(--ink)}
@@ -5216,6 +5232,9 @@ function makeShiftUI(S){
     root.hidden=!S.hud&&!S.panel;
     if(root.hidden)return;
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
+    if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
+    const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
+    if(root.dataset.dialog!==dialog)root.dataset.dialog=dialog;
     const d=S.money.data,r=S.ride;
     update(panel,S.panel?dashboard(d):"");
     if(S.panel){update(left,"");update(right,"");return;}
@@ -5243,6 +5262,7 @@ function makeShift() {
     change, action, tick, render, resetRun, sync, traffic, locked
   };
   let speechEnd=0, noticeEnd=0, summaryEnd=0, previousHit=false;
+  const receive=makeDriverGesture(S);
   S.money=makeLedger(S);
   S.day=S.money.data.day;
   S.route=makeRoute(S);
@@ -5456,6 +5476,7 @@ function makeShift() {
   function render(){
     sync();
     S.route.render();
+    receive();
     S.fare.render();
     S.ui.render();
   }
@@ -5508,6 +5529,47 @@ function fitCurtains(S) {
     const door=service && S.phase!=="ON_TRIP";
     panels.value=clamp(panels.value+(service?1:-1)*dt*3,0,1);
     opening.value=clamp(opening.value+(door?1:-1)*dt*3,0,1);
+  };
+}
+
+// Joint pivots are in cab coordinates on the existing seated driver.
+function makeDriverGesture(S){
+  const driver=car.children.find(o=>o.geometry.attributes.position.count===auto.driver.attributes.position.count);
+  if(!driver)return ()=>{};
+  const pos=driver.geometry.attributes.position, rest=pos.array.slice(), up=new V(0,1,0);
+  const note=box(hero,0x95b492,.29,1.16,.18,.127,.003,.07);
+  note.visible=false;
+  const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+  let previous=0;
+  const vtx=new V(),dest=new V(),elbow=new V(.267,1.024,-.277),neck=new V(0,1.31,-.188);
+  const target=new V(), q=new T.Quaternion(), hand=new V(.026,.007,-.3).normalize();
+  return ()=>{
+    const t=S.phase==="PAYMENT"?S.age:0, cash=S.ride?.payment==="cash";
+    const reach=smooth(.21,1.52,t)*(1-smooth(2.05,3.39,t));
+    if(!reach&&!previous)return;
+    previous=reach;
+    // Sweep the forearm out to the side before bringing the palm behind the driver.
+    const pivot=target.set(.267+.125*Math.sin(reach*PI),1.024+.092*reach,-.277+.164*reach);
+    const angle=reach*3.09;
+    const forward=new V(.024+.278*Math.sin(angle),.023+.032*reach,-.3*Math.cos(angle));
+    q.setFromUnitVectors(hand,forward.clone().normalize());
+    note.visible=cash&&t>=1.96&&t<3.28;
+    note.position.copy(pivot).add(forward);
+    note.rotation.y=-angle;
+    for(let i=0;i<pos.count;i++){
+      vtx.fromArray(rest,3*i);
+      if(vtx.y>1.25){
+        dest.copy(vtx).sub(neck).applyAxisAngle(up,-reach*1.04).add(neck);
+        vtx.lerp(dest,smooth(1.25,1.38,vtx.y));
+      }else if(cash&&vtx.x>.148&&vtx.y>.84){
+        const arm=smooth(.148,.218,vtx.x)*smooth(.85,.97,vtx.y);
+        dest.copy(vtx).sub(elbow).applyQuaternion(q).add(pivot);
+        vtx.lerp(dest,arm*(1-smooth(1.06,1.25,vtx.y)));
+      }
+      vtx.toArray(pos.array,i*3);
+    }
+    pos.needsUpdate=true;
+    driver.geometry.computeVertexNormals();
   };
 }
 
@@ -5597,7 +5659,10 @@ function draw() {
   uniforms.lens.value = view;
   let side = view === 3,
     driver = view === 2;
-  if (x < -0.36) sideSign = 1;
+  // The original side camera already supports either flank. Show the
+  // boarding side at stops so the shell cannot conceal the footwork.
+  if (shift.ride && shift.phase!=="ON_TRIP") sideSign=-1;
+  else if (x < -0.36) sideSign = 1;
   else if (x > 0.36) sideSign = -1;
   for (let { block, detail, lo } of blocks) {
     let d = -block.position.z - z;

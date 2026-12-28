@@ -22,6 +22,11 @@ function makeShiftUI(S){
   #shiftUI .left{left:2vw;justify-items:start}
   #shiftUI .right{right:2vw;justify-items:end;max-width:48vw}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
+  #shiftUI[data-view="2"] .right{top:29%;max-width:min(29vw,19em)}
+  #shiftUI[data-view="2"] .right .card{font-size:.91em}
+  #shiftUI[data-view="2"][data-dialog="yes"] .right{top:calc(3vh + 55px);max-width:45vw}
+  body:has(#shiftUI[data-view="2"]) #hud .keys{display:none}
+  body:has(#shiftUI[data-view="2"]) #hud .drive{bottom:1vh;left:.7vw;padding:5px 9px;transform:scale(.76);transform-origin:left bottom}
   #shiftUI .talk{max-width:23em;font-style:italic}
   #shiftUI .panel:not(:empty){position:absolute;inset:0;display:flex;overflow:auto;pointer-events:auto;background:#071212a8;padding:2vh}
   #shiftUI .sheet{margin:auto;width:min(52em,96vw);padding:1.4em;background:var(--ink)}
@@ -142,6 +147,9 @@ function makeShiftUI(S){
     root.hidden=!S.hud&&!S.panel;
     if(root.hidden)return;
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
+    if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
+    const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
+    if(root.dataset.dialog!==dialog)root.dataset.dialog=dialog;
     const d=S.money.data,r=S.ride;
     update(panel,S.panel?dashboard(d):"");
     if(S.panel){update(left,"");update(right,"");return;}

@@ -12,7 +12,8 @@ function makeRoute(S) {
     name, index, x: -4.05,
     z: index === 0 ? 18 : 24 * index + (index % 4 === 3 ? 9.5 : 8),
     terminal: index === all.length - 1,
-  }));
+  })).filter(stop=>![10,13,16,19,22].includes(stop.index));
+  stops.forEach((stop,i)=>stop.index=i);
 
   const women = ["Asha", "Nisha", "Fatima", "Sunita", "Leela", "Priya",
                  "Meera", "Kavya", "Diya", "Tara", "Lata", "Farah"];

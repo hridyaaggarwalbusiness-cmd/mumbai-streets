@@ -84,7 +84,10 @@ function draw() {
   uniforms.lens.value = view;
   let side = view === 3,
     driver = view === 2;
-  if (x < -0.36) sideSign = 1;
+  // The original side camera already supports either flank. Show the
+  // boarding side at stops so the shell cannot conceal the footwork.
+  if (shift.ride && shift.phase!=="ON_TRIP") sideSign=-1;
+  else if (x < -0.36) sideSign = 1;
   else if (x > 0.36) sideSign = -1;
   for (let { block, detail, lo } of blocks) {
     let d = -block.position.z - z;

@@ -43,7 +43,10 @@ function makeWeather() {
             float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
             float side=dot(normal,mat3(viewMatrix)*vec3(1.,0.,0.));
             vec3 reflected=mix(vec3(1.,.37,.085),vec3(.4,.65,1.),smoothstep(-.5,.5,side));
-            outgoingLight+=reflected*(.011+.096*edge+.048*side*side)*(.55+.45*power);
+            float nearCab=1.-smoothstep(1.05,2.,length(street.xz-beam.xy));
+            float height=smoothstep(.12,.82,street.y);
+            outgoingLight+=reflected*(.008+.079*edge+.033*side*side)*(.55+.45*power);
+            outgoingLight+=nearCab*height*vec3(1.,.61,.27)*diffuseColor.rgb*(.33+.31*abs(side));
           }
         }
       `;
@@ -79,7 +82,8 @@ function makeWeather() {
             vec3 light=texture2D(puddleMap,uv).rgb;
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
-            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet);
+            float cab=1.-smoothstep(.85,2.1,length(street.xz-beam.xy));
+            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet+.12*cab);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;

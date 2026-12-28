@@ -247,6 +247,12 @@ function cockpit(p, reflection) {
       0.008,
       0.003,
     );
+  const legends=tex(512,68,c=>{
+    c.font="bold 37px Arial"; c.fillStyle="#efdfac"; c.textAlign="center";
+    ["SET","RUN","STOP","CLR"].forEach((word,i)=>c.fillText(word,64+128*i,46));
+  });
+  plane(fare,new T.MeshBasicMaterial({map:legends,transparent:true,depthWrite:false}),
+    0,-.031,.051,.183,.014);
   const bars = group(p, 0, -0.308, -0.469),
     body = group(bars);
   const clock = group(body, 0, 0.018, 0.006);

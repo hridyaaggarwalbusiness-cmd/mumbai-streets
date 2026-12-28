@@ -153,9 +153,9 @@ function makeRiders(S) {
     root.scale.set(width,height,height);
     a.shadow.visible=inside<.1;
     a.shadow.position.y=(h*height-hipY+.012)/height;
-    const lean=.52*duck+seated*(.151+.026*breathe+.03*Math.sin(1.5*t)
-        +clamp((S.accel||0)*-.008,-.042,.059))+.27*reach,
-      sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.012,-.06,.06),
+    const lean=.52*duck+seated*(.122+.034*breathe+.047*Math.sin(1.5*t)+.01*i
+        +clamp((S.accel||0)*-.014,-.078,.128))+.27*reach,
+      sway=.01*Math.sin(t*2.2)+seated*clamp((S.lateral||0)*.021,-.105,.105),
       tilt=rot(Z,sway).multiply(rot(X,lean)),
       spine=bone(vec(0,h),vec(0,h),tilt),
       neck=vec(0,sh+.077,.007),
@@ -189,23 +189,23 @@ function makeRiders(S) {
       }
       if(s>0&&rain)gesture(1,vec(.279,sh-.294,.024),vec(.19,1.195,.302));
       if(s<0&&a.carry)gesture(1-wave,vec(-.279,sh-.296,-.01),vec(-.366,.814,.095+.051*Math.sin(stride)*walk));
-      gesture(inside,vec(s*.19,h+.17,.117),vec(s*.098,h+.184,.415));
+      gesture(inside,vec(s*.155,h+.102,.116),vec(s*(.088+.01*i),h+.105+.008*i,.302));
       if(s<0&&a.carry)gesture(inside,vec(-.195,h+.24,.117),vec(-.046,h+.239,.48));
       if(s>0) {
         gesture(usePhone,vec(.189,h+.237,.141),vec(.122,h+.39,.388));
-        gesture(reach,vec(.147,h+.328,.34),vec(upi?.095:.038,h+(upi?.382:.31),upi?.475:.646));
+        gesture(reach,vec(.147,h+.328,.34),vec(((P.seat||0)-.29)/width,h+(upi?.335:.265),upi?.49:.63));
       }
       if(s<0&&talking&&!a.carry)
-        gesture(seated*(.46+.42*Math.sin(t*3.3)),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
+        gesture(seated*(i===0?.48+.36*Math.sin(t*3.3):0),vec(-.21,h+.186,.135),vec(-.146,h+.387,.384));
       if(s<0&&a.carry) {
         a.luggage.position.copy(C);
-        a.luggage.rotation.set(1.52*inside,0,.067*walk*Math.sin(stride));
+        a.luggage.rotation.set(1.42*inside,0,.067*walk*Math.sin(stride));
       }
       if(s>0) {
         a.phone.visible=usePhone>.15 || (paying&&upi&&reach>.014);
-        a.note.visible=paying&&!upi&&S.age<2.1&&reach>.051;
+        a.note.visible=paying&&!upi&&S.age<1.96&&reach>.051;
         a.phone.position.copy(C); a.note.position.copy(C);
-        a.phone.rotation.set(.53-.69*reach,reach*((P.seat||0)-.27)*2.1,0);
+        a.phone.rotation.set(.53-.85*reach,reach*((P.seat||0)-.27)*2.1,0);
         a.umbrella.visible=rain;
         if(rain) {
           a.umbrella.position.copy(C);
@@ -223,19 +223,19 @@ function makeRiders(S) {
       u2=u*u,u3=u2*u, a0=1-2.5*u2+1.5*u3,a1=.5*u+2*u2-1.5*u3,
       a2=.5*(u3-u2),a3=u2-.5*(u3+u),
       f0=f[k&3],f1=f[(k+1)&3],f2=f[(k+2)&3],f3=f[(k+3)&3],
-      v=vec(),b=vec(),c=vec();
+      v=vec(),b=vec(),c=vec(),tmp=vec();
     for(let n=0,j=0;n<p.length;n+=3,j+=5) {
       const m=parts[p[n]<0?0:1], arm=w[j], y=p[n+1];
       v.fromArray(p,n);
       b.copy(v).applyMatrix4(spine);
       if(arm) {
         c.copy(v).applyMatrix4(m.upper);
-        if(w[j+1])c.lerp(v.clone().applyMatrix4(m.lower),w[j+1]);
+        if(w[j+1])c.lerp(tmp.copy(v).applyMatrix4(m.lower),w[j+1]);
         b.lerp(c,arm);
       } else if(w[j+2])b.lerp(c.copy(v).applyMatrix4(head),w[j+2]);
       else if(w[j+3]) {
         c.copy(v).applyMatrix4(m.thigh);
-        if(w[j+4])c.lerp(v.clone().applyMatrix4(m.shin),w[j+4]);
+        if(w[j+4])c.lerp(tmp.copy(v).applyMatrix4(m.shin),w[j+4]);
         if(y<.175)c.lerp(v.applyMatrix4(m.shoe),1-smooth(y,.092,.175));
         b.lerp(c,w[j+3]*m.planted);
       }

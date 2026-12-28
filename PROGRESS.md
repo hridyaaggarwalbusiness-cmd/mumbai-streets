@@ -4,6 +4,7 @@
 Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, exit and driver shifts to the existing offline 600 m game. Preserve the street, main cameras, driving, weather and quality modes. Keep one HTML download. See [weather history](docs/weather.md).
 
 ## Checkpoints
+- Matched 960×540 Play samples are in docs/qa. CPU-only software rendering averaged 0.41, 0.53 and 0.40 FPS empty and 0.45, 0.40 and 0.30 FPS with three riders across SUN, FOG and RAIN. The original had no passenger seats in service. Twelve-trip accounting and movement samples are in independent.log.
 - Final release candidate 74d051b passed steering, restart, all three weather restoration checks, animated rain, and 12 independently driven journeys. Savings closed at ₹1,213 over two shifts with each fare paid once.
 - Round 4 decouples traffic from camera culling, queues following vehicles, limits joint reach, moves side-view prompts, shows locked pricing, enlarges the meter point and reduces passenger skinning updates. All passenger regressions passed after fixes.
 - Round 3 fixes keep the canopy upright until folding, brace the hand on the doorway, lift the case above the knee, reflect the actual cab shell in the mirror, keep the same side through the ride, compact boarding controls and improve nearby rain reflections.
@@ -17,4 +18,4 @@ Add continuous kerbside hailing, negotiation, boarding, fare tracking, payment, 
 - Running offline Chromium with CPU-only SwiftShader. Pre-upgrade at 960×540, eight frames per sample in Play, measured 0.45 FPS SUN, 0.47 FOG, 0.36 RAIN. No GPU is available to confirm 30 FPS on an ordinary laptop.
 
 ## Remaining
-Final benchmark and packaging.
+Final packaging and independent scoring. The 30 FPS hardware target is unverified.

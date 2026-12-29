@@ -1,0 +1,219 @@
+import * as T from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import dimensions from '../../blender/architecture/manifest.json'
+import {offset,distance} from './network'
+const col=new T.Color(),dummy=new T.Object3D(),zero=new T.Matrix4().makeScale(0,0,0);
+const cellSize=Number(new URLSearchParams(location.search).get('cell'))===256?256:128;
+function atlasTile(i,cols,rows,w,h){
+ const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;
+ for(let j=0;j<4;j++)uv.setXY(j,(i%cols+.005+.99*uv.getX(j))/cols,1-(Math.floor(i/cols)+.995-.99*uv.getY(j))/rows)
+ return g
+}
+function facade(){
+ const image=document.createElement('canvas');image.width=image.height=256;
+ const c=image.getContext('2d');
+ c.fillStyle='#eedcc1';c.fillRect(0,0,256,256);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   const x=i*64,y=j*64;
+   c.fillStyle='#b49d82';c.fillRect(x,y,64,5);c.fillStyle='#414d54';c.fillRect(x+8,y+10,49,37);
+   c.fillStyle='#859394';c.fillRect(x+11,y+12,22,34);c.fillStyle='#e2dace';c.fillRect(x+35,y+10,2,37);
+   c.fillStyle='#76685c';c.fillRect(x+6,y+44,53,5);
+ }
+ const t=new T.CanvasTexture(image);t.colorSpace=T.SRGBColorSpace;return t
+}
+function release(group){
+ const buffers=new Set(),mats=new Set(),textures=new Set();
+ group.traverse(o=>{if(o.isMesh){buffers.add(o.geometry);mats.add(o.material)}});
+ for(const g of buffers)g.dispose();
+ for(const m of mats){for(const t of Object.values(m))if(t?.isTexture)textures.add(t);m.dispose()}
+ for(const t of textures){t.dispose();t.image?.close?.()}
+}
+export function streets(scene,api,catalog,IMG,park,tree){
+ const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
+ const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
+ const data=new Set(api.tiles.map(a=>a.join('_')));
+ const signs=textureLoader.load('./city/signs.webp');signs.colorSpace=T.SRGBColorSpace;
+ const signMat=new T.MeshStandardMaterial({map:signs,emissive:0xffedcb,emissiveMap:signs,emissiveIntensity:0});
+ const labels=Array.from({length:60},(_,i)=>atlasTile(i%30+32*Math.floor(i/30),4,16,5.78,.81));
+ const walls=new T.MeshLambertMaterial({map:facade()});
+ const roof=new T.MeshLambertMaterial();
+ const shell=new T.BoxGeometry(1,1,1);
+ for(const g of shell.groups)g.materialIndex=g.materialIndex===2?1:0;
+ const trim=new T.BoxGeometry(),baseMat=new T.MeshLambertMaterial({color:0xa59882});
+ const paint=[0xd9c2a4,0xf1e6da,0xe6c2ad,0xaab8b7,0xe5d4b6,0xccc1ab,0xd2d9d2];
+ function tileJobs(pos,radius){
+   const jobs=[];
+   for(const key of data){
+     const [i,j]=key.split('_').map(Number);
+     const dist=Math.hypot(Math.max(0,Math.abs((i+.5)*512-pos.x)-256),Math.max(0,Math.abs((j+.5)*512-pos.z)-256));
+     if(dist<=radius)jobs.push({dist,key});
+   }
+   return jobs.sort((a,b)=>a.dist-b.dist)
+ }
+ const root=new T.Group();scene.add(root);
+ function build(rows,key){
+   const groups=new Map();
+   for(const row of rows){
+     const [x,z,a,w,d,h,id,area,seed,shops]=row,k=Math.floor(x/cellSize)+'_'+Math.floor(z/cellSize);
+     if(!groups.has(k))groups.set(k,[]);
+     const landmark=!/\d$/.test(id);
+     groups.get(k).push({x,z,a,w,d,h:dimensions[id]?.height||h,id,area,seed,shops,landmark});
+   }
+   const ids=[];
+   for(const [k,lots]of groups){
+     const [ix,iz]=k.split('_').map(Number);
+     const low=new T.InstancedMesh(shell,[walls,roof],lots.length);
+     low.receiveShadow=true;low.castShadow=true;
+     const cell={lots,low,x:(ix+.5)*cellSize,z:(iz+.5)*cellSize};
+     low.visible=false;
+     lots.forEach((l,i)=>{
+       const {x,z,a,w,d,h,id,seed,area}=l;
+       dummy.position.set(x,1.78+h*.5,z);dummy.scale.set(w,h,d);dummy.rotation.y=a;dummy.updateMatrix();
+       l.matrix=dummy.matrix.clone();l.cell=cell;l.index=i;low.setMatrixAt(i,l.matrix);
+       const color=id.startsWith('tower')?0x73939c:id.startsWith('works')?0x9c9182:paint[seed%paint.length];
+       low.setColorAt(i,col.set(color));
+     });
+     low.computeBoundingSphere();
+     cells.set(k,cell);root.add(low);ids.push(k)
+   }
+   return ids;
+ }
+ function load(key){
+   if(!tiles.has(key)){
+     const t={};
+     t.promise=fetch('./city/'+key+'.json').then(r=>r.json()).then(rows=>t.ids=build(rows,key)).catch(e=>{tiles.delete(key);console.warn(e)});
+     tiles.set(key,t);
+   }
+   return tiles.get(key).promise;
+ }
+ function request(key){
+   if(!files.has(key)||models.has(key)||loading.has(key))return;
+   loading.set(key,loader.loadAsync('./models/'+key+'.glb').then(({scene})=>{
+     scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.userData.env=o.material.envMapIntensity}});
+     models.set(key,{scene,last:performance.now()});
+   }).catch(e=>{files.delete(key);console.warn('Model fallback',key,e)}).finally(()=>loading.delete(key)));
+ }
+ function drop(l){
+   const o=near.get(l);if(!o)return;
+   o.removeFromParent();near.delete(l);
+   l.cell.low.setMatrixAt(l.index,l.matrix);l.cell.low.instanceMatrix.needsUpdate=true;
+ }
+ function unload(k){
+   const t=tiles.get(k);
+   if(!t?.ids)return;
+   for(const id of t.ids){const c=cells.get(id);for(const l of c.lots)drop(l);c.low.removeFromParent();c.low.dispose();cells.delete(id)}
+   tiles.delete(k)
+ }
+ function part(id,parent,x=0,y=0,z=0){
+   const item=models.get(id);if(!item)return;
+   item.last=performance.now();
+   const o=item.scene.clone();o.position.set(x,y,z);parent.add(o);return o
+ }
+ const glass=new T.MeshStandardMaterial({color:0x463930,roughness:.8});
+ const plaque=new Map();
+ function nameboard(g,id,y,z,w,h,label){
+   if(!plaque.has(id)){
+     const sheet=document.createElement('canvas');sheet.width=1024;sheet.height=96;
+     const c=sheet.getContext('2d');c.fillStyle=id==='cng'?'#007047':'#18324c';c.fillRect(0,0,1024,96);
+     c.fillStyle='#fff4ce';c.font='bold 62px Arial';c.textAlign='center';c.fillText(label,512,68,980);
+     const map=new T.CanvasTexture(sheet);map.colorSpace=T.SRGBColorSpace;
+     plaque.set(id,new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map})))
+   }
+   const o=plaque.get(id).clone();g.add(o);o.position.set(0,y,z)
+ }
+ function detail(l,full){
+   if(!models.has('architecture/'+l.id))return;
+   const bits=l.shops&&full?l.shops.map(i=>+models.has('shops/'+api.shops[i])).join(''):'';
+   if(near.get(l)?.userData.bits===bits)return;
+   drop(l);
+   const g=new T.Group();g.userData.bits=bits;g.position.set(l.x,2.11,l.z);g.rotation.y=l.a;
+   g.userData.refs=['architecture/'+l.id];part(g.userData.refs[0],g);
+   const base=new T.Mesh(trim,baseMat);base.scale.set(l.w+.27,.38,l.d+.42);base.position.y=-.168;g.add(base);
+   if(l.id==='station')nameboard(g,l.id,5.5,9.04,13,1,'CENTRAL   /   SUBURBAN RAIL');
+   if(l.id==='cng')nameboard(g,l.id,4.9,5.75,16.8,.68,'GULMOHAR       •       C N G       •       PETROL');
+   if(l.shops)l.shops.forEach((id,i)=>{
+     const x=6*i-3;
+     if(bits[i]==='1'){
+       const key='shops/'+api.shops[id];part(key,g,x,.02,5.02);g.userData.refs.push(key)
+     }else{
+       const panel=new T.Mesh(trim,glass);panel.scale.set(5.75,3,.22);panel.position.set(x,1.5,4.83);g.add(panel);
+     }
+     const sign=new T.Mesh(labels[id+(l.seed%2)*30],signMat);sign.position.set(x,2.97,5.22);g.add(sign)
+   });
+   if(l.seed%5===1&&l.area!==7){const bike=park.clone();bike.position.set(-2,.04,l.d/2+1);bike.rotation.y=1;g.add(bike)}
+   root.add(g);near.set(l,g);
+   l.cell.low.setMatrixAt(l.index,zero);l.cell.low.instanceMatrix.needsUpdate=true;
+ }
+ const verts=[];
+ for(const e of api.plan.edges){
+   if(e.elevated||e.kind==='tunnel'||e.width<6)continue;
+   for(let i=0,s=20;s<e.length-15;i++,s+=e.kind==='coast'?16:19+4*Math.sin(s)){
+     if(api.plan.stops.some(t=>t.edge===e.id&&Math.abs(t.s-s)<5))continue;
+     const p=api.plan.sample(e.id,s,1,(i%2?1:-1)*(e.width/2+(e.width<8?.82:1.17)));
+     if(!api.plan.covered(p))verts.push(p)
+   }
+ }
+ const templates=[];
+ for(let i=0;i<10;i++){
+   const g=new T.Group();tree(g,0,.15,0,i);templates.push(g)
+ }
+ function greens(pos,r){
+   for(const [i,o] of vegetation)if(distance(pos,verts[i])>r+10){root.remove(o);vegetation.delete(i)}
+   for(const [i,p]of verts.entries())if(distance(p,pos)<r&&!vegetation.has(i)){
+     const o=templates[i%10].clone();o.position.set(p.x,p.y,p.z);o.rotation.y=i*2.39;root.add(o);vegetation.set(i,o);
+   }
+ }
+ let viewAll=false,last,stats={},changed=-1;
+ function update(pos,mode,time,q,force=false){
+   const radius=mode===8?190:[420,720,990,1350][q];
+   if(viewAll)return;
+   const now=performance.now();
+   if(!force&&last&&distance(last,pos)<2&&last.mode===mode&&last.q===q&&now-last.at<500&&changed===models.size)return;
+   last={...pos,mode,q,at:now};changed=models.size;
+   const predict=offset(pos,0,75);
+   const keep=tileJobs(pos,radius+360);
+   for(const {key} of tileJobs(predict,radius+85))load(key);
+   for(const k of tiles.keys())if(!keep.some(t=>t.key===k))unload(k);
+   const want=[],active=new Set();let visible=0;
+   for(const c of cells.values()){
+     const d=distance(c,pos);
+     c.low.visible=d<radius+cellSize*.72;
+     if(!c.low.visible)continue;
+     visible++;
+     if(d>cellSize*.72+380)continue;
+     for(const l of c.lots){
+       const d=distance(l,pos),range=l.landmark?310:[38,66,93,148][q];
+       if(d<range+18)want.push({d,l,range})
+     }
+   }
+   want.sort((a,b)=>a.d-b.d);
+   for(const {l,d,range} of want){
+     const k='architecture/'+l.id;
+     const full=d<[24,37,52,70][q];
+     if(loading.size<5)request(k);
+     if(l.shops&&full)for(const n of l.shops)if(loading.size<5)request('shops/'+api.shops[n]);
+     if(d<range){active.add(l);detail(l,full)}
+   }
+   for(const l of near.keys())if(!active.has(l))drop(l);
+   const used=new Set([...near.values()].flatMap(o=>o.userData.refs));
+   for(const [key,m] of models){
+     if(used.has(key))m.last=now;
+     if(!used.has(key)&&models.size>46&&now-m.last>8500){release(m.scene);models.delete(key);continue}
+     m.scene.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=mode===9?.13:mode===8?.42:.83}})
+   }
+   signMat.emissiveIntensity=mode===9?1.3:.06;
+   greens(pos,[36,52,74,88][q]);
+   stats={chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
+ }
+ async function settle(pos,q=1){
+   await Promise.all(tileJobs(pos,[420,720,990,1350][q]+160).map(t=>load(t.key)));
+   for(let j=0;j<28;j++){update(pos,7,0,q,true);if(!loading.size)break;await Promise.all(loading.values())}
+ }
+ async function start(pos){await load(tileJobs(pos,0)[0].key);update(pos,7,0,1,true);await Promise.race([Promise.all(loading.values()),new Promise(r=>setTimeout(r,800))]);update(pos,7,0,1,true)}
+ async function overview(x,z,size){
+   viewAll=true;await Promise.all(tileJobs({x,z},size*.75).map(t=>load(t.key)));
+   for(const c of cells.values())c.low.visible=distance(c,{x,z})<size*.75+cellSize;
+ }
+ function restore(){viewAll=false;last=null}
+ return {start,settle,update,overview,restore,get stats(){return stats}}
+}

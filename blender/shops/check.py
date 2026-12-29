@@ -8,6 +8,7 @@ OUT=ROOT.parent/'evidence/shops'
 OUT.mkdir(parents=True,exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
+NAMES='chai tailor medical mechanic restaurant vegetable florist sweets bookshop bakery jeweller sarees barber bicycle hardware electronics spices footwear fish toys pottery optician music gifts juice luggage laundry clock furniture lighting'.split()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':900,'height':520})
@@ -19,7 +20,10 @@ with sync_playwright() as pw:
  r.setSize(900,520); r.shadowMap.enabled=true; r.outputColorSpace=T.SRGBColorSpace;
  document.body.append(r.domElement);
  const l=new GLTFLoader();
- window.load=async id=>{
+ const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1536;
+ const ctx=atlas.getContext('2d');
+ window.exportAtlas=()=>atlas.toDataURL('image/jpeg',.89);
+ window.load=async ([id,index])=>{
  let g=await l.loadAsync('/public/models/shops/'+id+'.glb'), s=new T.Scene(), mats=[];
  s.background=new T.Color(0xbbc5c8);
  s.add(g.scene);
@@ -36,18 +40,26 @@ with sync_playwright() as pw:
  for(let i of [1,-1]){
  c.position.set(2.7*i,1.87,i===1?5.1:4.25);c.lookAt(0,1.41,-.44);r.render(s,c);images.push(r.domElement.toDataURL('image/jpeg',.95));}
  const render={...r.info.render};
+ const front=new T.OrthographicCamera(-2.79,2.79,1.575,-1.575,.015,30);
+ front.position.set(0,1.575,6);front.lookAt(0,1.575,0);
+ r.render(s,front);
+ const x=Math.round(index%5*2048/5),w=Math.round((index%5+1)*2048/5)-x;
+ ctx.drawImage(r.domElement,x,Math.floor(index/5)*256,w,256);
+ 
  s.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});sun.shadow.dispose();
  return {mats,size,render,images};
  }
  </script>"""))
  p.goto(f'http://127.0.0.1:{server.server_port}/shop-check')
  p.wait_for_function('!!window.load')
- for name in sys.argv[1:] or [x.stem for x in sorted((ROOT/'public/models/shops').glob('*.glb'))]:
-  result=p.evaluate('id=>window.load(id)',name)
+ for name in sys.argv[1:] or NAMES:
+  result=p.evaluate('id=>window.load(id)',[name,NAMES.index(name)])
   for j,data in enumerate(result.pop('images')):(OUT/f'{name}-web-{j}.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
   print(name,result,flush=True)
   assert 5.59<=result['size'][0]<=5.65 and abs(result['size'][1]-3.15)<.03
   assert all(m[4] and m[5] for m in result['mats']) and any(m[3] for m in result['mats'])
   (OUT/f'{name}.json').write_text(json.dumps(result,indent=2))
+ if len(sys.argv)==1:
+  (ROOT/'public/models/shops/fronts.jpg').write_bytes(base64.b64decode(p.evaluate('exportAtlas()').split(',')[1]))
  b.close()
 server.shutdown()

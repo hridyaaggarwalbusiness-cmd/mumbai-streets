@@ -339,11 +339,11 @@ function makeRiders(S) {
         P.umbrella=(start.umbrella||0)*(1-smooth(moment,-.335,.055));
       } else if(exiting) {
         const elapsed=Math.max(0,-moment), distance=elapsed*speed,
-          goalX=-8.05,goalZ=gate.z+[.32,1.72,-1.45][i],
+          goal=kerb(R.cancelled?contact:R.to,i),goalX=goal.x,goalZ=goal.z,
           len=Math.hypot(goalX-gate.x,goalZ-gate.z), travel=sat(distance/len);
         if(travel<1)done=false;
         P.x+=travel*(goalX-gate.x); P.z+=travel*(goalZ-gate.z);
-        P.y+=.15*smooth(-P.x,5.32,5.65);
+        P.y+=.15*smooth(travel,.59,.9);
         P.yaw=angle(P.yaw,Math.atan2(goalX-gate.x,goalZ-gate.z),smooth(elapsed,0,.32));
         P.walk=smooth(elapsed,0,.23)*(1-smooth(travel,.96,1));
         P.stride=distance*5.6;
@@ -361,7 +361,7 @@ function makeRiders(S) {
       const a=cast[i],p=a.pending;
       if(!p)continue;
       a.pending=null;
-      const far=Math.abs(p.z+S.z)>15, seated=S.phase==="ON_TRIP";
+      p.y+=contact.y;const far=Math.hypot(p.x-S.x,p.z+S.z)>15, seated=S.phase==="ON_TRIP";
       const interval=far?.1:seated?1/30:0;
       if(a.posePhase!==S.phase || a.sky!==S.weather || S.clock-a.poseTime+1e-6>=interval){
         render(a,i,p);

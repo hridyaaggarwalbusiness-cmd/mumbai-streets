@@ -113,7 +113,7 @@ function makeShiftUI(S){
   function request(r){
     const talk=S.phase==="NEGOTIATING", meter=r.preference==="meter";
     const sec=Math.max(0,Math.ceil(r.deadline-S.clock));
-    let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.to.z-S.z));
+    let text=row(tag(r.premium?"Premium request":talk?"Negotiating":"Ride request")+'<b>'+sec+' s</b>')+big(r.to.name)+dim(r.from.name+" · "+metres(r.length));
     text+='<div class="line"><b>'+r.name+" · "+r.kind+" ("+r.count+")</b>"+dim(r.personality+" · "+(r.luggage==="none"?"no luggage":r.luggage)+" · "+r.payment.toUpperCase())+'</div>';
     text+=row(mint(meter?"By meter":"Offer "+cash(r.offer))+dim("Est. "+cash(r.expected)+" · ₹5/100 m"),"line");
     text+=dim((meter?"Locks at pickup · ":"All inclusive · ")+rate(r));
@@ -122,9 +122,10 @@ function makeShiftUI(S){
     return text;
   }
   function direction(gap,pickup){
+    if(!pickup&&gap>20)return gps.instruction;
     if(gap< -2.3)return "↓ Reverse slowly";
     if(gap>2.3)return gap<15||Math.abs(S.v)>6?"↖ Slow down · Stop on left":"↑ Ahead · Stop on left";
-    if(S.x>(pickup?-.45:-1.05))return "← Move left";
+    if(!atLeft())return "← Move left";
     if(S.doorBlocked)return "Wait for traffic";
     return Math.abs(S.v)>.32?"Brake · Stop here":"Hold here";
   }
@@ -132,9 +133,8 @@ function makeShiftUI(S){
     const p=S.phase, c=S.candidate;
     if(p==="AVAILABLE"||p==="COMPLETED"){
       if(!d.active)return tag("Off duty")+row(big("Day "+d.day)+button("start","Start shift","",true));
-      if(S.z>=600)return tag("Market complete")+row(big(cash(d.profit)+" net")+button("next","Next run","",true));
       if(c&&S.indicator){
-        const gap=c.from.z-S.z;
+        const gap=bayGap(c.from);
         return row(tag("Pick-up · "+c.count+" waiting")+mint(metres(gap)))+big(c.from.name)+dim(direction(gap,true));
       }
       return "";

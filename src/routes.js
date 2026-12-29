@@ -1,20 +1,5 @@
 function makeRoute(S) {
-  // These are the boards on the left in world.js. The open part of each
-  // 24 m block is beyond its carts. Leave extra space for the night bikes.
-  const stops = [
-    "Manik Tailors", "Madhurima Snacks", "Lehariya Textiles", "Khushbu Dupatta",
-    "Chandrika Fashion", "Motichoor Sweets", "Gulmohar Sweets", "Shubham Sweets",
-    "Sagar Kirana", "Navjeevan Stores", "Champak Bazaar", "Aangan Spices",
-    "Kesar Masala", "Neelkamal Spices", "Morni Sarees", "Manik Stitching",
-    "Meghdoot Fabrics", "Surmai Utensils", "Jhankar Steel", "Gulbahar Flowers",
-    "Phulwari", "Juhi Flowers", "Sunehri Chai", "Anand Chai", "Madhurima North",
-  ].map((name, index, all) => ({
-    name, index, x: -4.05,
-    z: index === 0 ? 18 : 24 * index + (index % 4 === 3 ? 9.5 : 8),
-    terminal: index === all.length - 1,
-  })).filter(stop=>![10,13,16,19,22].includes(stop.index));
-  stops.forEach((stop,i)=>stop.index=i);
-
+  const stops=plan.stops;
   const women = ["Asha", "Nisha", "Fatima", "Sunita", "Leela", "Priya",
                  "Meera", "Kavya", "Diya", "Tara", "Lata", "Farah"];
   const men = ["Rohan", "Imran", "Akash", "Nikhil", "Amit", "Salim",
@@ -45,13 +30,17 @@ function makeRoute(S) {
     const name = first ? "Asha" : pick(female ? women : men);
     const personality = first ? "friendly" : solo ? "quiet"
       : premium ? pick(["generous", "strict", "talkative"]) : pick(moods);
-    const hops = first || solo ? 3 : premium ? 5 : pick([2, 3, 3, 4, 5]);
-    const to = stops[Math.min(stops.length - 1, i + hops)];
+    const tripSize=pick([520,720,1400,2100,3900]);
+    const candidates=stops.filter(t=>t!==from&&api.distance(from,t)>290);
+    const score=t=>Math.abs(api.distance(from,t)-tripSize)+(t.district===from.district?175:0);
+    candidates.sort((a,b)=>score(a)-score(b));
+    const to=first?stops[2]:pick(candidates.slice(0,16));
+    const trip=plan.route(from,to);
     const preference = first ? "bargain" : solo ? "meter"
       : premium || i === 8 ? "fixed" : pick(["meter", "meter", "fixed", "bargain"]);
     return {
       id: [day, run, data.completed, data.cancelled, i].join("-"),
-      seed, from, to, name, female, kind, count, luggage, personality, premium,
+      seed, from, to, length:trip.length, name, female, kind, count, luggage, personality, premium,
       preference, payment: first ? "cash" : solo || premium ? "upi" : pick(["cash", "upi"]),
       patience: first ? 55 : (personality === "impatient" ? 20 : 32) + Math.floor(random() * 12),
       speed: kind === "Senior citizen" ? 0.95 : (personality === "tired" ? 1 : 1.24) + random() * 0.3,
@@ -110,15 +99,18 @@ function makeRoute(S) {
     const R = S.ride;
     marker.visible = !!(S.hud && R && S.phase === "ON_TRIP");
     if (!marker.visible) return;
-    marker.position.z = -R.to.z;
-    const size = clamp(Math.abs(R.to.z - S.z) * 0.048, 0.64, 4.8);
-    pin.position.set(R.to.x, 1.85 + 0.055 * Math.sin(S.clock * 3), 0);
-    pin.scale.set(size * 0.8, size, 1);
+    const p=plan.sample(R.to.edge,R.to.s,arrivalDir(R.to));
+    const half=plan.edges[p.edge].width/2;
+    marker.position.set(p.x,p.y+.025,p.z);
+    marker.rotation.y=-p.heading;
+    const size=clamp(Math.abs(S.remaining)*.042,.64,4);
+    pin.position.set(-half,1.9,0);pin.scale.set(size*.8,size,1);
+    bay.position.x=-Math.max(.85,half-1.5);
   }
   let settled = 0;
   function tick(dt) {
     const R = S.ride;
-    S.remaining = R ? R.to.z - S.z : 0;
+    S.remaining = R ? routeRemaining(R.to) : 0;
     if (!R || S.phase !== "ON_TRIP") {
       settled = 0;
       if (R && S.phase === "ARRIVED" && S.age >= 1) S.change("PAYMENT");
@@ -127,7 +119,7 @@ function makeRoute(S) {
     const distance = Math.abs(S.remaining);
     const radius = 2.3 + 1e-9;
     R.missed = S.remaining < -radius;
-    const safe = distance <= radius && S.x <= -1.05 && Math.abs(S.v) <= 0.32 && !S.doorBlocked;
+    const safe = distance <= radius && atLeft() && R.to.edge===contact.edge && Math.abs(S.v) <= 0.32 && !S.doorBlocked;
     settled = safe ? settled + dt : 0;
     if (settled >= 0.35) {
       settled = 0;

@@ -41,18 +41,18 @@ function makeRain() {
     vec3 p = vec3(seed.x*14.-7., mod(seed.y*7.-seconds*(6.+2.*seed.w),7.), seed.z*27.);
     float drift = .10+.09*seed.x;
     p.x += drift*(p.y-3.);
-    p.z = mod(p.z-eye.z+21.,27.)+eye.z-21.;
+    p.xz+=lamp.xy-vec2(0.,13.5); p.y+=eye.y-1.5;
     vec4 q = viewMatrix*vec4(p,1.);
     float d = -q.z;
     // Light fades above each fascia and outside the turning headlamp cone.
-    vec3 offset = vec3(abs(p.x)-6.8, p.y-2.55, mod(p.z,6.)-3.);
+    vec3 offset = vec3(abs(p.x-eye.x)-6.8, p.y-2.55, mod(p.z,6.)-3.);
     float lamps = 1./(1.+.26*dot(offset,offset));
     vec2 forward = vec2(sin(lamp.z),-cos(lamp.z));
     vec2 rel = p.xz-lamp.xy;
     float along = dot(forward,rel);
     float across = dot(vec2(-forward.y,forward.x),rel);
     float beam = smoothstep(1.,2.8,along)*(1.-smoothstep(6.,15.,along))
-               * (1.-smoothstep(.6,1.65,p.y))*exp(-across*across/max(.01,.11*along*along));
+               * (1.-smoothstep(.6,1.65,p.y-eye.y+1.5))*exp(-across*across/max(.01,.11*along*along));
     warmth = clamp(lamps*1.8+.65*beam,0.,1.);
     intensity = (.021+.195*lamps+.095*beam)*(.32+.90*seed.w)
               * smoothstep(.92,2.3,d)*(1.-smoothstep(8.,19.,d));
@@ -69,7 +69,7 @@ function makeRain() {
     // Following impacts land elsewhere, even when the player is stationary.
     vec2 site = fract(seed.xy+floor(age)*vec2(.618034,.414214));
     float radius = .022 + phase*(.051+.053*seed.w);
-    vec3 p = vec3((site.x-.5)*10.7,.006,mod(site.y*16.-eye.z+12.,16.)+eye.z-12.);
+    vec3 p = vec3(lamp.x+(site.x-.5)*12., eye.y-1.5+.015,lamp.y+site.y*16.-8.);
     vec4 q = viewMatrix*vec4(p,1.);
     warmth = clamp(.28*p.x,-1.,1.);
     intensity = smoothstep(.04,.18,phase)*(1.-smoothstep(.38,.96,phase))
@@ -152,7 +152,7 @@ function makeRain() {
   return (active, driver) => {
     streaks.visible = ripples.visible = active;
     clock.value = time;
-    location.value.copy(camera.position);
+    location.value.copy(camera.position);location.value.y=contact.y+1.5;
     lamp.value.set(x,-z,heading);
     pane.value.set(active && driver ? time : -1, Math.tan(camera.fov * PI / 360));
     const angle = active ? .985 * (1 - Math.cos(time * 3.1 + .85)) : 0;

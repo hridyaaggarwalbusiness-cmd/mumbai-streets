@@ -51,7 +51,7 @@ function makeShift() {
       S.mood.event("board",r);
     } else if(next==="ON_TRIP"){
       r.startZ=z;
-      S.remaining=r.to.z-z;
+      S.remaining=routeRemaining(r.to);
       S.mood.event("ride",r);
     } else if(next==="ARRIVED"){
       S.mood.finish(r);
@@ -122,7 +122,7 @@ function makeShift() {
         if(result==="reject")reject();
       }
     } else if(key==="cancel" && (S.phase==="BOARDING"||S.phase==="ON_TRIP")){
-      if(Math.abs(v)>.45||x>-.9||S.doorBlocked)return S.toast("Stop on the left to cancel safely.");
+      if(Math.abs(v)>.45||!atLeft()||S.doorBlocked)return S.toast("Stop on the left to cancel safely.");
       r.cancelled=true;
       S.money.cancel(r);
       S.mood.event("cancel",r);
@@ -143,17 +143,9 @@ function makeShift() {
   function nearby(){
     let hit=false;
     S.doorBlocked=S.blocked=S.danger=false;
-    for(const {g,n,dir,inRange} of vehicles){
-      if(!inRange)continue;
-      const dx=g.position.x-x, dz=-g.position.z-z, nose=n===0?5.05:n===1?3.66:1;
-      const clearance=(n<2?1.15:.31)+.66;
-      if(Math.abs(dx)<clearance+.33 && dz>0 && dz<nose+8)S.blocked=true;
-      if(Math.abs(dz)<nose+1.25 && Math.abs(dx)<clearance-.08)hit=true;
-      if(Math.abs(dz)<nose+1.8 && Math.abs(dx)<clearance+.26 && Math.abs(v)>10)S.danger=true;
-      if(dir<0 && Math.abs(dz)<nose+2 && dx<0 && dx>-3.8)S.doorBlocked=true;
-    }
-    if(marketCow.visible&&Math.abs(marketCow.position.x-x)<1.25&&Math.abs(marketCow.position.z+z)<1.9)hit=true;
-    S.hit=hit&&!previousHit&&Math.abs(v)>1;
+    const status=population.proximity(x,-z,contact.y,heading);
+    hit=status.hit||touched;S.blocked=status.blocked;S.danger=status.danger;S.doorBlocked=status.door;
+    S.hit=hit&&!previousHit&&Math.abs(S.v||impactSpeed)>1;
     previousHit=hit;
   }
   function tick(dt,ox,oz,ov,oh){
@@ -189,7 +181,7 @@ function makeShift() {
         break;
       case "ON_TRIP":
         r.tripDistance+=S.distance;
-        S.remaining=r.to.z-z;
+        S.remaining=routeRemaining(r.to);
         S.fare.tick(dt);
         S.anim.tick(dt);
         S.mood.tick(dt);

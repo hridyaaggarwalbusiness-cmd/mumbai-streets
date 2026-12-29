@@ -74,11 +74,11 @@ function makeLedger(S) {
     save();
   }
   function station(){
-    let best = {name:"Depot",z:0,distance:Math.abs(S.z)};
+    let best = {distance:Infinity};
     for(const stop of S.route.stops){
-      if(stop.index!==8)continue;
-      const distance = Math.abs(S.z-stop.z);
-      if(distance<best.distance)best={name:"Gully Fuel · "+stop.name,z:stop.z,distance};
+      if(stop.category!=="fuel")continue;
+      const distance = Math.hypot(S.x-stop.x,S.z+stop.z);
+      if(distance<best.distance)best={name:stop.name,z:stop.z,distance};
     }
     return best;
   }

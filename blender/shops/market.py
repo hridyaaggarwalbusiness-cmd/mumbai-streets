@@ -15,6 +15,7 @@ bpy.context.preferences.filepaths.save_version=0
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version=0
     s=bpy.context.scene
     s.render.engine='CYCLES'
     s.cycles.samples=5

@@ -26,7 +26,7 @@ function makeFare(S) {
     R.caseFee = R.luggage === "case" ? 5 : 0;
     R.billable = R.waitSeconds = R.stopped = R.round = 0;
     R.inTalks = false;
-    const price = base(Math.max(0, R.to.z - S.z));
+    const price = base(R.length);
     R.expected = price + extras(R, price);
     R.offer = R.expected + (R.premium ? 4 : R.preference === "bargain" ? -3 : 0);
     R.fixed = R.preference === "meter" ? null : R.offer;
@@ -74,10 +74,10 @@ function makeFare(S) {
     const R = S.ride;
     if (!R || R.cancelled || S.phase !== "ON_TRIP") return;
     // Charge each stretch of the street only once, even after an overshoot.
-    const startZ = R.startZ ?? R.from.z;
-    const progress = S.z - startZ;
-    R.billable = Math.max(R.billable, Math.min(progress, R.to.z - startZ));
-    if (R.fixed == null && Math.abs(S.v) < 0.15 && S.z < R.to.z - 2.3 &&
+    
+    const progress = Math.min(R.tripDistance,R.length-Math.max(0,S.remaining));
+    R.billable = Math.max(R.billable, Math.min(progress, R.length));
+    if (R.fixed == null && Math.abs(S.v) < 0.15 && S.remaining>2.3 &&
         progress >= R.billable - 0.25) {
       // Keep partial paid intervals across stops, with five free seconds per stop.
       R.stopped += dt;

@@ -10,8 +10,8 @@ export function offset(p,right=0,forward=0){
 function height(e,s){
   const a=s,b=e.length-s,d=Math.min(a,b);
   switch(e.kind){
-    case 'flyover':return 2+17*ease((e.id===129?a:e.id===133?b:700)/430);
-    case 'ramp':return 2+17*ease((b-(e.id===137?10:70))/(e.id===137?295:360));
+    case 'flyover':return 2+17*ease((e.id===129?a-55:e.id===133?b:700)/375);
+    case 'ramp':return 2+17*ease((b-(e.id===137?10:e.id===136?180:70))/(e.id===137?295:e.id===136?285:360));
     case 'sea':return 2+19*ease(d/560);
     case 'bridge':return 2+3*ease(d/140);
     default:return 2;

@@ -1,0 +1,52 @@
+{
+  "pier": {
+    "meters": [
+      12.94,
+      3.5,
+      10.0
+    ],
+    "triangles": 816,
+    "uv": 1,
+    "materials": 1
+  },
+  "lamp": {
+    "meters": [
+      3.065,
+      0.45,
+      8.568
+    ],
+    "triangles": 472,
+    "uv": 1,
+    "materials": 1
+  },
+  "heritage": {
+    "meters": [
+      1.83,
+      0.55,
+      5.09
+    ],
+    "triangles": 1008,
+    "uv": 1,
+    "materials": 1
+  },
+  "power": {
+    "meters": [
+      1.95,
+      0.5005,
+      7.59
+    ],
+    "triangles": 732,
+    "uv": 1,
+    "materials": 1
+  },
+  "bench": {
+    "meters": [
+      1.81,
+      0.5941,
+      0.994
+    ],
+    "triangles": 496,
+    "uv": 1,
+    "materials": 1
+  }
+}

@@ -7,7 +7,7 @@ const still = location.hash === "#still",
   });
 document.body.prepend(renderer.domElement);
 const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(52, 1, 0.065, 176),
+  camera = new T.PerspectiveCamera(52, 1, 0.065, 2100),
   rear = new T.PerspectiveCamera(32, 2.68, 0.1, 171);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -16,7 +16,7 @@ const hemi = new T.HemisphereLight(0xfff5eb, 0xcdae91, 1.04);
 hemi.color.set(0xc2d6ec);
 scene.add(hemi);
 const sun = new T.DirectionalLight(0xffd099, 2.9),
-  sunDir = new V(-0.058, 0.204, -1).normalize();
+  sunDir = new V(-0.82, 0.52, -0.56).normalize();
 scene.add(sun, sun.target);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
@@ -31,9 +31,9 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.000095;
 sun.shadow.normalBias = 0.018;
 scene.background = new T.Color(0xf6dabc);
-scene.fog = new T.FogExp2(0xf4dfc4, 0.0095);
+scene.fog = new T.FogExp2(0xf4dfc4, 0.0024);
 const sky = new T.Mesh(
-  new T.SphereGeometry(150, 32, 20),
+  new T.SphereGeometry(2000, 32, 20),
   new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
@@ -112,7 +112,7 @@ uniform sampler2D pic,zMap;
 uniform vec2 stepUV;
 uniform float hi,lens;
 uniform vec3 flare;
-float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99963068);}
+float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99996905);}
 float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 film(vec3 v){return clamp((v*(2.51*v+.03))/(v*(2.43*v+.59)+.14),0.,1.);}
 void main(){

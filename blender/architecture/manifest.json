@@ -1,0 +1,1175 @@
+{
+  "arcade01": {
+    "id": "arcade01",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.938
+    ],
+    "height": 11.938,
+    "source": "arcade.blend",
+    "tris": 5530,
+    "draws": 2,
+    "bytes": 320796
+  },
+  "arcade02": {
+    "id": "arcade02",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      15.893
+    ],
+    "height": 15.893,
+    "source": "arcade.blend",
+    "tris": 6410,
+    "draws": 2,
+    "bytes": 372832
+  },
+  "arcade03": {
+    "id": "arcade03",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      12.233
+    ],
+    "height": 12.233,
+    "source": "arcade.blend",
+    "tris": 3898,
+    "draws": 3,
+    "bytes": 233864
+  },
+  "arcade04": {
+    "id": "arcade04",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      8.629
+    ],
+    "height": 8.629,
+    "source": "arcade.blend",
+    "tris": 2650,
+    "draws": 3,
+    "bytes": 172324
+  },
+  "arcade05": {
+    "id": "arcade05",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      14.886
+    ],
+    "height": 14.886,
+    "source": "arcade.blend",
+    "tris": 5212,
+    "draws": 2,
+    "bytes": 301412
+  },
+  "arcade06": {
+    "id": "arcade06",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.323,
+      12.086
+    ],
+    "height": 12.086,
+    "source": "arcade.blend",
+    "tris": 3012,
+    "draws": 3,
+    "bytes": 182328
+  },
+  "arcade07": {
+    "id": "arcade07",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      15.31
+    ],
+    "height": 15.31,
+    "source": "arcade.blend",
+    "tris": 5162,
+    "draws": 3,
+    "bytes": 305976
+  },
+  "arcade08": {
+    "id": "arcade08",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      9.32
+    ],
+    "height": 9.32,
+    "source": "arcade.blend",
+    "tris": 4084,
+    "draws": 2,
+    "bytes": 246640
+  },
+  "arcade09": {
+    "id": "arcade09",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      18.727
+    ],
+    "height": 18.727,
+    "source": "arcade.blend",
+    "tris": 4388,
+    "draws": 3,
+    "bytes": 258404
+  },
+  "arcade10": {
+    "id": "arcade10",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      15.438
+    ],
+    "height": 15.438,
+    "source": "arcade.blend",
+    "tris": 5094,
+    "draws": 3,
+    "bytes": 293800
+  },
+  "arcade11": {
+    "id": "arcade11",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      12.156
+    ],
+    "height": 12.156,
+    "source": "arcade.blend",
+    "tris": 3056,
+    "draws": 3,
+    "bytes": 189064
+  },
+  "arcade12": {
+    "id": "arcade12",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      8.804
+    ],
+    "height": 8.804,
+    "source": "arcade.blend",
+    "tris": 2974,
+    "draws": 3,
+    "bytes": 189532
+  },
+  "arcade13": {
+    "id": "arcade13",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      17.822
+    ],
+    "height": 17.822,
+    "source": "arcade.blend",
+    "tris": 4488,
+    "draws": 3,
+    "bytes": 264372
+  },
+  "arcade14": {
+    "id": "arcade14",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      15.903
+    ],
+    "height": 15.903,
+    "source": "arcade.blend",
+    "tris": 6491,
+    "draws": 2,
+    "bytes": 372432
+  },
+  "arcade15": {
+    "id": "arcade15",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.949
+    ],
+    "height": 11.949,
+    "source": "arcade.blend",
+    "tris": 3148,
+    "draws": 3,
+    "bytes": 198256
+  },
+  "campus": {
+    "id": "campus",
+    "plot": [
+      50,
+      22
+    ],
+    "dimensions": [
+      49.88,
+      21.382,
+      35.872
+    ],
+    "height": 35.872,
+    "source": "campus.blend",
+    "tris": 16091,
+    "draws": 2,
+    "bytes": 870948
+  },
+  "chapel": {
+    "id": "chapel",
+    "plot": [
+      12,
+      12
+    ],
+    "dimensions": [
+      11.54,
+      11.97,
+      10.89
+    ],
+    "height": 10.89,
+    "source": "chapel.blend",
+    "tris": 2148,
+    "draws": 2,
+    "bytes": 140452
+  },
+  "cng": {
+    "id": "cng",
+    "plot": [
+      18,
+      12
+    ],
+    "dimensions": [
+      18.0,
+      12.0,
+      5.17
+    ],
+    "height": 5.17,
+    "source": "cng.blend",
+    "tris": 2050,
+    "draws": 3,
+    "bytes": 130356
+  },
+  "creek": {
+    "id": "creek",
+    "plot": [
+      20,
+      16
+    ],
+    "dimensions": [
+      18.72,
+      14.65,
+      5.235
+    ],
+    "height": 5.225,
+    "source": "creek.blend",
+    "tris": 2672,
+    "draws": 2,
+    "bytes": 171868
+  },
+  "crescent": {
+    "id": "crescent",
+    "plot": [
+      26,
+      18
+    ],
+    "dimensions": [
+      25.1,
+      17.471,
+      23.8
+    ],
+    "height": 23.8,
+    "source": "crescent.blend",
+    "tris": 12258,
+    "draws": 3,
+    "bytes": 628876
+  },
+  "depot": {
+    "id": "depot",
+    "plot": [
+      48,
+      32
+    ],
+    "dimensions": [
+      46.52,
+      31.155,
+      10.345
+    ],
+    "height": 10.345,
+    "source": "depot.blend",
+    "tris": 8632,
+    "draws": 3,
+    "bytes": 492228
+  },
+  "home01": {
+    "id": "home01",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      8.429
+    ],
+    "height": 8.429,
+    "source": "home.blend",
+    "tris": 3152,
+    "draws": 3,
+    "bytes": 199144
+  },
+  "home02": {
+    "id": "home02",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.493
+    ],
+    "height": 11.493,
+    "source": "home.blend",
+    "tris": 4176,
+    "draws": 3,
+    "bytes": 254064
+  },
+  "home03": {
+    "id": "home03",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.727
+    ],
+    "height": 11.727,
+    "source": "home.blend",
+    "tris": 5484,
+    "draws": 3,
+    "bytes": 320904
+  },
+  "home04": {
+    "id": "home04",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      8.353
+    ],
+    "height": 8.223,
+    "source": "home.blend",
+    "tris": 3212,
+    "draws": 3,
+    "bytes": 201952
+  },
+  "home05": {
+    "id": "home05",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      11.838
+    ],
+    "height": 11.838,
+    "source": "home.blend",
+    "tris": 3142,
+    "draws": 3,
+    "bytes": 193808
+  },
+  "home06": {
+    "id": "home06",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      18.322
+    ],
+    "height": 18.322,
+    "source": "home.blend",
+    "tris": 6322,
+    "draws": 3,
+    "bytes": 358376
+  },
+  "home07": {
+    "id": "home07",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      21.073
+    ],
+    "height": 21.073,
+    "source": "home.blend",
+    "tris": 7028,
+    "draws": 3,
+    "bytes": 400104
+  },
+  "home08": {
+    "id": "home08",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.312,
+      14.768
+    ],
+    "height": 14.768,
+    "source": "home.blend",
+    "tris": 6232,
+    "draws": 3,
+    "bytes": 358268
+  },
+  "home09": {
+    "id": "home09",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      23.506
+    ],
+    "height": 23.506,
+    "source": "home.blend",
+    "tris": 10080,
+    "draws": 3,
+    "bytes": 559488
+  },
+  "home10": {
+    "id": "home10",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      21.653
+    ],
+    "height": 21.653,
+    "source": "home.blend",
+    "tris": 5234,
+    "draws": 3,
+    "bytes": 304176
+  },
+  "home11": {
+    "id": "home11",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      18.851
+    ],
+    "height": 18.851,
+    "source": "home.blend",
+    "tris": 4692,
+    "draws": 3,
+    "bytes": 275484
+  },
+  "home12": {
+    "id": "home12",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      26.736
+    ],
+    "height": 26.736,
+    "source": "home.blend",
+    "tris": 7788,
+    "draws": 3,
+    "bytes": 438648
+  },
+  "home13": {
+    "id": "home13",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      14.596
+    ],
+    "height": 14.596,
+    "source": "home.blend",
+    "tris": 6138,
+    "draws": 3,
+    "bytes": 348640
+  },
+  "home14": {
+    "id": "home14",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      24.263
+    ],
+    "height": 24.263,
+    "source": "home.blend",
+    "tris": 6374,
+    "draws": 3,
+    "bytes": 366608
+  },
+  "home15": {
+    "id": "home15",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.323,
+      21.971
+    ],
+    "height": 21.971,
+    "source": "home.blend",
+    "tris": 5970,
+    "draws": 3,
+    "bytes": 342780
+  },
+  "home16": {
+    "id": "home16",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      30.301
+    ],
+    "height": 30.301,
+    "source": "home.blend",
+    "tris": 8756,
+    "draws": 3,
+    "bytes": 490204
+  },
+  "home17": {
+    "id": "home17",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.921
+    ],
+    "height": 11.791,
+    "source": "home.blend",
+    "tris": 5046,
+    "draws": 3,
+    "bytes": 299656
+  },
+  "home18": {
+    "id": "home18",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.394,
+      11.43,
+      8.807
+    ],
+    "height": 8.807,
+    "source": "home.blend",
+    "tris": 3604,
+    "draws": 3,
+    "bytes": 216928
+  },
+  "home19": {
+    "id": "home19",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      8.987
+    ],
+    "height": 8.987,
+    "source": "home.blend",
+    "tris": 3364,
+    "draws": 3,
+    "bytes": 209148
+  },
+  "home20": {
+    "id": "home20",
+    "plot": [
+      12,
+      10
+    ],
+    "dimensions": [
+      12.57,
+      11.77,
+      11.177
+    ],
+    "height": 11.177,
+    "source": "home.blend",
+    "tris": 4932,
+    "draws": 3,
+    "bytes": 293344
+  },
+  "hospital": {
+    "id": "hospital",
+    "plot": [
+      42,
+      24
+    ],
+    "dimensions": [
+      41.216,
+      21.415,
+      26.28
+    ],
+    "height": 26.28,
+    "source": "hospital.blend",
+    "tris": 2544,
+    "draws": 3,
+    "bytes": 163008
+  },
+  "market": {
+    "id": "market",
+    "plot": [
+      36,
+      20
+    ],
+    "dimensions": [
+      35.98,
+      19.822,
+      19.785
+    ],
+    "height": 19.785,
+    "source": "market.blend",
+    "tris": 9725,
+    "draws": 2,
+    "bytes": 534528
+  },
+  "mill": {
+    "id": "mill",
+    "plot": [
+      36,
+      24
+    ],
+    "dimensions": [
+      32.716,
+      20.581,
+      38.144
+    ],
+    "height": 38.064,
+    "source": "mill.blend",
+    "tris": 5618,
+    "draws": 2,
+    "bytes": 317220
+  },
+  "naral": {
+    "id": "naral",
+    "plot": [
+      36,
+      28
+    ],
+    "dimensions": [
+      35.54,
+      27.691,
+      118.945
+    ],
+    "height": 118.91,
+    "source": "naral.blend",
+    "tris": 9538,
+    "draws": 3,
+    "bytes": 533884
+  },
+  "rise": {
+    "id": "rise",
+    "plot": [
+      26,
+      24
+    ],
+    "dimensions": [
+      35.59,
+      22.86,
+      45.075
+    ],
+    "height": 45.042,
+    "source": "rise.blend",
+    "tris": 9630,
+    "draws": 2,
+    "bytes": 542208
+  },
+  "society": {
+    "id": "society",
+    "plot": [
+      32,
+      24
+    ],
+    "dimensions": [
+      30.82,
+      23.005,
+      23.6
+    ],
+    "height": 23.6,
+    "source": "society.blend",
+    "tris": 14136,
+    "draws": 3,
+    "bytes": 764036
+  },
+  "station": {
+    "id": "station",
+    "plot": [
+      62,
+      24
+    ],
+    "dimensions": [
+      62.06,
+      23.6,
+      23.595
+    ],
+    "height": 23.58,
+    "source": "station.blend",
+    "tris": 17739,
+    "draws": 3,
+    "bytes": 943844
+  },
+  "tower01": {
+    "id": "tower01",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      80.775
+    ],
+    "height": 80.74,
+    "source": "tower.blend",
+    "tris": 4484,
+    "draws": 3,
+    "bytes": 223224
+  },
+  "tower02": {
+    "id": "tower02",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      64.315
+    ],
+    "height": 64.28,
+    "source": "tower.blend",
+    "tris": 3870,
+    "draws": 3,
+    "bytes": 221800
+  },
+  "tower03": {
+    "id": "tower03",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      87.715
+    ],
+    "height": 87.68,
+    "source": "tower.blend",
+    "tris": 4918,
+    "draws": 3,
+    "bytes": 287444
+  },
+  "tower04": {
+    "id": "tower04",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      24.384,
+      19.691,
+      60.845
+    ],
+    "height": 60.81,
+    "source": "tower.blend",
+    "tris": 3428,
+    "draws": 3,
+    "bytes": 183772
+  },
+  "tower05": {
+    "id": "tower05",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      98.125
+    ],
+    "height": 98.09,
+    "source": "tower.blend",
+    "tris": 4836,
+    "draws": 3,
+    "bytes": 270892
+  },
+  "tower06": {
+    "id": "tower06",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      50.435
+    ],
+    "height": 50.4,
+    "source": "tower.blend",
+    "tris": 3086,
+    "draws": 3,
+    "bytes": 172260
+  },
+  "tower07": {
+    "id": "tower07",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      71.255
+    ],
+    "height": 71.22,
+    "source": "tower.blend",
+    "tris": 4302,
+    "draws": 3,
+    "bytes": 255736
+  },
+  "tower08": {
+    "id": "tower08",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      57.375
+    ],
+    "height": 57.34,
+    "source": "tower.blend",
+    "tris": 3440,
+    "draws": 3,
+    "bytes": 209044
+  },
+  "tower09": {
+    "id": "tower09",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      67.785
+    ],
+    "height": 67.75,
+    "source": "tower.blend",
+    "tris": 5076,
+    "draws": 3,
+    "bytes": 260908
+  },
+  "tower10": {
+    "id": "tower10",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.54,
+      19.691,
+      70.365
+    ],
+    "height": 70.33,
+    "source": "tower.blend",
+    "tris": 4932,
+    "draws": 3,
+    "bytes": 260044
+  },
+  "wharf": {
+    "id": "wharf",
+    "plot": [
+      40,
+      26
+    ],
+    "dimensions": [
+      35.912,
+      24.44,
+      26.286
+    ],
+    "height": 26.194,
+    "source": "wharf.blend",
+    "tris": 6536,
+    "draws": 2,
+    "bytes": 378656
+  },
+  "works01": {
+    "id": "works01",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      21.86,
+      17.173,
+      24.064
+    ],
+    "height": 24.064,
+    "source": "works.blend",
+    "tris": 3976,
+    "draws": 2,
+    "bytes": 236468
+  },
+  "works02": {
+    "id": "works02",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.0,
+      16.581,
+      8.24
+    ],
+    "height": 8.24,
+    "source": "works.blend",
+    "tris": 2202,
+    "draws": 2,
+    "bytes": 146880
+  },
+  "works03": {
+    "id": "works03",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.2,
+      17.173,
+      12.415
+    ],
+    "height": 12.415,
+    "source": "works.blend",
+    "tris": 4448,
+    "draws": 2,
+    "bytes": 267488
+  },
+  "works04": {
+    "id": "works04",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.0,
+      17.434,
+      7.74
+    ],
+    "height": 7.74,
+    "source": "works.blend",
+    "tris": 5014,
+    "draws": 2,
+    "bytes": 295696
+  },
+  "works05": {
+    "id": "works05",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      20.445,
+      17.02,
+      12.155
+    ],
+    "height": 12.155,
+    "source": "works.blend",
+    "tris": 2702,
+    "draws": 2,
+    "bytes": 162828
+  },
+  "works06": {
+    "id": "works06",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.02,
+      17.185,
+      10.555
+    ],
+    "height": 10.555,
+    "source": "works.blend",
+    "tris": 3468,
+    "draws": 2,
+    "bytes": 212932
+  },
+  "works07": {
+    "id": "works07",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      22.249,
+      16.581,
+      15.464
+    ],
+    "height": 15.464,
+    "source": "works.blend",
+    "tris": 3614,
+    "draws": 2,
+    "bytes": 210984
+  },
+  "works08": {
+    "id": "works08",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.42,
+      17.173,
+      14.86
+    ],
+    "height": 14.86,
+    "source": "works.blend",
+    "tris": 3838,
+    "draws": 2,
+    "bytes": 234404
+  },
+  "works09": {
+    "id": "works09",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      23.0,
+      14.888,
+      11.025
+    ],
+    "height": 11.025,
+    "source": "works.blend",
+    "tris": 2936,
+    "draws": 3,
+    "bytes": 183540
+  },
+  "works10": {
+    "id": "works10",
+    "plot": [
+      24,
+      20
+    ],
+    "dimensions": [
+      22.22,
+      16.608,
+      9.98
+    ],
+    "height": 9.98,
+    "source": "works.blend",
+    "tris": 2114,
+    "draws": 2,
+    "bytes": 139008
+  }
+}

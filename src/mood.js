@@ -106,7 +106,7 @@ function makeMood(S) {
         brakeTime = 0;
       }
       // Integrate the lateral impulse. Small steering corrections stay free.
-      if (v > 7 && Math.abs(S.lateral) > 8 && Math.abs(S.heading) < .4) {
+      if (v > 7 && Math.abs(S.lateral) > 8) {
         swing += Math.abs(S.lateral) * dt;
         lastTurn = t;
         if (swing > 4)

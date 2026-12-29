@@ -27,10 +27,10 @@ function makeHailers(S) {
   function waitFor(R) {
     party = R;
     members = Array.from({length: R.count}, (_, i) => {
-      const x = R.from.x - (i ? 1.10 : 0.65);
-      const z = -R.from.z + [0, 1.02, 2.06][i];
+      const curb=kerb(R.from,i);
+      const x=curb.x,z=curb.z;
       return {
-        x, z, y: 0, yaw: Math.atan2(S.x - x, -S.z - z), gaze: 0,
+        x, z, y: .15, yaw: Math.atan2(S.x - x, -S.z - z), gaze: 0,
         wave: 0, walk: 0, umbrella: +wet(), stride: i * 1.9,
         startX: x, startZ: z,
       };
@@ -42,23 +42,10 @@ function makeHailers(S) {
       if (!party.cancelled) served.add(party.to.index);
       clear();
     }
-    if (party && S.z - party.from.z > 6) {
-      served.add(party.from.index);
-      clear();
-    }
-    if (party) return;
-    const stops = S.route.stops;
-    for (let i = 0; i < stops.length - 1; i++) {
-      const stop = stops[i], gap = stop.z - S.z;
-      if (gap > 44) break;
-      if (gap < -stopRadius || !available(stop)) continue;
-      const R = S.route.offer(stop);
-      if (R) {
-        waitFor(R);
-        return;
-      }
-      served.add(stop.index);
-    }
+    if(party&&!S.leaving && (party.from.edge!==contact.edge||bayGap(party.from)<-6||bayGap(party.from)>53)) clear();
+    if(party)return;
+    const stop=S.route.stops.find(t=>t.edge===contact.edge && bayGap(t)>=-stopRadius && bayGap(t)<44 && available(t));
+    if(stop)waitFor(S.route.offer(stop));
   }
   function dismiss() {
     if (!party || S.leaving) return;
@@ -87,12 +74,12 @@ function makeHailers(S) {
     } else findParty();
     if (!party) return;
 
-    const gap = party.from.z - S.z, leaving = S.leaving;
+    const gap = bayGap(party.from), leaving = S.leaving;
     const waving = !approach && !leaving && gap >= -3.5 && gap <= (wet() ? 28 : 22);
     if (waving) {
       party.weather = S.weather;
       S.candidate = party;
-      S.canStop = Math.abs(gap) <= stopRadius && S.x <= -0.45 && Math.abs(S.v) * 3.6 < 2;
+      S.canStop = Math.abs(gap) <= stopRadius && atLeft() && Math.abs(S.v) * 3.6 < 2;
     }
 
     // Move the whole triangular formation together so a late stop cannot
@@ -105,8 +92,8 @@ function makeHailers(S) {
       const speed = party.speed * (wet() ? 1.23 : 1);
       for (const [i, p] of members.entries()) {
         const dx = [-1.27,-1.58,-2.18][i], dz = [.31,1.32,2.24][i];
-        p.endX = leaving ? -7.95 : S.x + dx * c - dz * s;
-        p.endZ = leaving ? -party.from.z + [0, 1.09, -1.14][i] : -S.z + dx * s + dz * c;
+        const out=kerb(party.from,i);p.endX = leaving ? out.x : S.x + dx * c - dz * s;
+        p.endZ = leaving ? out.z : -S.z + dx * s + dz * c;
         duration = Math.max(duration, Math.hypot(p.endX - p.startX, p.endZ - p.startZ) / speed);
       }
     }
@@ -119,10 +106,11 @@ function makeHailers(S) {
       let step = 0;
       // One small step out as the driver notices the raised hand.
       if(!moving){
-        const next=p.startX+(waving?(i?.12:.65):0);
-        const amount=clamp(next-p.x,-dt*.79,dt*.79);
-        p.x+=amount;
-        step=Math.abs(amount);
+        const dist=waving?(i?.12:.6):0, h=plan.sample(party.from.edge,party.from.s,arrivalDir(party.from)).heading;
+        const dx=p.startX+Math.cos(h)*dist-p.x,dz=p.startZ+Math.sin(h)*dist-p.z;
+        const amount=Math.hypot(dx,dz);
+        step=Math.min(amount,dt*.79);
+        if(amount){p.x+=dx*step/amount;p.z+=dz*step/amount}
         p.stride+=step*5.6;
       }
       if (moving) {
@@ -131,7 +119,7 @@ function makeHailers(S) {
         step = Math.hypot(nx - p.x, nz - p.z);
         p.x = nx;
         p.z = nz;
-        p.y = 0.15 * clamp((-p.x - 5.35) / 0.3, 0, 1);
+        p.y=.15*(leaving?f:1-f);
         p.stride += step * 5.6;
       }
       const beat = S.clock * 1.48 + i * 2.3 + party.seed % 31;

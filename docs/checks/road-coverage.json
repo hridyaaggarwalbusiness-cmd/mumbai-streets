@@ -1,8 +1,8 @@
 {
   "count": 187,
   "passed": 187,
-  "retries": 2,
+  "retries": 1,
   "kmCenterline": 87.21797791067999,
-  "kmSteered": 87.08716229134741,
+  "kmSteered": 87.0870335649356,
   "failures": []
 }

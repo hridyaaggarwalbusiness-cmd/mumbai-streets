@@ -8,6 +8,7 @@ export default defineConfig({
   base:'./',
   plugins:[{
     name:'driver-closure',
+    generateBundle(){this.emitFile({type:'asset',fileName:'CREDITS.txt',source:readFileSync('CREDITS.txt')})},
     resolveId(id){if(id===view)return '\0'+view},
     load(id){
       if(id!=='\0'+view)return;

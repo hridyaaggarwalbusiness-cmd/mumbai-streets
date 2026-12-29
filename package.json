@@ -1,1 +1,18 @@
-{"name":"gulmohar-gully","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"three":"^0.152.2"},"devDependencies":{"prettier":"^3.10.3","vite":"^7.3.8"}}
+{
+  "name": "gulmohar-gully",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/network.mjs"
+  },
+  "dependencies": {
+    "three": "^0.152.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
+  }
+}

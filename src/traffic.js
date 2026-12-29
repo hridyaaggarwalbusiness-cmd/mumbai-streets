@@ -17,7 +17,7 @@ function traffic(p, type, i) {
     ivory = m(0xeee4c8, 0.51),
     paint = m(
       bus
-        ? 0xad211e
+        ? (i%2?0x1c707d:0xad211e)
         : lorry
           ? 0x167b82
           : [0x823b29, 0x397390, 0x20222a, 0xa5232a, 0x253f54, 0xb9bcb1, 0x864339][i % 7],

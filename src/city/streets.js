@@ -229,7 +229,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      const o=bus.clone();o.position.set(x,0,z);o.rotation.y=3.09;g.add(o)
    }
    if(l.id==='society')for(let j=0;j<4;j++){
-     const o=park.clone();o.position.set(-6-j*1.2,.03,12.95);o.rotation.y=.54;g.add(o)
+     const o=park.variants[j%3].clone();o.position.set(-6-[0,1.39,3,4.26][j],.03,12.86+.19*Math.sin(j*4));o.rotation.y=[.54,.14,.61,.31][j];g.add(o)
    }
    if(l.id==='station')nameboard(g,l.id,5.5,9.04,13,1,'CENTRAL   /   SUBURBAN RAIL');
    if(l.id==='cng')nameboard(g,l.id,4.9,5.75,16.8,.68,'GULMOHAR       •       C N G       •       PETROL');
@@ -253,7 +253,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
          person(g,x+(id===5?1.74:-1.48),.04,5.55,Math.PI+.12*(l.seed%4),l.seed+11*i);
      }
    });
-   if(l.seed%5===1&&l.area!==7&&!props.length&&!l.landmark){const bike=park.clone();bike.position.set(-2,.04,l.d/2+1);bike.rotation.y=1;g.add(bike)}
+   if(l.seed%5===1&&l.area!==7&&!props.length&&!l.landmark){const bike=park.variants[l.seed%3].clone();bike.position.set(-2,.04,l.d/2+1);bike.rotation.y=1;g.add(bike)}
    root.add(g);near.set(l,g);
    l.cell.low.setMatrixAt(l.index,zero);l.cell.low.instanceMatrix.needsUpdate=true;
  }
@@ -325,7 +325,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    stats={furniture:streetKit.count,chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
  }
  async function settle(pos,q=1){
-   await streetKit.ready();
+   await streetKit.ready(pos);
    await Promise.all(tileJobs(pos,[420,720,990,1350][q]+160).map(t=>load(t.key)));
    for(let j=0;j<28;j++){update(pos,7,0,q,true);if(!loading.size)break;await Promise.all(loading.values())}
  }

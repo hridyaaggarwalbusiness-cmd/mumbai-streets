@@ -5,7 +5,7 @@
     "fileBytes": 45150912,
     "meshTriangles": 762223,
     "newPropDesigns": 90,
-    "newPropSites": 4135
+    "newPropSites": 4108
   },
   "plan": {
     "path": "CITY_PLAN.json",
@@ -2054,7 +2054,7 @@
           "d": 1.509,
           "h": 2.245,
           "tris": 1304,
-          "placements": 58
+          "placements": 53
         },
         {
           "name": "sugarcane_press",
@@ -2071,7 +2071,7 @@
           "d": 0.955,
           "h": 2.264,
           "tris": 882,
-          "placements": 60
+          "placements": 53
         },
         {
           "name": "coconut_cart",
@@ -2090,7 +2090,7 @@
           "d": 1.86,
           "h": 2.48,
           "tris": 1770,
-          "placements": 59
+          "placements": 56
         },
         {
           "name": "bhaji_market",
@@ -2107,7 +2107,7 @@
           "d": 1.509,
           "h": 2.265,
           "tris": 2408,
-          "placements": 59
+          "placements": 54
         },
         {
           "name": "flower_seller",
@@ -2124,7 +2124,7 @@
           "d": 0.89,
           "h": 1.997,
           "tris": 3372,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "vada_pav",
@@ -2141,7 +2141,7 @@
           "d": 1.52,
           "h": 2.445,
           "tris": 1412,
-          "placements": 59
+          "placements": 53
         },
         {
           "name": "fish_baskets",
@@ -2155,7 +2155,7 @@
           "d": 1.06,
           "h": 0.906,
           "tris": 1108,
-          "placements": 59
+          "placements": 55
         },
         {
           "name": "paper_stand",
@@ -2173,7 +2173,7 @@
           "d": 1.021,
           "h": 1.879,
           "tris": 558,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "pot_seller",
@@ -2189,7 +2189,7 @@
           "d": 1.42,
           "h": 0.863,
           "tris": 1536,
-          "placements": 59
+          "placements": 54
         },
         {
           "name": "sewing_table",
@@ -2206,7 +2206,7 @@
           "d": 0.74,
           "h": 1.376,
           "tris": 488,
-          "placements": 59
+          "placements": 53
         },
         {
           "name": "colony_bench",
@@ -2229,7 +2229,7 @@
           "d": 0.71,
           "h": 1.065,
           "tris": 464,
-          "placements": 59
+          "placements": 57
         },
         {
           "name": "promenade_seat",
@@ -2245,7 +2245,7 @@
           "d": 0.754,
           "h": 0.576,
           "tris": 408,
-          "placements": 61
+          "placements": 59
         },
         {
           "name": "park_swing",
@@ -2260,7 +2260,7 @@
           "d": 1.848,
           "h": 2.507,
           "tris": 504,
-          "placements": 62
+          "placements": 59
         },
         {
           "name": "drinking_fountain",
@@ -2281,7 +2281,7 @@
           "d": 0.968,
           "h": 1.667,
           "tris": 466,
-          "placements": 59
+          "placements": 57
         },
         {
           "name": "waste_pair",
@@ -2304,7 +2304,7 @@
           "d": 0.595,
           "h": 1.241,
           "tris": 380,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "bottle_cage",
@@ -2320,7 +2320,7 @@
           "d": 0.825,
           "h": 1.423,
           "tris": 1142,
-          "placements": 62
+          "placements": 58
         },
         {
           "name": "bicycle_rack",
@@ -2339,7 +2339,7 @@
           "d": 0.745,
           "h": 0.854,
           "tris": 696,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "tree_guard",
@@ -2358,7 +2358,7 @@
           "d": 1.481,
           "h": 2.725,
           "tris": 940,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "tulsi_planter",
@@ -2375,7 +2375,7 @@
           "d": 0.857,
           "h": 1.742,
           "tris": 368,
-          "placements": 59
+          "placements": 54
         },
         {
           "name": "chain_posts",
@@ -2393,7 +2393,7 @@
           "d": 0.271,
           "h": 0.866,
           "tris": 824,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "pillar_post",
@@ -2413,7 +2413,7 @@
           "d": 0.624,
           "h": 1.515,
           "tris": 512,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "fire_hydrant",
@@ -2436,7 +2436,7 @@
           "d": 0.52,
           "h": 0.929,
           "tris": 456,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "power_cabinet",
@@ -2459,7 +2459,7 @@
           "d": 0.687,
           "h": 1.587,
           "tris": 382,
-          "placements": 59
+          "placements": 57
         },
         {
           "name": "meter_bank",
@@ -2476,7 +2476,7 @@
           "d": 0.513,
           "h": 2.023,
           "tris": 628,
-          "placements": 60
+          "placements": 53
         },
         {
           "name": "water_pump",
@@ -2494,7 +2494,7 @@
           "d": 0.945,
           "h": 1.419,
           "tris": 404,
-          "placements": 59
+          "placements": 54
         },
         {
           "name": "water_tank",
@@ -2512,7 +2512,7 @@
           "d": 1.707,
           "h": 2.18,
           "tris": 544,
-          "placements": 60
+          "placements": 54
         },
         {
           "name": "help_booth",
@@ -2529,7 +2529,7 @@
           "d": 1.671,
           "h": 2.471,
           "tris": 298,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "bus_stop",
@@ -2550,7 +2550,7 @@
           "d": 0.377,
           "h": 3.142,
           "tris": 370,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "rickshaw_queue",
@@ -2570,7 +2570,7 @@
           "d": 0.377,
           "h": 2.971,
           "tris": 487,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "taxi_rank",
@@ -2588,7 +2588,7 @@
           "d": 0.377,
           "h": 2.89,
           "tris": 294,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "no_parking",
@@ -2611,7 +2611,7 @@
           "d": 0.377,
           "h": 2.681,
           "tris": 366,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "crossing_sign",
@@ -2632,7 +2632,7 @@
           "d": 0.377,
           "h": 2.962,
           "tris": 302,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "street_clock",
@@ -2648,7 +2648,7 @@
           "d": 0.566,
           "h": 3.878,
           "tris": 818,
-          "placements": 61
+          "placements": 58
         },
         {
           "name": "station_board",
@@ -2660,7 +2660,7 @@
           "d": 0.443,
           "h": 2.573,
           "tris": 498,
-          "placements": 59
+          "placements": 54
         },
         {
           "name": "lane_board",
@@ -2672,7 +2672,7 @@
           "d": 0.377,
           "h": 2.672,
           "tris": 294,
-          "placements": 59
+          "placements": 51
         },
         {
           "name": "clothesline",
@@ -2689,7 +2689,7 @@
           "d": 0.359,
           "h": 2.123,
           "tris": 728,
-          "placements": 59
+          "placements": 53
         },
         {
           "name": "dhobi_tubs",
@@ -2705,7 +2705,7 @@
           "d": 1.088,
           "h": 0.929,
           "tris": 428,
-          "placements": 60
+          "placements": 53
         },
         {
           "name": "milk_crates",
@@ -2722,7 +2722,7 @@
           "d": 0.677,
           "h": 0.963,
           "tris": 1244,
-          "placements": 59
+          "placements": 53
         },
         {
           "name": "mail_bank",
@@ -2739,7 +2739,7 @@
           "d": 0.651,
           "h": 1.787,
           "tris": 536,
-          "placements": 61
+          "placements": 58
         },
         {
           "name": "society_gate",
@@ -2757,7 +2757,7 @@
           "d": 0.586,
           "h": 2.595,
           "tris": 944,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "guard_cabin",
@@ -2777,7 +2777,7 @@
           "d": 1.878,
           "h": 2.443,
           "tris": 356,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "rolling_barrier",
@@ -2794,7 +2794,7 @@
           "d": 0.884,
           "h": 1.507,
           "tris": 412,
-          "placements": 60
+          "placements": 58
         },
         {
           "name": "lattice_wall",
@@ -2812,7 +2812,7 @@
           "d": 0.586,
           "h": 2.595,
           "tris": 1800,
-          "placements": 60
+          "placements": 57
         },
         {
           "name": "oil_drums",
@@ -2846,7 +2846,7 @@
           "d": 0.89,
           "h": 0.942,
           "tris": 1928,
-          "placements": 60
+          "placements": 54
         }
       ]
     },
@@ -3441,7 +3441,7 @@
           "d": 1.62,
           "h": 1.685,
           "tris": 1272,
-          "placements": 43
+          "placements": 40
         },
         {
           "name": "bale_press",
@@ -3453,7 +3453,7 @@
           "d": 1.112,
           "h": 2.49,
           "tris": 480,
-          "placements": 43
+          "placements": 41
         },
         {
           "name": "yarn_creel",
@@ -3465,7 +3465,7 @@
           "d": 0.87,
           "h": 1.82,
           "tris": 1644,
-          "placements": 42
+          "placements": 40
         },
         {
           "name": "mill_engine",
@@ -3490,7 +3490,7 @@
           "d": 2.232,
           "h": 2.156,
           "tris": 1348,
-          "placements": 43
+          "placements": 41
         },
         {
           "name": "cotton_wagon",
@@ -3502,7 +3502,7 @@
           "d": 1.247,
           "h": 1.645,
           "tris": 920,
-          "placements": 43
+          "placements": 41
         },
         {
           "name": "substation",
@@ -3529,7 +3529,7 @@
           "d": 1.54,
           "h": 3.951,
           "tris": 612,
-          "placements": 43
+          "placements": 40
         },
         {
           "name": "steam_boiler",
@@ -3720,7 +3720,7 @@
           "d": 0.691,
           "h": 1.897,
           "tris": 1348,
-          "placements": 44
+          "placements": 45
         },
         {
           "name": "engine_cradle",
@@ -3747,7 +3747,7 @@
           "d": 0.874,
           "h": 1.94,
           "tris": 2008,
-          "placements": 43
+          "placements": 44
         },
         {
           "name": "oil_drain",
@@ -3786,7 +3786,7 @@
           "d": 0.914,
           "h": 1.588,
           "tris": 956,
-          "placements": 43
+          "placements": 44
         },
         {
           "name": "cement_mixer",
@@ -3798,7 +3798,7 @@
           "d": 1.295,
           "h": 1.798,
           "tris": 1072,
-          "placements": 29
+          "placements": 30
         },
         {
           "name": "scaffold_bay",
@@ -3810,7 +3810,7 @@
           "d": 1.36,
           "h": 3.0,
           "tris": 1600,
-          "placements": 29
+          "placements": 30
         },
         {
           "name": "barrow",
@@ -3822,7 +3822,7 @@
           "d": 0.759,
           "h": 0.916,
           "tris": 720,
-          "placements": 28
+          "placements": 30
         },
         {
           "name": "column_cage",
@@ -3834,7 +3834,7 @@
           "d": 1.53,
           "h": 3.301,
           "tris": 952,
-          "placements": 29
+          "placements": 30
         },
         {
           "name": "masonry_saw",
@@ -3846,7 +3846,7 @@
           "d": 0.955,
           "h": 1.74,
           "tris": 648,
-          "placements": 28
+          "placements": 30
         },
         {
           "name": "plate_compactor",
@@ -3858,7 +3858,7 @@
           "d": 0.633,
           "h": 1.181,
           "tris": 516,
-          "placements": 29
+          "placements": 30
         },
         {
           "name": "brick_stock",
@@ -3870,7 +3870,7 @@
           "d": 0.96,
           "h": 1.321,
           "tris": 4284,
-          "placements": 29
+          "placements": 31
         },
         {
           "name": "concrete_skip",
@@ -3882,7 +3882,7 @@
           "d": 1.572,
           "h": 2.628,
           "tris": 864,
-          "placements": 28
+          "placements": 31
         },
         {
           "name": "light_mast",
@@ -3894,7 +3894,7 @@
           "d": 1.149,
           "h": 4.099,
           "tris": 884,
-          "placements": 28
+          "placements": 30
         },
         {
           "name": "bombil_rack",
@@ -3906,7 +3906,7 @@
           "d": 1.195,
           "h": 2.209,
           "tris": 2676,
-          "placements": 5
+          "placements": 19
         },
         {
           "name": "koli_skiff",
@@ -3918,7 +3918,7 @@
           "d": 1.364,
           "h": 1.059,
           "tris": 308,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "landing_counter",
@@ -3930,7 +3930,7 @@
           "d": 1.018,
           "h": 1.487,
           "tris": 1308,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "gillnet",
@@ -3942,7 +3942,7 @@
           "d": 0.94,
           "h": 2.054,
           "tris": 1088,
-          "placements": 5
+          "placements": 20
         },
         {
           "name": "seine_winch",
@@ -3954,7 +3954,7 @@
           "d": 1.292,
           "h": 1.552,
           "tris": 1560,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "crab_pots",
@@ -3966,7 +3966,7 @@
           "d": 1.037,
           "h": 0.746,
           "tris": 2912,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "outboard_stand",
@@ -3978,7 +3978,7 @@
           "d": 1.137,
           "h": 1.789,
           "tris": 556,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "ice_breaker",
@@ -3990,7 +3990,7 @@
           "d": 1.016,
           "h": 1.985,
           "tris": 736,
-          "placements": 4
+          "placements": 20
         },
         {
           "name": "marker_buoys",
@@ -4002,7 +4002,7 @@
           "d": 0.922,
           "h": 1.987,
           "tris": 1356,
-          "placements": 5
+          "placements": 20
         }
       ]
     }

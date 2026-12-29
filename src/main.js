@@ -16,7 +16,7 @@ function fail(e){
 window.onerror=(m,f,l,c,e)=>fail(e||m);
 const IMG={},BIN={};
 async function start(){
-  const urls=import.meta.glob('../assets/*',{eager:true,query:'?url',import:'default'});
+  const urls=import.meta.glob(['../assets/*','!../assets/boards.jpg'],{eager:true,query:'?url',import:'default'});
   let done=0;
   const read=async name=>{
     const res=await fetch('./city/'+name+'.json');
@@ -26,7 +26,6 @@ async function start(){
   const base=Promise.all(['stops','terrain','tiles','shops'].map(read));
   await Promise.all(Object.entries(urls).map(async([path,url])=>{
     const [id,ext]=path.split('/').pop().split('.');
-    if(id==='boards')return;
     if(ext==='bin')BIN[id]=new Uint8Array(await (await fetch(url)).arrayBuffer());
     else{const image=IMG[id]=new Image();image.src=url;await image.decode()}
     el('line').style.width=(8+6*++done)+'%';

@@ -92,13 +92,19 @@ if (typeof traffic === "function") {
     routes.push(g);
   }
 
+  const cityBus=new T.Group();
+  traffic(cityBus,'bus',1);bake(cityBus);
+  cityBus.add(routes[0].children.at(-1).clone());
   for(let i=0;i<18;i++){
     const n=[2,3,5,0,4,5,2,1,3][i%9];
-    const g=place(routes[n],scene,0,0,0);
+    const g=place(n===0&&i>8?cityBus:routes[n],scene,0,0,0);
     g.visible=false;vehicles.push({g,dir:i%2?1:-1,n});
   }
 }
 const park=new T.Group();traffic(park,'parked',7);bake(park);
+park.variants=[park,...[2,5].map(i=>{
+ const bike=new T.Group();traffic(bike,'parked',i);bake(bike);return bike;
+})];
 const road=api.createRoads(scene,plan,IMG);
 // Keep a parked template before passengers and weather attachments are installed.
 const stand=hero.clone();

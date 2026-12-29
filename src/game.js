@@ -241,6 +241,7 @@ function draw() {
   el("cam").textContent = ["", "Chase", "Driver", "Side"][view];
 }
 function reset() {
+  drag=orbit=null;
   sideSign = 1;
   time=travelling=0;locate(startBay);
   paused = false;
@@ -386,7 +387,7 @@ if(still){
    get state(){return {x,z:-z,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
-   place(p){locate(p);population.step(contact,p,0,time);shift.sync()},
+   place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
    async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready]);},
    look(angle,tilt){orbit={angle,tilt}},
    shot(i=1,w=7){view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},

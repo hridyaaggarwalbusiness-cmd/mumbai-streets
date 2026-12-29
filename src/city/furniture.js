@@ -8,7 +8,16 @@ export function furniture(scene){
  const dummy=new T.Object3D();
  let last,updates=0;
  const key=(x,z)=>Math.floor(x/128)*1000+Math.floor(z/128);
- const manifest=fetch('./city/furniture.json').then(r=>r.json());
+ const zones=new Map();
+ const manifest=fetch('./city/furniture.json').then(r=>r.json()).then(rows=>{
+   for(const [name,x,,z] of rows){
+     const kit=name.split('/')[0],k=key(x,z);
+     if(!zones.has(k))zones.set(k,new Set());
+     zones.get(k).add(kit);
+   }
+   updates++;
+   return rows;
+ });
  async function load(kit){
    const [placements,{scene:models}]=await Promise.all([manifest,loader.loadAsync('./models/'+kit+'/'+kit+'.glb')]);
    models.updateMatrixWorld(true);
@@ -40,12 +49,29 @@ export function furniture(scene){
    }
    updates++;
  }
- let pending=null;
- const ready=()=>pending??=Promise.all(['curb','workshop'].map(kit=>load(kit).catch(e=>console.warn('Street furnishing',kit,e))));
+ const pending=new Map();
+ // Prefetch only libraries used in the next few blocks. The industrial
+ // pack needn't compete with Neem's shops for the first requests.
+ function prefetch(pos){
+   const k=key(pos.x,pos.z);
+   for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){
+     for(const kit of zones.get(k+x*1000+z)||[]){
+       if(!pending.has(kit))pending.set(kit,load(kit).catch(err=>{
+         pending.delete(kit);
+         console.warn('Street furnishing',kit,err);
+       }));
+     }
+   }
+ }
+ async function ready(pos){
+   await manifest;
+   prefetch(pos);
+   await Promise.all(pending.values());
+ }
  const temp=new T.Matrix4();
  function update(pos,mode,q){
-   ready();
    if(last&&q===last.q&&last.updates===updates&&last.mode===mode&&Math.hypot(last.x-pos.x,last.z-pos.z)<4)return;
+   prefetch(pos);
    last={x:pos.x,z:pos.z,updates,mode,q};
    const range=mode===8?47:[44,68,91,119][q],centre=key(pos.x,pos.z);
    for(const meshes of pools.values())for(const {mesh} of meshes)mesh.count=0;

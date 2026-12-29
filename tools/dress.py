@@ -43,8 +43,10 @@ def choose(a):
   data=catalog[key]
   return counts[key]+.6*data['areas'].index(a)+random.random()*2
  return sorted(groups[a],key=score)
-random.shuffle(lots)
-for x,z,angle,w,d,_,model,area,seed,shops in lots:
+# Keep the original lot order aligned with the indices returned by the STRtree.
+shuffled=lots.copy()
+random.shuffle(shuffled)
+for x,z,angle,w,d,_,model,area,seed,shops in shuffled:
  if not model[-1].isdigit():continue
  if seed%4!=0 and abs(x+1360)+abs(z+1245)>118:continue
  s,c=math.sin(angle),math.cos(angle)

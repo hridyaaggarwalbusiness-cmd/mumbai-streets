@@ -1,14 +1,15 @@
-# Mumbai Streets | Driver guide
+# Gulmohar Gully
 
-Open the downloaded **index.html** in a desktop browser with WebGL 2. The game runs offline. Day one starts on duty with ₹500 and a full three-litre tank.
+Drive a Mumbai auto through a connected coastal city. The 5 × 5 km planning area contains 87.218 km of road centrelines, 12 districts and 446 routed stops. This is a development build. See [known issues](KNOWN_ISSUES.md) and [test results](TEST_RESULTS.md) for current visual and performance limits.
 
-## Your first fare
+## Play
 
-1. Press **W** briefly, then brake with **S** for the first family near Manik Tailors at 18 m. Stay in the left lane. Release the brake as you stop or you will reverse.
-2. Stop within about 2 m of the pickup at less than 2 km/h. Asha asks for Khushbu Dupatta. Press **E** to take her offer or **N** to bargain. Use **J/K** to change your counter and **B** to submit.
-3. Press **3** to watch boarding. The auto remains stopped until everyone is seated. Press **2** to see the live meter and the passengers in the mirror.
-4. Stop beside the gold bay at about 82 m in the left lane. Hold below 1.2 km/h for a moment. If you overshoot, reverse slowly. Payment and change are automatic. Wait for the group to clear the doorway.
-5. Head for the next pickup near 104 m. Open **Tab** to review the shift, refuel or back up your progress.
+Use a desktop browser with WebGL 2 and hardware acceleration. On the hosted version, wait for the Neem Colony street to appear. An empty auto starts on duty with ₹500 and a three-litre tank on a new save. Traffic keeps left.
+
+1. Tap **W** to pull forward about 18 m. Brake with **S** by the family at Manik Tailors. Release **S** when stopped to avoid reversing.
+2. Pull within about 2 m at less than 2 km/h. The first group wants Central Station, about 2.81 km away. Accept with **E**, decline with **Q** or press **N** to negotiate. Use **J** and **K** to change the offer, then **B** to submit.
+3. Use **3** to watch boarding. Wait for the door to clear. Switch to **2** to see the meter, mirror and wiper. Follow the gold route, then stop on the left beside the destination. Wait for payment and exit.
+4. Press **Tab** to review the shift, refuel or export a save. For free driving, open **G**, choose one of the 12 landmarks or click the map to select a nearby stop. Green dots mark CNG. The passenger route takes priority during a fare.
 
 ## Controls
 
@@ -16,32 +17,43 @@ Open the downloaded **index.html** in a desktop browser with WebGL 2. The game r
 | --- | --- |
 | W / ↑ | Accelerate |
 | A / D or ← / → | Steer |
-| S / ↓ | Brake and then reverse |
+| S / ↓ | Brake, then reverse |
 | 1 / 2 / 3 | Chase, driver, side |
+| Drag in chase view / double-click | Look around / recentre |
 | 7 / 8 / 9 | Sun, winter fog, night rain |
-| E / Q | Accept the current offer or decline |
-| N | Start bargaining, then submit a counter |
-| J / K | Decrease or increase your counter by ₹1 |
-| B | Submit your counter |
-| X | Decline or cancel safely while stopped on the left |
-| I / M | Toggle pickup hints or the exterior meter |
-| Tab / Esc | Open or close the paused shift dashboard |
-| C | Switch Play and Cinema quality |
-| V | Start or stop silent Cinema recording |
-| F / H | Toggle FPS or the interface |
-| P / R | Pause or restart the street |
-| Mouse | Weather, ride actions and dashboard buttons |
+| G / click minimap | Open the city map and pause |
+| E / Q / X | Accept, decline, cancel safely when stopped |
+| N / J / K / B | Negotiate, reduce, increase, submit |
+| I / M | Toggle pickup hints or exterior meter |
+| Tab / Esc | Shift dashboard or close map |
+| L / C | Cycle Low, Medium, High, Cinema / toggle Cinema |
+| U / F2 | Adaptive resolution / performance panel |
+| V | Start or stop silent recording in supported browsers |
+| F / H | Toggle FPS or interface |
+| P / R | Pause / reset to Neem Colony |
 
-At the 600 m banner, use **Next run** or **R** to return to the start in the same shift. This road has no turnaround. Destinations are always ahead at pickup. Restarting on the way to a destination counts as a cancellation. Boarding, payment and departure are protected from a restart.
+A reset during a trip can count as a cancellation. Boarding, payment and departure are protected. Use Low and chase view first on slower devices.
 
 ## Fares and money
 
-These are fictional short-street prices. A metered ride starts at ₹25, with ₹5 per 100 m prorated to the nearest rupee. Reversing and retracing a section cannot add distance fees. The first five seconds of each stop are free, followed by ₹2 per 30 accumulated chargeable seconds. Night rain adds 15% for rain and 10% for night, rounded together on the distance-inclusive fare. A suitcase adds ₹5. Weather is locked at request time for pricing. Fixed fares include all charges.
+A metered ride starts at ₹25 and adds ₹5 per 100 m of route progress, rounded to the nearest rupee. Reversing or retracing a section cannot increase the distance charge. The first five seconds of a qualifying stop are free, followed by ₹2 per 30 accumulated seconds. Rain adds 15% and night adds 10%, rounded together. A suitcase adds ₹5. Pricing uses the weather when the request starts. Fixed fares include all charges.
 
-Cash and UPI are simulated. No bank account, payment link or network access is used. The shift total includes tips and challenge rewards. Net profit subtracts refuelling costs. Fill up at the starting depot or near Sagar Kirana, or pay ₹25 for delivery. Fuel costs ₹100 per litre. Refuelling can put your balance into credit owed.
+Cash and UPI are simulated. Shift totals include tips and challenge rewards. Net profit subtracts fuel at ₹100 per litre. Refuel while stopped within 5 m of a CNG stop or pay an extra ₹25 for delivery. End shift to record the day, then start a new shift to keep savings, fuel and reputation.
 
-**End shift** records the day's result. **Start shift** opens a fresh day and keeps savings, fuel and career progress. Complete rides to improve your reputation and unlock premium customers. Check the daily challenges in the dashboard.
+Completed accounts use browser storage under `mumbai-streets.driver.v1`. Reloading discards a trip in progress. Export a backup before changing browsers or hostnames. Import a trusted save when free of a ride.
 
-Local saves depend on browser storage permissions. Export a JSON backup before moving or replacing the HTML, using private browsing, or changing browsers. Import a trusted save while free of a ride. Reloading discards an unfinished ride. Only completed payments are credited.
+## Run the source
 
-The [test report](docs/validation.md) includes the independent journey ledger, frame times, ratings and limitations.
+Use Node.js 22.12 or newer. The committed models, textures and city tiles are ready to serve.
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+For a production check, run `npm run build` and `npm run preview`. Serve the **contents of dist** together at the same URL prefix over HTTP or HTTPS. The downloaded web ZIP already contains this directory's contents. For a local test, extract it and run `python -m http.server 8080 --bind 127.0.0.1` in that directory, then open http://127.0.0.1:8080/. Opening index.html from the filesystem blocks asset requests in common browsers. The hosted game requires no player-side tools.
+
+## Continuing development
+
+Read [the plan](MASTER_PLAN.md), [progress](DEVELOPMENT_PROGRESS.md), [engine and asset workflow](ARCHITECTURE.md), [visual standards](VISUAL_STANDARDS.md) and [performance](PERFORMANCE_BUDGET.md). [Registry](ASSET_REGISTRY.json) maps GLBs to editable Blender files. [Credits](CREDITS.txt) includes inherited assets. The original 600 m build is at `backup/pre-city-4ffa637`. Its historical progress notes, legacy standalone browser tests, shell template and unimported street modules describe that version.

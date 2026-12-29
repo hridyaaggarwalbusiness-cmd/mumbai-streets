@@ -77,6 +77,7 @@ function makeWeather() {
       }
       shader.fragmentShader=shader.fragmentShader.replace("#include <fog_fragment>", `
         #include <fog_fragment>
+        #ifdef USE_FOG
         if(weather==8.) {
           float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
           float low=1.-smoothstep(.0,3.5,street.y);
@@ -86,6 +87,7 @@ function makeWeather() {
           float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
           gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((haze-fogFactor)/max(.001,1.-fogFactor),0.,1.));
         }
+        #endif
       `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };

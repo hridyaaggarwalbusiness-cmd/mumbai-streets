@@ -146,6 +146,22 @@ for _ in range(42000):
  _,yaw=byroad(l,l.project(q));kind='tower' if a in [4,11] else 'works' if a in [8,10] else 'home'
  w,d=(24,20) if kind!='home' else (12,10)
  place(x,z,-yaw+random.randrange(4)*m.pi/2,w,d,random.choice([9,12,15]) if a in [1,7] else random.choice([45,66,78]) if kind=='tower' else random.choice([12,18,24]),kind+str(random.randint(1,5 if a in [1,7] else 10)).zfill(2),a)
+# Reserve sight lines without moving any approved road, station or landmark.
+court=[box(620,-73,762,12)]
+for m0 in p['LANDMARKS']:
+ court.append(LineString([m0['anchor_xz_m'],m0['approach_xz_m']]).buffer(15))
+for i in range(2,15):
+ l=lines[i]
+ court.append(l.buffer(71).intersection(Polygon([*l.coords,(-3000,l.coords[-1][1]),(-3000,l.coords[0][1])]).buffer(0)))
+court=union_all(court);prepare(court)
+for cell,plots in tiles.items():
+ tiles[cell]=[lot for lot in plots if not lot[6][-1].isdigit() or not court.intersects(Point(lot[0],lot[1]).buffer(lot[3]*.53))]
+ for lot in tiles[cell]:
+  x,z=lot[:2]
+  if -1435<x<-1310 and -1266<z<-1220 and lot[-1]:
+   if z>-1243:lot[-1]=[3,8] if x<-1362 else [6,7] if x<-1345 else [24,12]
+   elif -1358<x<-1340:lot[-1]=[5,6]
+   elif -1369<x<-1358:lot[-1]=[1,0]
 save(out/'stops.json',stops)
 for (x,z),lots in tiles.items():save(out/f'{x}_{z}.json',lots)
 save(out/'tiles.json',list(tiles.keys()))

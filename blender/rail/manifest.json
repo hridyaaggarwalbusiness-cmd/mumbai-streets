@@ -1,0 +1,62 @@
+{
+  "motor": {
+    "id": "motor",
+    "source": "suburban.blend",
+    "dimensions": [
+      3.78,
+      20.635,
+      4.307
+    ],
+    "tris": 6696,
+    "draws": 3,
+    "bytes": 371200
+  },
+  "saloon": {
+    "id": "saloon",
+    "source": "suburban.blend",
+    "dimensions": [
+      3.78,
+      20.45,
+      5.533
+    ],
+    "tris": 6164,
+    "draws": 2,
+    "bytes": 343516
+  },
+  "platform": {
+    "id": "platform",
+    "source": "suburban.blend",
+    "dimensions": [
+      7.992,
+      20.0,
+      5.9
+    ],
+    "tris": 1198,
+    "draws": 2,
+    "bytes": 91004
+  },
+  "walkway": {
+    "id": "walkway",
+    "source": "suburban.blend",
+    "dimensions": [
+      12.24,
+      4.54,
+      4.285
+    ],
+    "tris": 610,
+    "draws": 2,
+    "bytes": 61552
+  },
+  "stairs": {
+    "id": "stairs",
+    "source": "suburban.blend",
+    "dimensions": [
+      2.835,
+      9.733,
+      6.985
+    ],
+    "tris": 1304,
+    "draws": 1,
+    "bytes": 91740
+  }
+}

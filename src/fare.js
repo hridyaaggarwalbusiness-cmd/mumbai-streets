@@ -75,7 +75,7 @@ function makeFare(S) {
     if (!R || R.cancelled || S.phase !== "ON_TRIP") return;
     // Charge each stretch of the street only once, even after an overshoot.
     
-    const progress = Math.min(R.tripDistance,R.length-Math.max(0,S.remaining));
+    const progress = Math.min(R.tripDistance,R.length-Math.abs(S.remaining));
     R.billable = Math.max(R.billable, Math.min(progress, R.length));
     if (R.fixed == null && Math.abs(S.v) < 0.15 && S.remaining>2.3 &&
         progress >= R.billable - 0.25) {

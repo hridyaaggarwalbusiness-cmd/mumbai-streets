@@ -100,7 +100,8 @@ if (typeof traffic === "function") {
 }
 const park=new T.Group();traffic(park,'parked',7);bake(park);
 const road=api.createRoads(scene,plan,IMG);
-const town=api.streets(scene,api,catalog,IMG,park,tree);
+const town=api.streets(scene,api,catalog,IMG,park,tree,person);
+const rail=api.railway(scene,api);
 const terrainView=api.landscape(scene,api,IMG);
 const population=api.commuters(plan,vehicles,walkers,birds,marketCow,api.green);
 const gps=api.atlas(plan);

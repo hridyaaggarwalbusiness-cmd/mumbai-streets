@@ -1,0 +1,132 @@
+{
+  "coconut0": {
+    "meters": [
+      7.1813,
+      6.9954,
+      10.4308
+    ],
+    "triangles": 4504,
+    "uv": 1,
+    "materials": 1
+  },
+  "coconut1": {
+    "meters": [
+      7.2651,
+      7.2887,
+      7.1832
+    ],
+    "triangles": 3992,
+    "uv": 1,
+    "materials": 1
+  },
+  "coconut2": {
+    "meters": [
+      7.06,
+      7.0142,
+      13.5806
+    ],
+    "triangles": 4760,
+    "uv": 1,
+    "materials": 1
+  },
+  "mangrove": {
+    "meters": [
+      4.8622,
+      4.1776,
+      4.0088
+    ],
+    "triangles": 838,
+    "uv": 1,
+    "materials": 1
+  },
+  "banyan": {
+    "meters": [
+      15.2933,
+      13.7629,
+      9.7594
+    ],
+    "triangles": 994,
+    "uv": 1,
+    "materials": 1
+  },
+  "neem": {
+    "meters": [
+      8.4357,
+      7.9931,
+      8.0591
+    ],
+    "triangles": 754,
+    "uv": 1,
+    "materials": 1
+  },
+  "gulmohar": {
+    "meters": [
+      10.9223,
+      12.4357,
+      8.0381
+    ],
+    "triangles": 1538,
+    "uv": 1,
+    "materials": 1
+  },
+  "shrub": {
+    "meters": [
+      2.4846,
+      1.9476,
+      1.1643
+    ],
+    "triangles": 176,
+    "uv": 1,
+    "materials": 1
+  },
+  "rainTree": {
+    "meters": [
+      12.4033,
+      12.6856,
+      10.8423
+    ],
+    "triangles": 754,
+    "uv": 1,
+    "materials": 1
+  },
+  "grove": {
+    "meters": [
+      6.9262,
+      6.8029,
+      6.2446
+    ],
+    "triangles": 754,
+    "uv": 1,
+    "materials": 1
+  },
+  "breaker": {
+    "meters": [
+      1.8712,
+      1.679,
+      1.5304
+    ],
+    "triangles": 152,
+    "uv": 1,
+    "materials": 1
+  },
+  "trawler0": {
+    "meters": [
+      10.6614,
+      2.8542,
+      6.4488
+    ],
+    "triangles": 1056,
+    "uv": 1,
+    "materials": 1
+  },
+  "trawler1": {
+    "meters": [
+      10.6614,
+      2.8521,
+      6.4488
+    ],
+    "triangles": 1056,
+    "uv": 1,
+    "materials": 1
+  }
+}

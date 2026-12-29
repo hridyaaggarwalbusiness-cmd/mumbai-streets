@@ -133,7 +133,7 @@ function draw() {
   population.draw(contact,pos,time,mode,quality,side?sideSign:0);
   road.update(x,-z,mode,time,quality);
   town.update(pos,mode,time,quality);
-  terrainView.update(pos,mode,time,quality);
+  terrainView.update(pos,mode,time,quality);rail.update(pos,mode,time,quality);
   let bob = Math.sin(z * 2.4) * 0.008 + Math.sin(z * 0.93) * 0.008;
   for (let wheel of wheels) wheel.rotation.x = -travelling / 0.23;
   wheels[0].rotation.order = "YXZ";
@@ -359,24 +359,28 @@ road.update(x,-z,7,time,quality);
 await town.start(initial);
 el("load").style.display="none";
 if(still){
-  window.G={update,draw,shift,renderer,plan,scene,town,road,terrainView,population,gps,
+  window.G={update,draw,shift,renderer,plan,scene,town,road,rail,terrainView,population,gps,
    get stats(){return stats},
    get state(){return {x,z:-z,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){await town.settle({...contact,x,z:-z,heading},quality);},
+   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready]);},
    shot(i=1,w=7){view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){
      const eye=new T.OrthographicCamera(-size/2,size/2,size/2,-size/2,.1,6000);
      eye.position.set(px,3500,pz);eye.up.set(0,0,-1);eye.lookAt(px,0,pz);
-     const fog=scene.fog;scene.fog=null;sky.visible=false;
+     weather.set(7);weather.draw(false);const fog=scene.fog.density;scene.fog.density=0;sky.visible=false;
+     const light=sun.intensity,ambient=hemi.intensity;sun.intensity=1.08;hemi.intensity=.52;
+     const env=scene.environment;scene.environment=null;
+     const cab=cockpitRoot.visible;cockpitRoot.visible=false;
+     rail.update({x:px,z:pz},7,time,quality,true);
      const before=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;
-     weather.set(7);weather.draw(false);terrainView.update({x:px,z:pz},7,time,quality,true);
+     terrainView.update({x:px,z:pz},7,time,quality,true);
      road.overview(true);await town.overview(px,pz,size);
      renderer.setRenderTarget(null);renderer.render(scene,eye);
      const shot=renderer.domElement.toDataURL('image/png');
-     renderer.shadowMap.enabled=before;scene.fog=fog;sky.visible=true;road.overview(false);town.restore();
+     renderer.shadowMap.enabled=before;scene.fog.density=fog;sun.intensity=light;hemi.intensity=ambient;scene.environment=env;sky.visible=true;cockpitRoot.visible=cab;road.overview(false);town.restore();
      return shot;
    }
   }

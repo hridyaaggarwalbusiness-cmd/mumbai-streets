@@ -6,6 +6,7 @@ import {network,offset,distance} from './city/network'
 import {createRoads,green} from './roads/index'
 import {streets} from './city/streets'
 import {landscape} from './city/landscape'
+import {railway} from './city/railway'
 import {atlas} from './city/atlas'
 import {commuters} from './city/commuters'
 const el=id=>document.getElementById(id);
@@ -32,6 +33,6 @@ async function start(){
   }));
   const [stops,terrain,tiles,shops]=await base;
   const plan=network(data,stops);
-  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{plan,terrain,tiles,shops,streets,atlas,landscape,commuters,createRoads,green,offset,distance});
+  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
 }
 start().catch(fail)

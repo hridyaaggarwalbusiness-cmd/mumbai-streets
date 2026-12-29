@@ -305,6 +305,23 @@
     "draws": 3,
     "bytes": 130356
   },
+  "container": {
+    "id": "container",
+    "plot": [
+      6.08,
+      2.44
+    ],
+    "dimensions": [
+      6.13,
+      2.544,
+      2.605
+    ],
+    "height": 2.605,
+    "source": "container.blend",
+    "tris": 1868,
+    "draws": 1,
+    "bytes": 117024
+  },
   "creek": {
     "id": "creek",
     "plot": [
@@ -355,6 +372,40 @@
     "tris": 8632,
     "draws": 3,
     "bytes": 492228
+  },
+  "excavator": {
+    "id": "excavator",
+    "plot": [
+      7,
+      3
+    ],
+    "dimensions": [
+      8.075,
+      3.12,
+      5.536
+    ],
+    "height": 5.536,
+    "source": "excavator.blend",
+    "tris": 1732,
+    "draws": 2,
+    "bytes": 114144
+  },
+  "fountain": {
+    "id": "fountain",
+    "plot": [
+      7,
+      7
+    ],
+    "dimensions": [
+      7.0,
+      7.0,
+      4.577
+    ],
+    "height": 4.577,
+    "source": "fountain.blend",
+    "tris": 1748,
+    "draws": 2,
+    "bytes": 113816
   },
   "home01": {
     "id": "home01",
@@ -713,6 +764,23 @@
     "draws": 3,
     "bytes": 163008
   },
+  "kiosk": {
+    "id": "kiosk",
+    "plot": [
+      2,
+      2
+    ],
+    "dimensions": [
+      2.33,
+      2.33,
+      4.06
+    ],
+    "height": 4.07,
+    "source": "kiosk.blend",
+    "tris": 632,
+    "draws": 2,
+    "bytes": 58744
+  },
   "market": {
     "id": "market",
     "plot": [
@@ -781,6 +849,40 @@
     "draws": 2,
     "bytes": 542208
   },
+  "shelter": {
+    "id": "shelter",
+    "plot": [
+      4.7,
+      1.6
+    ],
+    "dimensions": [
+      4.75,
+      1.725,
+      2.715
+    ],
+    "height": 2.715,
+    "source": "shelter.blend",
+    "tris": 412,
+    "draws": 2,
+    "bytes": 49948
+  },
+  "signalbox": {
+    "id": "signalbox",
+    "plot": [
+      1.6,
+      0.8
+    ],
+    "dimensions": [
+      1.65,
+      0.86,
+      1.535
+    ],
+    "height": 1.535,
+    "source": "signalbox.blend",
+    "tris": 256,
+    "draws": 1,
+    "bytes": 42248
+  },
   "society": {
     "id": "society",
     "plot": [
@@ -798,6 +900,23 @@
     "draws": 3,
     "bytes": 764036
   },
+  "stacks": {
+    "id": "stacks",
+    "plot": [
+      3.4,
+      2.2
+    ],
+    "dimensions": [
+      3.18,
+      2.26,
+      1.904
+    ],
+    "height": 1.889,
+    "source": "stacks.blend",
+    "tris": 1380,
+    "draws": 1,
+    "bytes": 97388
+  },
   "station": {
     "id": "station",
     "plot": [
@@ -814,6 +933,23 @@
     "tris": 17739,
     "draws": 3,
     "bytes": 943844
+  },
+  "thela": {
+    "id": "thela",
+    "plot": [
+      2,
+      0.98
+    ],
+    "dimensions": [
+      2.38,
+      2.38,
+      2.553
+    ],
+    "height": 2.562,
+    "source": "thela.blend",
+    "tris": 2832,
+    "draws": 1,
+    "bytes": 166672
   },
   "tower01": {
     "id": "tower01",

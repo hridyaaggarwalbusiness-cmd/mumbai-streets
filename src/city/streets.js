@@ -9,17 +9,30 @@ function atlasTile(i,cols,rows,w,h){
  for(let j=0;j<4;j++)uv.setXY(j,(i%cols+.005+.99*uv.getX(j))/cols,1-(Math.floor(i/cols)+.995-.99*uv.getY(j))/rows)
  return g
 }
-function facade(){
- const image=document.createElement('canvas');image.width=image.height=256;
- const c=image.getContext('2d');
- c.fillStyle='#eedcc1';c.fillRect(0,0,256,256);
- for(let i=0;i<4;i++)for(let j=0;j<4;j++){
-   const x=i*64,y=j*64;
-   c.fillStyle='#b49d82';c.fillRect(x,y,64,5);c.fillStyle='#414d54';c.fillRect(x+8,y+10,49,37);
-   c.fillStyle='#859394';c.fillRect(x+11,y+12,22,34);c.fillStyle='#e2dace';c.fillRect(x+35,y+10,2,37);
-   c.fillStyle='#76685c';c.fillRect(x+6,y+44,53,5);
- }
- const t=new T.CanvasTexture(image);t.colorSpace=T.SRGBColorSpace;return t
+// The wall atlas was baked from the same Blender models as the close geometry.
+// Index the two facade views per instance and leave the roof horizontal.
+function proxyMaterial(textureLoader){
+ const map=textureLoader.load('./models/architecture/facades.webp');
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const m=new T.MeshLambertMaterial({map});
+ m.onBeforeCompile=shader=>{
+   shader.vertexShader="attribute float facadeId; varying float roof;\n"+shader.vertexShader.replace('#include <uv_vertex>',`
+    #include <uv_vertex>
+    float slot=facadeId+step(.5,abs(normal.x));
+    vMapUv=(vec2(mod(slot,16.),7.-floor(slot/16.))+.006+uv*.988)/vec2(16.,8.);
+    roof=abs(normal.y);
+   `);
+   shader.fragmentShader='varying float roof;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    vec4 facade=texture2D(map,vMapUv);
+    diffuseColor.rgb*=mix(mix(vec3(.25,.23,.2),facade.rgb,facade.a),vec3(.42,.37,.32),roof);
+   `);
+ };
+ return m
+}
+function facadeIndex(id){
+ const key=id.replace(/[0-9]+$/,'');
+ const index={home:0,arcade:20,tower:35,works:45}[key];
+ return index==null?14:2*(index+Number(id.slice(-2))-1)
 }
 function release(group){
  const buffers=new Set(),mats=new Set(),textures=new Set();
@@ -28,17 +41,18 @@ function release(group){
  for(const m of mats){for(const t of Object.values(m))if(t?.isTexture)textures.add(t);m.dispose()}
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
-export function streets(scene,api,catalog,IMG,park,tree){
+export function streets(scene,api,catalog,IMG,park,tree,person){
  const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
  const data=new Set(api.tiles.map(a=>a.join('_')));
- const signs=textureLoader.load('./city/signs.webp');signs.colorSpace=T.SRGBColorSpace;
+ const signs=textureLoader.load('./city/signs.webp');signs.anisotropy=8;signs.colorSpace=T.SRGBColorSpace;
  const signMat=new T.MeshStandardMaterial({map:signs,emissive:0xffedcb,emissiveMap:signs,emissiveIntensity:0});
  const labels=Array.from({length:60},(_,i)=>atlasTile(i%30+32*Math.floor(i/30),4,16,5.78,.81));
- const walls=new T.MeshLambertMaterial({map:facade()});
- const roof=new T.MeshLambertMaterial();
- const shell=new T.BoxGeometry(1,1,1);
- for(const g of shell.groups)g.materialIndex=g.materialIndex===2?1:0;
+ const walls=proxyMaterial(textureLoader);
+ const shell=new T.BoxGeometry(1,1,1);shell.clearGroups();
+ const booths=textureLoader.load('./models/shops/fronts.jpg');booths.colorSpace=T.SRGBColorSpace;
+ const boothMat=new T.MeshLambertMaterial({map:booths});
+ const boothPanels=api.shops.map((s,i)=>atlasTile(i,5,6,5.71,3.16));
  const trim=new T.BoxGeometry(),baseMat=new T.MeshLambertMaterial({color:0xa59882});
  const paint=[0xd9c2a4,0xf1e6da,0xe6c2ad,0xaab8b7,0xe5d4b6,0xccc1ab,0xd2d9d2];
  function tileJobs(pos,radius){
@@ -62,7 +76,9 @@ export function streets(scene,api,catalog,IMG,park,tree){
    const ids=[];
    for(const [k,lots]of groups){
      const [ix,iz]=k.split('_').map(Number);
-     const low=new T.InstancedMesh(shell,[walls,roof],lots.length);
+     const geometry=shell.clone();
+     geometry.setAttribute('facadeId',new T.InstancedBufferAttribute(Float32Array.from(lots,l=>facadeIndex(l.id)),1));
+     const low=new T.InstancedMesh(geometry,walls,lots.length);
      low.receiveShadow=true;low.castShadow=true;
      const cell={lots,low,x:(ix+.5)*cellSize,z:(iz+.5)*cellSize};
      low.visible=false;
@@ -71,10 +87,10 @@ export function streets(scene,api,catalog,IMG,park,tree){
        dummy.position.set(x,1.78+h*.5,z);dummy.scale.set(w,h,d);dummy.rotation.y=a;dummy.updateMatrix();
        l.matrix=dummy.matrix.clone();l.cell=cell;l.index=i;low.setMatrixAt(i,l.matrix);
        const color=id.startsWith('tower')?0x73939c:id.startsWith('works')?0x9c9182:paint[seed%paint.length];
-       low.setColorAt(i,col.set(color));
+       low.setColorAt(i,col.set(color).lerp(new T.Color(0xffffff),.7));
      });
      low.computeBoundingSphere();
-     cells.set(k,cell);root.add(low);ids.push(k)
+     const cellKey=key+':'+k;cells.set(cellKey,cell);root.add(low);ids.push(cellKey)
    }
    return ids;
  }
@@ -101,7 +117,7 @@ export function streets(scene,api,catalog,IMG,park,tree){
  function unload(k){
    const t=tiles.get(k);
    if(!t?.ids)return;
-   for(const id of t.ids){const c=cells.get(id);for(const l of c.lots)drop(l);c.low.removeFromParent();c.low.dispose();cells.delete(id)}
+   for(const id of t.ids){const c=cells.get(id);for(const l of c.lots)drop(l);c.low.removeFromParent();c.low.dispose();c.low.geometry.dispose();cells.delete(id)}
    tiles.delete(k)
  }
  function part(id,parent,x=0,y=0,z=0){
@@ -109,7 +125,7 @@ export function streets(scene,api,catalog,IMG,park,tree){
    item.last=performance.now();
    const o=item.scene.clone();o.position.set(x,y,z);parent.add(o);return o
  }
- const glass=new T.MeshStandardMaterial({color:0x463930,roughness:.8});
+ 
  const plaque=new Map();
  function nameboard(g,id,y,z,w,h,label){
    if(!plaque.has(id)){
@@ -136,7 +152,7 @@ export function streets(scene,api,catalog,IMG,park,tree){
      if(bits[i]==='1'){
        const key='shops/'+api.shops[id];part(key,g,x,.02,5.02);g.userData.refs.push(key)
      }else{
-       const panel=new T.Mesh(trim,glass);panel.scale.set(5.75,3,.22);panel.position.set(x,1.5,4.83);g.add(panel);
+       const panel=new T.Mesh(boothPanels[id],boothMat);panel.position.set(x,1.59,5.04);g.add(panel);
      }
      const sign=new T.Mesh(labels[id+(l.seed%2)*30],signMat);sign.position.set(x,2.97,5.22);g.add(sign)
    });

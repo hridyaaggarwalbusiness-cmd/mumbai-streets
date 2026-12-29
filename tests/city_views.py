@@ -70,7 +70,7 @@ with sync_playwright() as pw:
             t.evaluate("""async id=>{
               const a=G.plan.stops[id],m=G.plan.source.LANDMARKS[id-1];
               const [x,z]=m.anchor_xz_m;
-              let point=G.plan.sample(a.edge,a.s-([1,2,3,7,11].includes(id)?20:32),1,-.72);
+              let point=G.plan.sample(a.edge,a.s-([1,2,3,7,11].includes(id)?20:0),1,-.72);
               let angle=Math.atan2(x-point.x,point.z-z)-point.heading;
               if(id===5){
                 const e=G.plan.edges[7];point=G.plan.sample(7,e.length*.48,1,-1.9);angle=.79

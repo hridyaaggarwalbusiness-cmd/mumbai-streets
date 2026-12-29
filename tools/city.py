@@ -211,6 +211,27 @@ for e,l in zip(road,lines):
    if clearMark.intersects(Point(x,z).buffer(6.3)):continue
    if place(x,z,ang,10.6,7.8,.22,'court',a):courts[a]+=1
 print('Additional open courts',sum(courts.values()),courts)
+# Frame the turning circles with non-drivable perimeter buildings on
+# the land extensions. No extra road length or passenger stops are counted.
+perimeter=0
+ends=collections.Counter([i for e in road for i in (e['start'],e['end'])])
+for e,line in zip(road,lines):
+ for end,at in [(e['start'],0),(e['end'],line.length)]:
+  if ends[end]!=1 or end==92:continue
+  q,angle=byroad(line,at)
+  ang=-angle+(m.pi if at==0 else 0)
+  area=district(q)
+  for setback in (28,49,76):
+   for j in range(-4,5):
+    x=q.x-setback*m.sin(ang)+j*14*m.cos(ang)
+    z=q.y-setback*m.cos(ang)-j*14*m.sin(ang)
+    if min(abs(x-q.x),abs(z-q.y))>90 or max(abs(x),abs(z))<2510:continue
+    clampx=max(-2498,min(2498,x));clampz=max(-2498,min(2498,z))
+    if water.intersects(Point(clampx,clampz).buffer(9)) or abs(clampx-150)<35:continue
+    market=setback==28 and abs(j)<3
+    model=('arcade' if market else 'home')+str(random.randrange(1,16)).zfill(2)
+    if place(x,z,ang,12,10,16,model,area,random.sample(shopsets[area],2) if market else None):perimeter+=1
+print('Scenery beyond turning circles',perimeter)
 save(out/'stops.json',stops)
 for (x,z),lots in tiles.items():save(out/f'{x}_{z}.json',lots)
 save(out/'tiles.json',list(tiles.keys()))

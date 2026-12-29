@@ -1,3 +1,4 @@
+import {furniture} from './furniture'
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import dimensions from '../../blender/architecture/manifest.json'
@@ -49,6 +50,7 @@ function release(group){
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
 export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
+ const streetKit=furniture(scene);
  const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
  const data=new Set(api.tiles.map(a=>a.join('_')));
@@ -279,6 +281,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    const radius=mode===8?190:[420,720,990,1350][q];
    if(viewAll)return;
    const now=performance.now();
+   streetKit.update(pos,mode,q);
    if(!force&&last&&distance(last,pos)<2&&last.mode===mode&&last.q===q&&now-last.at<500&&changed===models.size)return;
    last={...pos,mode,q,at:now};changed=models.size;
    const predict=offset(pos,0,75);
@@ -319,9 +322,10 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    signMat.emissiveIntensity=mode===9?.92:.06;
    spill.visible=mode===9;spill.opacity=.175;
    greens(pos,[36,52,74,88][q]);
-   stats={chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
+   stats={furniture:streetKit.count,chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
  }
  async function settle(pos,q=1){
+   await streetKit.ready();
    await Promise.all(tileJobs(pos,[420,720,990,1350][q]+160).map(t=>load(t.key)));
    for(let j=0;j<28;j++){update(pos,7,0,q,true);if(!loading.size)break;await Promise.all(loading.values())}
  }

@@ -29,6 +29,9 @@ function makeShiftUI(S){
   #shiftUI[data-view="3"][data-service="yes"] .receipt{position:fixed;left:2vw;bottom:19vh;width:19em}
   body:has(#shiftUI[data-view="3"][data-service="yes"]) #hud .keys{display:none}
   #shiftUI.boarding .right{top:auto;bottom:4vh}
+  #shiftUI.enroute .card{width:min(19em,44vw);padding:.48em .75em;background:#07181cd6}
+  #shiftUI.enroute .card button{padding:.15em .38em;min-height:1.63em}
+  #shiftUI.enroute .talk{font-size:.94em;padding:.43em .66em}
   #shiftUI.boarding .card{width:auto;padding:.4em .8em}
   #shiftUI .card{width:24em;max-width:100%;border-top:2px solid var(--accent)}
   #shiftUI[data-view="2"] .right{top:29%;width:min(30vw,19em);max-width:calc(100vw - 120px)}
@@ -148,13 +151,14 @@ function makeShiftUI(S){
     }
     if(p==="EXITING"||p==="ARRIVED")return tag(p==="EXITING"?"Passengers leaving":"Arrived")+big(r.to.name);
     const trip=p==="ON_TRIP";
-    let text=row(tag(trip?"Drop-off":p==="BOARDING"?"Boarding":"Approaching")+mint(trip?metres(S.remaining):r.name+" × "+r.count))+big(r.to.name);
     if(trip){
-      text+=dim(direction(S.remaining,false));
-      if(S.view===3)return row(tag(metres(S.remaining))+"<b>"+r.to.name+"</b>"+button("cancel","Cancel","X"))+dim(direction(S.remaining,false));
-      text+=dim(r.fixed!=null?"Fixed · All inclusive":"Locked · "+rate(r));
+      const event=r.feedback&&S.clock<r.feedback.until?r.feedback.message:null;
+      const mood=event||Math.round(r.satisfaction)+"% · "+(r.fixed!=null?"Fixed":"Meter");
+      return row("<b>"+safe(r.to.name)+"</b>"+mint(metres(Math.abs(S.remaining))))+
+        dim(direction(S.remaining,false))+row(tag(mood)+button("cancel","Cancel","X"));
     }
-    if(trip||p==="BOARDING")text+=row(dim(r.name+" · "+r.personality+" · "+Math.round(r.satisfaction)+"%")+button("cancel","Cancel","X"),"line");
+    let text=row(tag(p==="BOARDING"?"Boarding":"Approaching")+mint(r.name+" × "+r.count))+big(r.to.name);
+    if(p==="BOARDING")text+=row(dim(r.name+" · "+r.personality+" · "+Math.round(r.satisfaction)+"%")+button("cancel","Cancel","X"),"line");
     return text;
   }
   function receipt(s){
@@ -168,6 +172,7 @@ function makeShiftUI(S){
     if(root.dataset.sky!==String(S.weather))root.dataset.sky=S.weather;
     const serviceActive=S.ride&&!["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";
     if(root.dataset.service!==serviceActive)root.dataset.service=serviceActive;
+    root.classList.toggle("enroute",S.phase==="ON_TRIP");
     root.classList.toggle("boarding",S.phase==="BOARDING");
     if(root.dataset.view!==String(S.view))root.dataset.view=S.view;
     const dialog=["REQUESTED","NEGOTIATING"].includes(S.phase)?"yes":"no";

@@ -70,7 +70,10 @@ function makeMood(S) {
     if (S.clock < cooldowns[key]) return;
     cooldowns[key] = S.clock + seconds;
     const loss = Math.round(points * profile[1] * (1 - .1 * trust));
-    S.ride.satisfaction = Math.max(0, S.ride.satisfaction - loss);
+    const actual=Math.min(loss,S.ride.satisfaction);
+    S.ride.satisfaction -= actual;
+    const names={impact:'Collision',pass:'Too close',brake:'Hard brake',swerve:'Sharp turn',miss:'Missed stop',detour:'Detour',reverse:'Reversing',idle:'Waiting'};
+    if(actual)S.ride.feedback={message:names[key]+" −"+actual+"%",until:S.clock+2.8};
     if (S.clock >= quietUntil || key === "impact" || key === "miss")
       speak(line, 2.1);
     nextChat = S.clock + 6;

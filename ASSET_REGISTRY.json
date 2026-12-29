@@ -1,1 +1,4010 @@
-[]
+{
+  "summary": {
+    "glb": 116,
+    "editableBlends": 61,
+    "fileBytes": 45150912,
+    "meshTriangles": 762223,
+    "newPropDesigns": 90,
+    "newPropSites": 4135
+  },
+  "plan": {
+    "path": "CITY_PLAN.json",
+    "bytes": 170930,
+    "sha256": "f185030be0746fb23d98d8a7ab957179af74633359dfb6e994d29f79dbaad035",
+    "name": "Gulmohar Gully"
+  },
+  "rights": "Original models and procedural art made for this project. No third-party licence granted here. Component and inherited asset notices in CREDITS.txt.",
+  "optimization": "Triangle counts sum unique GLB meshes before reuse. They are not per-frame statistics. Quantized models list extensions per file. Runtime uses distance culling, shared materials, batched prop instances and baked facade and canopy atlases.",
+  "sources": [
+    {
+      "path": "blender/architecture/arcade.blend",
+      "bytes": 1141610,
+      "sha256": "bdde28eb317d4680ddb5e4002f217d2227910dcc8814259682fc7e71af36d836"
+    },
+    {
+      "path": "blender/architecture/campus.blend",
+      "bytes": 346806,
+      "sha256": "c8b2b9f3a8a30f4d08153ef3828cf8c8a705c2b23a371079c2ceda185b16b891"
+    },
+    {
+      "path": "blender/architecture/chapel.blend",
+      "bytes": 173240,
+      "sha256": "4e7f57eec18a4daa3c94ab0b996410be33c325f3fb9d80dadff43ca4a742f6a2"
+    },
+    {
+      "path": "blender/architecture/cng.blend",
+      "bytes": 152457,
+      "sha256": "105b5ac9428ba2350767d02cf2678a5d3a89e767c732b7cc43013cccef09f367"
+    },
+    {
+      "path": "blender/architecture/container.blend",
+      "bytes": 145995,
+      "sha256": "bf32ac3f97b789d31a3235a46cef3718c2f560ce8b3d8f5120d7474c9d2433ef"
+    },
+    {
+      "path": "blender/architecture/creek.blend",
+      "bytes": 201825,
+      "sha256": "fe2ce7c03ede8430a842cf61ed09bfb0f3c10e404f6c9d0b8dbcfac676839607"
+    },
+    {
+      "path": "blender/architecture/crescent.blend",
+      "bytes": 273829,
+      "sha256": "81b6ffd66eb93e2ef91800ca65b2edc5c5754a78021680de8728f10a2dddd468"
+    },
+    {
+      "path": "blender/architecture/depot.blend",
+      "bytes": 279250,
+      "sha256": "7aca0e3bfc0e6ea679aef302e5328beee055a908850b147255f29b5b76e527c9"
+    },
+    {
+      "path": "blender/architecture/excavator.blend",
+      "bytes": 150658,
+      "sha256": "38fca171afe1be7a8311055e98a84709a7ad935223636bfd9d3f3c390fb993dd"
+    },
+    {
+      "path": "blender/architecture/fountain.blend",
+      "bytes": 174256,
+      "sha256": "9cfe8b5f8cedc41268fabe2c9fed792d0b58dcf09dd87e11623316e9ec044e89"
+    },
+    {
+      "path": "blender/architecture/home.blend",
+      "bytes": 1594737,
+      "sha256": "9f98a7f21019e97eee7b23540e547c08671ae5355ba04af520eb77f3fa0ad8c6"
+    },
+    {
+      "path": "blender/architecture/hospital.blend",
+      "bytes": 249118,
+      "sha256": "a2fe8aaa1d5f1162a2d57586e5edca63c66af1a96ca1a6fe0556b76a944afdea"
+    },
+    {
+      "path": "blender/architecture/kiosk.blend",
+      "bytes": 136730,
+      "sha256": "f27b05c716305d708c08b01bef47d9d7ec8d5f839c5ef9fcb733d30699878fc6"
+    },
+    {
+      "path": "blender/architecture/market.blend",
+      "bytes": 290004,
+      "sha256": "ac4f433afdaf299992a2fd7c385e452022ddc498c2cd93eea3420be11a1ca503"
+    },
+    {
+      "path": "blender/architecture/mill.blend",
+      "bytes": 216360,
+      "sha256": "329f978723cfa81b8131e6bd48ec68b8242b42fe7d1e9afd8d352b09a78a1a65"
+    },
+    {
+      "path": "blender/architecture/naral.blend",
+      "bytes": 301817,
+      "sha256": "2c14294c4d7bc4df30e1a81f5ce28f1055fcf0e8e470fde9e5cc27d4dfa7dc27"
+    },
+    {
+      "path": "blender/architecture/rise.blend",
+      "bytes": 274613,
+      "sha256": "c7c01ca9b1eb2d5bf431714c2249fddef5f30f0e51800e882bd9aec679f115f5"
+    },
+    {
+      "path": "blender/architecture/shelter.blend",
+      "bytes": 137919,
+      "sha256": "4ab44d56b7a161aa1a2f829fb43816a99da609fc9497c5edbb29340092513dd7"
+    },
+    {
+      "path": "blender/architecture/signalbox.blend",
+      "bytes": 142178,
+      "sha256": "cecf932a5d5b82dd5154e0dc0493d4189049e771469d019def7e135d912a9d2c"
+    },
+    {
+      "path": "blender/architecture/society.blend",
+      "bytes": 322371,
+      "sha256": "838d3f92eb3f5af9fb4d9561d152de3b802936c5769a4f9a6a8655afce40c0c3"
+    },
+    {
+      "path": "blender/architecture/stacks.blend",
+      "bytes": 153061,
+      "sha256": "337614e349f7d75cd887d197542d68e37ac7218e37609f83511f31373d52fff9"
+    },
+    {
+      "path": "blender/architecture/station.blend",
+      "bytes": 384971,
+      "sha256": "568376e250864c3fc4785f5f1f5369e74ceff83cdd57fa394052aa65fa81a9c6"
+    },
+    {
+      "path": "blender/architecture/thela.blend",
+      "bytes": 160159,
+      "sha256": "fedfec9ca3ba0977ba4da611c5a0aee097b9b99c89bf496d49d4daeb69b5ac42"
+    },
+    {
+      "path": "blender/architecture/tower.blend",
+      "bytes": 681511,
+      "sha256": "a33cdcb9961ba789c6f2e08a3bca30200ca55377a55680b87f4bfdc328dc6d0f"
+    },
+    {
+      "path": "blender/architecture/wharf.blend",
+      "bytes": 239116,
+      "sha256": "7ff75e1610eb7655ad8d3967d8dc50cc47337134227f33355eb5a81f3b8502e3"
+    },
+    {
+      "path": "blender/architecture/works.blend",
+      "bytes": 629321,
+      "sha256": "c46d6f7f4116b352932fe4f47cbde5ea2258f4e7cac2659e335b46e42a49a0f2"
+    },
+    {
+      "path": "blender/coast/coast.blend",
+      "bytes": 471597,
+      "sha256": "61ddc47e9f07b486dd89ee1361b4fd3d1fe4301fbc950c641cccbc0a6116a80b"
+    },
+    {
+      "path": "blender/curb/curb.blend",
+      "bytes": 899761,
+      "sha256": "cdddb25fc8719343124697ee19b713ed08cf52fabc4e47720112afaa125eadce"
+    },
+    {
+      "path": "blender/infrastructure/civil.blend",
+      "bytes": 154828,
+      "sha256": "73048a78c56753a14b38d4ff29bc7e6e0fe44858aa66829c03eb36d427d5bf0d"
+    },
+    {
+      "path": "blender/rail/suburban.blend",
+      "bytes": 278379,
+      "sha256": "d58a9b6245213c91c255206ef37e4161d73f1fefc1e9cac7a8b1bc7849cb44c1"
+    },
+    {
+      "path": "blender/shops/bakery.blend",
+      "bytes": 232758,
+      "sha256": "ed38796b1cbedae5a07c5b348406df4622bd8da221baafe8543ba25351c8e550"
+    },
+    {
+      "path": "blender/shops/barber.blend",
+      "bytes": 183396,
+      "sha256": "45e2a2032a0c3358e97b5be67050370ed0fea842f71b568aebea02e509148292"
+    },
+    {
+      "path": "blender/shops/bicycle.blend",
+      "bytes": 233485,
+      "sha256": "cbd4342322ec4797d66e11b0e117fb4fb5ccbec806574190bcee3a46942e3e83"
+    },
+    {
+      "path": "blender/shops/bookshop.blend",
+      "bytes": 289218,
+      "sha256": "dd67f5c56e537ebb4e9a19dfc7254add060d543537324c790e92e54673e03915"
+    },
+    {
+      "path": "blender/shops/chai.blend",
+      "bytes": 279217,
+      "sha256": "80c2e69658d43d3f5feb246268126be8f38a6aa78fcc62361e5b97b6d5417dd1"
+    },
+    {
+      "path": "blender/shops/clock.blend",
+      "bytes": 261799,
+      "sha256": "64ebc830067c71267a0e4fda918b5e2ffe31ce7912110219e877a25b49844095"
+    },
+    {
+      "path": "blender/shops/electronics.blend",
+      "bytes": 174177,
+      "sha256": "4f6cb8ee8f572279dc71f6e21950f136cd843f08a7187d580d514236bb0a3d54"
+    },
+    {
+      "path": "blender/shops/fish.blend",
+      "bytes": 198045,
+      "sha256": "e2feff33f1a43412d489a930cece8e78e8ce63393e1e274ed1334631b1b122a4"
+    },
+    {
+      "path": "blender/shops/florist.blend",
+      "bytes": 338815,
+      "sha256": "813f18c70f7c7b633e797d09dec93b8e6e881182a39035d058f46a5e2e0d50d3"
+    },
+    {
+      "path": "blender/shops/footwear.blend",
+      "bytes": 250984,
+      "sha256": "4ac7c929e09cb95be5013bcdfd77bf8bcec4c1a543fee42479bd2d811a644879"
+    },
+    {
+      "path": "blender/shops/furniture.blend",
+      "bytes": 155239,
+      "sha256": "2228ae85bdfe71a904599d3f3ce5001c859c2b77e84b31e3b69480041e0023cd"
+    },
+    {
+      "path": "blender/shops/gifts.blend",
+      "bytes": 214795,
+      "sha256": "81337fb58f4edaf57c4be96b6e923d54833a05c9ea16cbc886f648c6a52ae814"
+    },
+    {
+      "path": "blender/shops/hardware.blend",
+      "bytes": 212346,
+      "sha256": "046a62bfca2a1f2c41a170ef88eed9d5af7e9914b2121c8d4abcdb57c11ed77a"
+    },
+    {
+      "path": "blender/shops/jeweller.blend",
+      "bytes": 230694,
+      "sha256": "901a4e2be09f2152927258ec1b2007753d5566020f8c7f37909da03e056549e5"
+    },
+    {
+      "path": "blender/shops/juice.blend",
+      "bytes": 246898,
+      "sha256": "399f661c7499710104eac13f9d1184e770922ff14096fe7dd4ec54be638a0603"
+    },
+    {
+      "path": "blender/shops/laundry.blend",
+      "bytes": 182189,
+      "sha256": "768f74611cf409ca2f5dd9ce3d846d2a31468524878064bd54c1e8e96963dec7"
+    },
+    {
+      "path": "blender/shops/lighting.blend",
+      "bytes": 185420,
+      "sha256": "742b356799368076a01233d9f40d7404e96b1afda909d5a1e9b74a468d54aa0a"
+    },
+    {
+      "path": "blender/shops/luggage.blend",
+      "bytes": 306777,
+      "sha256": "94377e611da4ffd5a5a76888abf164ccec1e12030f1013af4856d7f458191184"
+    },
+    {
+      "path": "blender/shops/mechanic.blend",
+      "bytes": 240660,
+      "sha256": "00ad21860be1dee2fb067691cb71c436496d363f3cdeb37ffe72e163ad12bfbf"
+    },
+    {
+      "path": "blender/shops/medical.blend",
+      "bytes": 246532,
+      "sha256": "3ff3fe8dd4557ff252b9bf3f6ab7e187cea891018f8fab9c9bda1f0b7a62dd21"
+    },
+    {
+      "path": "blender/shops/music.blend",
+      "bytes": 199942,
+      "sha256": "e17293e5d39baddf2eb90b292c98a4c1fccffad01ee3abf86f0dae5239c0bf10"
+    },
+    {
+      "path": "blender/shops/optician.blend",
+      "bytes": 260305,
+      "sha256": "f3ce0c4d6037fc64e036f73a3e0efbbdc96a9c5a505f07fb3ea8d502283a3722"
+    },
+    {
+      "path": "blender/shops/pottery.blend",
+      "bytes": 308130,
+      "sha256": "5588e196450b2021cfa7fda100e7bf569a2bb5ad8062bae1fb8200e32f15d52d"
+    },
+    {
+      "path": "blender/shops/restaurant.blend",
+      "bytes": 197063,
+      "sha256": "f3347e0c0f8919a966aac6df0ab556163b47cc9337cd9777df09c0aaa8339d80"
+    },
+    {
+      "path": "blender/shops/sarees.blend",
+      "bytes": 245460,
+      "sha256": "c1b08cb0f28a207fef811fabcb65e6343adff93b11f4a387ae35a62a0a07a24c"
+    },
+    {
+      "path": "blender/shops/spices.blend",
+      "bytes": 257859,
+      "sha256": "3940c89476dcf4301fe1a82a856a8cdac7d0021844366e9e7d683faeec9b9e49"
+    },
+    {
+      "path": "blender/shops/sweets.blend",
+      "bytes": 259437,
+      "sha256": "882069617b8f2c8ca5bcfac4546843ec45fcfab3d2b6f9440a7a955e55d3d21f"
+    },
+    {
+      "path": "blender/shops/tailor.blend",
+      "bytes": 252671,
+      "sha256": "313d5ed1fa027b13abb209cc3062c2f6b43f1ee232c14d772e02f29456b97f0d"
+    },
+    {
+      "path": "blender/shops/toys.blend",
+      "bytes": 212929,
+      "sha256": "1c4ae219ddc4402791818199c675f10a820d6496defd6820084421ed5daebd88"
+    },
+    {
+      "path": "blender/shops/vegetable.blend",
+      "bytes": 327629,
+      "sha256": "c65a594d5aa28f6630c43c9f9d38dcdff2bc215eb5af5f511e643d54054987bf"
+    },
+    {
+      "path": "blender/workshop/workshop.blend",
+      "bytes": 822559,
+      "sha256": "8839b201fbd70908eb6fc65259dd7f6e9b2cd36d46fbed5a2ecf65a84471a88b"
+    }
+  ],
+  "generators": [
+    "blender/architecture/atlas.py",
+    "blender/architecture/check.py",
+    "blender/architecture/commercial.py",
+    "blender/architecture/facades.py",
+    "blender/architecture/housing.py",
+    "blender/architecture/infrastructure.py",
+    "blender/architecture/landmarks.py",
+    "blender/architecture/library.py",
+    "blender/architecture/pack.py",
+    "blender/architecture/stone.py",
+    "blender/architecture/texture.py",
+    "blender/coast/botanical_atlas.py",
+    "blender/coast/coast.py",
+    "blender/coast/terrain.py",
+    "blender/curb/enamel.py",
+    "blender/curb/models.py",
+    "blender/furniture.py",
+    "blender/infrastructure/civil.py",
+    "blender/rail/build.py",
+    "blender/rail/suburban.py",
+    "blender/shops/check.py",
+    "blender/shops/market.py",
+    "blender/shops/pack.py",
+    "blender/shops/trades.py",
+    "blender/workshop/yard.py"
+  ],
+  "texturesAndBuffers": [
+    {
+      "path": "assets/asphaltNormal.jpg",
+      "bytes": 53482,
+      "sha256": "fc7eac4e4f9c4de73d9af8e1fbf5891039f1f14d9dacbc4a10eee07fc4ef1393",
+      "rights": "CC0 sources, see CREDITS.txt"
+    },
+    {
+      "path": "assets/crowd.bin",
+      "bytes": 573359,
+      "sha256": "439863797cf3f64f4e37d919dcf02e6e09cf129d61fc571ac83450fa4b03f72d",
+      "rights": "Microsoft Rocketbox • MIT, see CREDITS.txt"
+    },
+    {
+      "path": "assets/crowd.jpg",
+      "bytes": 619505,
+      "sha256": "3845ae5b0bf8de2f796069b4b3163744d7428fc8eab87b4a3b0eba71c12a8b96",
+      "rights": "Microsoft Rocketbox • MIT, see CREDITS.txt"
+    },
+    {
+      "path": "assets/crowdMask.jpg",
+      "bytes": 102778,
+      "sha256": "ad9ce454b87403b32453cd40742009501a9e86c5450353df5161c2dc6e77e7e5",
+      "rights": "Microsoft Rocketbox • MIT, see CREDITS.txt"
+    },
+    {
+      "path": "assets/gulmohar.bin",
+      "bytes": 82384,
+      "sha256": "b1f3467829b36c4cc930ea43e4d2d3797c9672e1009e7ee8d98f688d1a84e0ee",
+      "rights": "CC0 sources, see CREDITS.txt"
+    },
+    {
+      "path": "assets/leaf.webp",
+      "bytes": 25980,
+      "sha256": "1e3fd5e10f895c1632d9b458b08a04b609cc68bb0f61c03617e18cdc887eb55e",
+      "rights": "CC0 sources, see CREDITS.txt"
+    },
+    {
+      "path": "assets/plaster.jpg",
+      "bytes": 174077,
+      "sha256": "4bc87db02aaaf2e229fccb15e46f63571cd299149b828b4b446fb27e4c3ff205",
+      "rights": "Inherited game asset, see CREDITS.txt"
+    },
+    {
+      "path": "assets/roadway.jpg",
+      "bytes": 719569,
+      "sha256": "3d9e6007d0080326d0ee07cff51b05f276ae9ee81fa3b93229932f13ee691653",
+      "rights": "CC0 sources, see CREDITS.txt"
+    },
+    {
+      "path": "assets/seated.bin",
+      "bytes": 102766,
+      "sha256": "3c8765cf3f7dc6404f58e8104afa2ef18873da5dc40df12e839eea83051a8520",
+      "rights": "Microsoft Rocketbox • MIT, see CREDITS.txt"
+    },
+    {
+      "path": "assets/timber.jpg",
+      "bytes": 49010,
+      "sha256": "31175bb962c4b6b9f67915121da7a2a92b53c6b26c05302719937f265096eca7",
+      "rights": "CC0 sources, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/architecture/facades.webp",
+      "bytes": 1314288,
+      "sha256": "71c0981ca450ba86f9be7b3b987c869c970ff298b6783b8783e1bf5b4f62a2ee",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/coast/canopy.png",
+      "bytes": 547550,
+      "sha256": "58344f6398816fcbb4021f07f7f7a773c6d019139c28391344dc242b6184131c",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/coast/planting.bin",
+      "bytes": 364812,
+      "sha256": "6bc317946ad4dc462dc37f997511038b1ccfcb2cc37c538e214b08134c12d509",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/shops/fronts.jpg",
+      "bytes": 1011455,
+      "sha256": "56b3819e7ab3feb913cb3ae8875f8dee53f6e499ea625f6178ca7c7c2f561634",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "blender/architecture/grain.jpg",
+      "bytes": 26982,
+      "sha256": "1f2a4aa2bc3f2f3c0129ea9397e654b4ffd8dae77fd4f69b63944f9eb2c45e7a",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "blender/curb/enamel.jpg",
+      "bytes": 328741,
+      "sha256": "ca3a4c6cc6779a17a0185fd37152958c1cf6723d4d348f12997764e6a3044379",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "blender/shops/monsoon.jpg",
+      "bytes": 30757,
+      "sha256": "110301015644bf24924e29502bd82174a38fa4715973752ba5a21399439b6b35",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/city/signs.webp",
+      "bytes": 357492,
+      "sha256": "d6335591b1a5a633727d68bd6f8ebc6c0b49b41938ffd127797ad3e9c16f8834",
+      "rights": "Original for Gulmohar Gully"
+    }
+  ],
+  "production": [
+    {
+      "path": "public/models/architecture/arcade01.glb",
+      "bytes": 338988,
+      "sha256": "73f42043a4d40367c125f8ae7b98730dd209f311a6873b6d38ffbe40433a1363",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 5874,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.938
+      ],
+      "compiledLots": 155
+    },
+    {
+      "path": "public/models/architecture/arcade02.glb",
+      "bytes": 386764,
+      "sha256": "5347354e0e499aedf6e9e22f392ef9e65aff3242f370430633dc093b712e6aba",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 6668,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        15.893
+      ],
+      "compiledLots": 148
+    },
+    {
+      "path": "public/models/architecture/arcade03.glb",
+      "bytes": 286072,
+      "sha256": "55d120716aad7e733868ecd2b9bc38ff357f7e647711dfcfda48b83825dc66bc",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 4918,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        12.233
+      ],
+      "compiledLots": 177
+    },
+    {
+      "path": "public/models/architecture/arcade04.glb",
+      "bytes": 190516,
+      "sha256": "75522045194f27209444a17a0df79d2787e0a0813b4bb3fae06abfd6942f3c4e",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 2994,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        8.629
+      ],
+      "compiledLots": 170
+    },
+    {
+      "path": "public/models/architecture/arcade05.glb",
+      "bytes": 315348,
+      "sha256": "46feb1921fef93a5012f2eb2fcec13a775d6021452d8b89bd6adf6ecbade6d66",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 5470,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        14.886
+      ],
+      "compiledLots": 161
+    },
+    {
+      "path": "public/models/architecture/arcade06.glb",
+      "bytes": 234532,
+      "sha256": "1b7f7fa252eec3f43ae66b05b78d6c1af10217842d701ab4d911db2d17d0eaef",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 4032,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.323,
+        12.086
+      ],
+      "compiledLots": 157
+    },
+    {
+      "path": "public/models/architecture/arcade07.glb",
+      "bytes": 324168,
+      "sha256": "d2ca87f9343a1065e0b31d57eff8c811560371facf2972d3ea636e7d4c67b773",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 5506,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        15.31
+      ],
+      "compiledLots": 154
+    },
+    {
+      "path": "public/models/architecture/arcade08.glb",
+      "bytes": 260576,
+      "sha256": "aa264331e9e44b7a24f80de5be3f03478474661255e10d503b73588ce4dd4a00",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 4342,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        9.32
+      ],
+      "compiledLots": 166
+    },
+    {
+      "path": "public/models/architecture/arcade09.glb",
+      "bytes": 310608,
+      "sha256": "06b949323d815a1a983a8c7f1921db05897e643167b248615901ce866cdedfba",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 5408,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        18.727
+      ],
+      "compiledLots": 148
+    },
+    {
+      "path": "public/models/architecture/arcade10.glb",
+      "bytes": 311996,
+      "sha256": "eb36d6a01279378285c64ec60d0a6937612c89e74d865155087f20cb5e6526a7",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 5438,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        15.438
+      ],
+      "compiledLots": 155
+    },
+    {
+      "path": "public/models/architecture/arcade11.glb",
+      "bytes": 203004,
+      "sha256": "d7d74f01f06ba19f52ebee92d37244f0c0ea8c1864bf224c526c91090208083b",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 3314,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        12.156
+      ],
+      "compiledLots": 153
+    },
+    {
+      "path": "public/models/architecture/arcade12.glb",
+      "bytes": 241736,
+      "sha256": "1fcf8df7a8ede1bbb99d8abb9814c0ebcebd15c0d8851dc27274587aee346b3c",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 3994,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        8.804
+      ],
+      "compiledLots": 157
+    },
+    {
+      "path": "public/models/architecture/arcade13.glb",
+      "bytes": 282564,
+      "sha256": "c35fc12c7bcc4e56b9186eb22765cd8d079bfb72e589af918e50e8dab88b17a7",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 4832,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.444,
+        11.43,
+        17.822
+      ],
+      "compiledLots": 145
+    },
+    {
+      "path": "public/models/architecture/arcade14.glb",
+      "bytes": 386368,
+      "sha256": "b7243611f49fa011f1f13d8328c38c391d87058ad8ef2f02cfbdace85ce7e435",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 6749,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        15.903
+      ],
+      "compiledLots": 166
+    },
+    {
+      "path": "public/models/architecture/arcade15.glb",
+      "bytes": 250464,
+      "sha256": "a60d09283df37cf03c395ba4fd3a479e1113465beef47734242d6db884e81fb7",
+      "source": "blender/architecture/arcade.blend",
+      "meshes": 1,
+      "triangles": 4168,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.949
+      ],
+      "compiledLots": 153
+    },
+    {
+      "path": "public/models/architecture/campus.glb",
+      "bytes": 870948,
+      "sha256": "2b97681dbbe9033afc935c70edd1e8f54b4acf8c35a10b828d90ace2ae276a1e",
+      "source": "blender/architecture/campus.blend",
+      "meshes": 1,
+      "triangles": 16091,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        49.88,
+        21.382,
+        35.872
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/chapel.glb",
+      "bytes": 140452,
+      "sha256": "9381e415da70c1b8f88ed78a2380fe76636d6afd33b2e8e4127690947b0d5dc8",
+      "source": "blender/architecture/chapel.blend",
+      "meshes": 1,
+      "triangles": 2148,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        11.54,
+        11.97,
+        10.89
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/cng.glb",
+      "bytes": 130356,
+      "sha256": "e633405681fbf25a62768ff8bb0b9f466e802e67873c0f140471f839b0abd327",
+      "source": "blender/architecture/cng.blend",
+      "meshes": 1,
+      "triangles": 2050,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        18.0,
+        12.0,
+        5.17
+      ],
+      "compiledLots": 6
+    },
+    {
+      "path": "public/models/architecture/container.glb",
+      "bytes": 117024,
+      "sha256": "d5f435ae189ba3ea6b307db9f0383b1ec7633f65ec183714bdf938edfa8d9802",
+      "source": "blender/architecture/container.blend",
+      "meshes": 1,
+      "triangles": 1868,
+      "primitives": 1,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        6.13,
+        2.544,
+        2.605
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/creek.glb",
+      "bytes": 171868,
+      "sha256": "ab0067a7a53296b7b6440a222410f2882f87b1f13054cf766790fd616cdeb2d6",
+      "source": "blender/architecture/creek.blend",
+      "meshes": 1,
+      "triangles": 2672,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        18.72,
+        14.65,
+        5.235
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/crescent.glb",
+      "bytes": 628876,
+      "sha256": "09666ca9551d47e25fac6de208534cef735238272ecc91a9224b20c7da798528",
+      "source": "blender/architecture/crescent.blend",
+      "meshes": 1,
+      "triangles": 12258,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        25.1,
+        17.471,
+        23.8
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/depot.glb",
+      "bytes": 492228,
+      "sha256": "9204fc3ef084137f2f8e4b0bdc47ed088d7ad115e986a9c5d31823dfea40037f",
+      "source": "blender/architecture/depot.blend",
+      "meshes": 1,
+      "triangles": 8632,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        46.52,
+        31.155,
+        10.345
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/excavator.glb",
+      "bytes": 114144,
+      "sha256": "7caf12dc7857892453038c1c3911bd40766af84ae07c6d0aead806b2785fb6bf",
+      "source": "blender/architecture/excavator.blend",
+      "meshes": 1,
+      "triangles": 1732,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        8.075,
+        3.12,
+        5.536
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/fountain.glb",
+      "bytes": 113816,
+      "sha256": "df90c1bd5331955001ae1bae9a1bffa4e1f8d1c36be50d871a9c9f3b13309d28",
+      "source": "blender/architecture/fountain.blend",
+      "meshes": 1,
+      "triangles": 1748,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        7.0,
+        7.0,
+        4.577
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/home01.glb",
+      "bytes": 199144,
+      "sha256": "c5a903bb6f9085c9fea787d929c88235368592c8b7a1c61d5690e970a63ec608",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 3152,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        8.429
+      ],
+      "compiledLots": 822
+    },
+    {
+      "path": "public/models/architecture/home02.glb",
+      "bytes": 254064,
+      "sha256": "3c63a0d573373039006c1abc242d1a215977b9f157f2a18cb124d395977db1ec",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 4176,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.493
+      ],
+      "compiledLots": 787
+    },
+    {
+      "path": "public/models/architecture/home03.glb",
+      "bytes": 320904,
+      "sha256": "4e173e90573f687f4ac5d2532ac5431d341e4e373bfde36867bac45486a99e9f",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 5484,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.727
+      ],
+      "compiledLots": 830
+    },
+    {
+      "path": "public/models/architecture/home04.glb",
+      "bytes": 231584,
+      "sha256": "ec33261c33613fb8d9c3c681eb081018b2c19b8a6c367771ebf4108a5c609068",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 3760,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        8.223
+      ],
+      "compiledLots": 750
+    },
+    {
+      "path": "public/models/architecture/home05.glb",
+      "bytes": 193808,
+      "sha256": "1ba61706fa91e8ef6fecf94fb662e5b028583dc1a789331bd6ef2f7b4106a9a9",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 3142,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        11.838
+      ],
+      "compiledLots": 840
+    },
+    {
+      "path": "public/models/architecture/home06.glb",
+      "bytes": 358376,
+      "sha256": "b5332acb3b161cdc45d59f62ddf27af333a5ea230f268194141694fb500e45d8",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 6322,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        18.322
+      ],
+      "compiledLots": 628
+    },
+    {
+      "path": "public/models/architecture/home07.glb",
+      "bytes": 400104,
+      "sha256": "3f0f6d4462719ac4788a1360f2dd6e3af230f87bad3588e68d13a6fec8b31bcd",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 7028,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        21.073
+      ],
+      "compiledLots": 616
+    },
+    {
+      "path": "public/models/architecture/home08.glb",
+      "bytes": 358268,
+      "sha256": "667af9bc7d2cc6ec0a542078a78c291263a88cd760a725be8bf827ab14fbb8b4",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 6232,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.312,
+        14.768
+      ],
+      "compiledLots": 613
+    },
+    {
+      "path": "public/models/architecture/home09.glb",
+      "bytes": 559488,
+      "sha256": "54274f1813b0ecf69eda8a9a13f9031d8659fae7a8e8d54200d28819196ca767",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 10080,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        23.506
+      ],
+      "compiledLots": 612
+    },
+    {
+      "path": "public/models/architecture/home10.glb",
+      "bytes": 304176,
+      "sha256": "faf0afbac581e7255348f2cf0b2c5cf5ed61600ae7277f056ae672d2edd1bb3b",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 5234,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        21.653
+      ],
+      "compiledLots": 621
+    },
+    {
+      "path": "public/models/architecture/home11.glb",
+      "bytes": 275484,
+      "sha256": "51ac8a69cbf148f39dd4b018c8592527be7fe66b9521ace1e48e54336dd76699",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 4692,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        18.851
+      ],
+      "compiledLots": 154
+    },
+    {
+      "path": "public/models/architecture/home12.glb",
+      "bytes": 487972,
+      "sha256": "0e9d1f1aa1d2a70ae1602c2c8e65d214d54dd7b6a4221b4aee85b923b6c3bc27",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 8808,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.546,
+        11.43,
+        26.736
+      ],
+      "compiledLots": 157
+    },
+    {
+      "path": "public/models/architecture/home13.glb",
+      "bytes": 348640,
+      "sha256": "8a80a0095c073dd27b3f1e236dba2336b8aa699527d33308b54c9ed821e17875",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 6138,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        14.596
+      ],
+      "compiledLots": 182
+    },
+    {
+      "path": "public/models/architecture/home14.glb",
+      "bytes": 366608,
+      "sha256": "d1477d0889ea7a8b818c9666b33ba76a1d9151ec6f1738fcf17e657276c2211d",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 6374,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        24.263
+      ],
+      "compiledLots": 146
+    },
+    {
+      "path": "public/models/architecture/home15.glb",
+      "bytes": 342780,
+      "sha256": "5e53216443bb553dfbe2309a7c59d083f09382a0c50e75564db6729556469d74",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 5970,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.323,
+        21.971
+      ],
+      "compiledLots": 177
+    },
+    {
+      "path": "public/models/architecture/home16.glb",
+      "bytes": 532060,
+      "sha256": "a3120abaca7d5c7a77d2eb66098b255946ef200513e0bfa5884304c8993a1064",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 9636,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.546,
+        11.43,
+        30.301
+      ],
+      "compiledLots": 163
+    },
+    {
+      "path": "public/models/architecture/home17.glb",
+      "bytes": 318464,
+      "sha256": "ffbf4dad49dfd71ae09648262e3fe6ffa03f67793a005387b6ef9959d8942e50",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 5390,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.791
+      ],
+      "compiledLots": 160
+    },
+    {
+      "path": "public/models/architecture/home18.glb",
+      "bytes": 216928,
+      "sha256": "f7a34152c699887bdfa40972167e263011ffe6fd4b0a33eabe98ee9c746220c3",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 3604,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.394,
+        11.43,
+        8.807
+      ],
+      "compiledLots": 163
+    },
+    {
+      "path": "public/models/architecture/home19.glb",
+      "bytes": 209148,
+      "sha256": "643a8bc051c96547c07e70fd5926ddfa147eba01f86f81e74fbb14d1a94a1837",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 3364,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        8.987
+      ],
+      "compiledLots": 152
+    },
+    {
+      "path": "public/models/architecture/home20.glb",
+      "bytes": 293344,
+      "sha256": "04c7fb5afc0e7be4c4cce5ae296c943ae01881171a166ea11d5c5dd67d89a48c",
+      "source": "blender/architecture/home.blend",
+      "meshes": 1,
+      "triangles": 4932,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        12.57,
+        11.77,
+        11.177
+      ],
+      "compiledLots": 165
+    },
+    {
+      "path": "public/models/architecture/hospital.glb",
+      "bytes": 206356,
+      "sha256": "b1cbc09cb8db12838925fe6f1233b3461eb0ad580b0fe4eeeed3bdf11c5757a2",
+      "source": "blender/architecture/hospital.blend",
+      "meshes": 1,
+      "triangles": 3432,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        41.216,
+        22.559,
+        26.28
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/kiosk.glb",
+      "bytes": 58744,
+      "sha256": "9a0cc5ea55c0ce5bcdf7f0af032f0a7893d7069e0ca3beba52d9055ace989015",
+      "source": "blender/architecture/kiosk.blend",
+      "meshes": 1,
+      "triangles": 632,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        2.33,
+        2.33,
+        4.06
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/market.glb",
+      "bytes": 534528,
+      "sha256": "29f17e0fe8ea185637afa115b87702a47535a13346c156572043eaef36f00fe0",
+      "source": "blender/architecture/market.blend",
+      "meshes": 1,
+      "triangles": 9725,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        35.98,
+        19.822,
+        19.785
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/mill.glb",
+      "bytes": 317220,
+      "sha256": "ff1a1f7e16c5c178c5c56f175df34574ad46b0e5f9410c0b4ef56a3c2823491d",
+      "source": "blender/architecture/mill.blend",
+      "meshes": 1,
+      "triangles": 5618,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        32.716,
+        20.581,
+        38.144
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/naral.glb",
+      "bytes": 533884,
+      "sha256": "9b4f3e7d461a5ca24c853031d5886197d3e67419961b98c433cf3ac6e428d887",
+      "source": "blender/architecture/naral.blend",
+      "meshes": 1,
+      "triangles": 9538,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        35.54,
+        27.691,
+        118.945
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/rise.glb",
+      "bytes": 542208,
+      "sha256": "6859e951534833b5cb73a3a461c28937acb0bf94bf3edd874fa1172f8fbf7a31",
+      "source": "blender/architecture/rise.blend",
+      "meshes": 1,
+      "triangles": 9630,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        35.59,
+        22.86,
+        45.075
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/shelter.glb",
+      "bytes": 49948,
+      "sha256": "f9c0dc14a9bf11b17608cc136ed4cb835f439c9284a9a60ca23262241e9e2d15",
+      "source": "blender/architecture/shelter.blend",
+      "meshes": 1,
+      "triangles": 412,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        4.75,
+        1.725,
+        2.715
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/signalbox.glb",
+      "bytes": 42248,
+      "sha256": "46628d52c62cd0b621d3d2efb56251bed821939c81cbc7672487b5fc7bfa30ff",
+      "source": "blender/architecture/signalbox.blend",
+      "meshes": 1,
+      "triangles": 256,
+      "primitives": 1,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        1.65,
+        0.86,
+        1.535
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/society.glb",
+      "bytes": 764036,
+      "sha256": "c070cf14ccac55c6e89775cb36525e678ec24dd05438d87b77caa0a2ba6e3ca3",
+      "source": "blender/architecture/society.blend",
+      "meshes": 1,
+      "triangles": 14136,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        30.82,
+        23.005,
+        23.6
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/stacks.glb",
+      "bytes": 97388,
+      "sha256": "0fa84f8b3740e70fd008e52a0680c506940bb2cb3ee15d976ba8566798b9ddb1",
+      "source": "blender/architecture/stacks.blend",
+      "meshes": 1,
+      "triangles": 1380,
+      "primitives": 1,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        3.18,
+        2.26,
+        1.904
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/station.glb",
+      "bytes": 943268,
+      "sha256": "8f4ae3839ddfd2e6c683762c4f7916b07165de4e9829a61b388135afe3b5f46c",
+      "source": "blender/architecture/station.blend",
+      "meshes": 1,
+      "triangles": 17739,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        62.06,
+        23.6,
+        23.595
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/thela.glb",
+      "bytes": 166672,
+      "sha256": "2a1607ef195c637a9978889605be4540b9e9cc638dd2577588451b3d32f3a0eb",
+      "source": "blender/architecture/thela.blend",
+      "meshes": 1,
+      "triangles": 2832,
+      "primitives": 1,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        2.38,
+        2.38,
+        2.553
+      ],
+      "compiledLots": 0
+    },
+    {
+      "path": "public/models/architecture/tower01.glb",
+      "bytes": 223224,
+      "sha256": "72dec398b3d5713f33801fc2ab3636efd14bfeead44f59daddeb60809370d6f6",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 4484,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        80.775
+      ],
+      "compiledLots": 233
+    },
+    {
+      "path": "public/models/architecture/tower02.glb",
+      "bytes": 221800,
+      "sha256": "3e62d19a17efc9cb737eac9168c57aa3dc8ff4e476ab6f432925f40758e6d9bd",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 3870,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        64.315
+      ],
+      "compiledLots": 240
+    },
+    {
+      "path": "public/models/architecture/tower03.glb",
+      "bytes": 287444,
+      "sha256": "3f959c1154690feca7a3640018de052b5c48b82507d882a30ad870e8f0a1152b",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 4918,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        87.715
+      ],
+      "compiledLots": 224
+    },
+    {
+      "path": "public/models/architecture/tower04.glb",
+      "bytes": 303452,
+      "sha256": "c99843a12ffd9a514fe057ed9eb69283cb53c394397b59ef5f4a7a59b738a0b6",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 5662,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        60.845
+      ],
+      "compiledLots": 224
+    },
+    {
+      "path": "public/models/architecture/tower05.glb",
+      "bytes": 270892,
+      "sha256": "3165e90c179990874873c7395acf3560c974a6c84f9cbd33dbced2e0d94e81c6",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 4836,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        98.125
+      ],
+      "compiledLots": 237
+    },
+    {
+      "path": "public/models/architecture/tower06.glb",
+      "bytes": 172260,
+      "sha256": "61c7475bf8f00eb9822797c76deb5fbdeb69376604e7e3707ccbfd70f9c76cd0",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 3086,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        50.435
+      ],
+      "compiledLots": 240
+    },
+    {
+      "path": "public/models/architecture/tower07.glb",
+      "bytes": 255736,
+      "sha256": "7f145b2c90f688eec2ca74de6297f13af2449b8d4a4d480e8675e8d9d4a38509",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 4302,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        71.255
+      ],
+      "compiledLots": 211
+    },
+    {
+      "path": "public/models/architecture/tower08.glb",
+      "bytes": 325544,
+      "sha256": "84eb7d86d6e8fde4674554f11cb67d003fa187edbf3c83f8c5b2bff4ca198f69",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 5616,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        57.375
+      ],
+      "compiledLots": 233
+    },
+    {
+      "path": "public/models/architecture/tower09.glb",
+      "bytes": 260908,
+      "sha256": "eb786be0696d7dd44f717d4fb75907374b55bfac2d5f1151b0432f6b77da889d",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 5076,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        67.785
+      ],
+      "compiledLots": 209
+    },
+    {
+      "path": "public/models/architecture/tower10.glb",
+      "bytes": 260044,
+      "sha256": "d6f9441b35be881c5427d770f6c8e630c676c42cd82ecc06656251afb7c8d376",
+      "source": "blender/architecture/tower.blend",
+      "meshes": 1,
+      "triangles": 4932,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.54,
+        19.691,
+        70.365
+      ],
+      "compiledLots": 233
+    },
+    {
+      "path": "public/models/architecture/wharf.glb",
+      "bytes": 378656,
+      "sha256": "ccddbf148c9295d705f661d9aebe056c718fd32265ae42a4bcb0cabd101c1c8a",
+      "source": "blender/architecture/wharf.blend",
+      "meshes": 1,
+      "triangles": 6536,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        35.912,
+        24.44,
+        26.286
+      ],
+      "compiledLots": 1
+    },
+    {
+      "path": "public/models/architecture/works01.glb",
+      "bytes": 236468,
+      "sha256": "a69a7bec061f0ab9535b80bd54483b7d3ce5845c5045be0329dd3d22db9f5369",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 3976,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        21.86,
+        17.173,
+        24.064
+      ],
+      "compiledLots": 268
+    },
+    {
+      "path": "public/models/architecture/works02.glb",
+      "bytes": 146880,
+      "sha256": "2bead288b80a4bc3548d6b2b27543cf579c5d2fd443b8dc77b0896b97ff1db94",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 2202,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.0,
+        16.581,
+        8.24
+      ],
+      "compiledLots": 252
+    },
+    {
+      "path": "public/models/architecture/works03.glb",
+      "bytes": 267488,
+      "sha256": "0e0c70f7a325c85b6d70de58928892312fe2a9d8568ae6cd0b1fd28bcd93c2a9",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 4448,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.2,
+        17.173,
+        12.415
+      ],
+      "compiledLots": 245
+    },
+    {
+      "path": "public/models/architecture/works04.glb",
+      "bytes": 295696,
+      "sha256": "e48023eb0d9d8816940d55b7121a9371573036495a0e4b6f2c4bc92d95102ddf",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 5014,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.0,
+        17.434,
+        7.74
+      ],
+      "compiledLots": 273
+    },
+    {
+      "path": "public/models/architecture/works05.glb",
+      "bytes": 162828,
+      "sha256": "1e3ea4069c01cf13268e90112540b84fc5e6b88939dbb6e2451f77ce14bc67e1",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 2702,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        20.445,
+        17.02,
+        12.155
+      ],
+      "compiledLots": 272
+    },
+    {
+      "path": "public/models/architecture/works06.glb",
+      "bytes": 212932,
+      "sha256": "22f07d3b5e76b7e0483510a930decc7ed908d5afc662c537bbbe2d5f7e7ea88c",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 3468,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.02,
+        17.185,
+        10.555
+      ],
+      "compiledLots": 281
+    },
+    {
+      "path": "public/models/architecture/works07.glb",
+      "bytes": 310732,
+      "sha256": "18477a52be9b43cd69b9cf24e6dbbb2d4fce58bb477a2a3777e8b35fe585f537",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 5758,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        22.755,
+        16.581,
+        15.464
+      ],
+      "compiledLots": 277
+    },
+    {
+      "path": "public/models/architecture/works08.glb",
+      "bytes": 234404,
+      "sha256": "2db6635187e3732cdb14175d5a5b1bd7257968bf1b11dca6fc7b0df62a12feb0",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 3838,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.42,
+        17.173,
+        14.86
+      ],
+      "compiledLots": 254
+    },
+    {
+      "path": "public/models/architecture/works09.glb",
+      "bytes": 183540,
+      "sha256": "521c2078b1b5a6b720c453c5af947e7c30646d2ee8e1b081168a6a0899a32cd7",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 2936,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        23.0,
+        14.888,
+        11.025
+      ],
+      "compiledLots": 275
+    },
+    {
+      "path": "public/models/architecture/works10.glb",
+      "bytes": 139008,
+      "sha256": "54877836a78c1da9a5aee89232ffcb1c957deef53f69e62bbe9f0390cc56f99d",
+      "source": "blender/architecture/works.blend",
+      "meshes": 1,
+      "triangles": 2114,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "metres": [
+        22.22,
+        16.608,
+        9.98
+      ],
+      "compiledLots": 257
+    },
+    {
+      "path": "public/models/coast/coast.glb",
+      "bytes": 1857300,
+      "sha256": "ba8db089ba0b963ba5393f91548373b6c122f04d922924ca3079551e6dff5774",
+      "source": "blender/coast/coast.blend",
+      "meshes": 13,
+      "triangles": 21328,
+      "primitives": 13,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [],
+      "nodes": [
+        "coconut0",
+        "coconut1",
+        "coconut2",
+        "mangrove",
+        "banyan",
+        "neem",
+        "gulmohar",
+        "shrub",
+        "rainTree",
+        "grove",
+        "breaker",
+        "trawler0",
+        "trawler1"
+      ]
+    },
+    {
+      "path": "public/models/curb/curb.glb",
+      "bytes": 3261248,
+      "sha256": "7445a3b3c8e24ec6118fc009f93987e86c5eea59775381f828913d888621cda2",
+      "source": "blender/curb/curb.blend",
+      "meshes": 45,
+      "triangles": 37411,
+      "primitives": 45,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [],
+      "items": [
+        {
+          "name": "chai_tapri",
+          "description": "Canvas chai counter with gas stove, kettle, tea jars and tumblers",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            10
+          ],
+          "w": 2.4,
+          "d": 1.509,
+          "h": 2.245,
+          "tris": 1304,
+          "placements": 58
+        },
+        {
+          "name": "sugarcane_press",
+          "description": "Flywheel cane crusher with feed chute, fresh stalks and catch bowl",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            10
+          ],
+          "w": 2.025,
+          "d": 0.955,
+          "h": 2.264,
+          "tris": 882,
+          "placements": 60
+        },
+        {
+          "name": "coconut_cart",
+          "description": "Green coconut handcart with striped parasol and push handles",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            9,
+            12
+          ],
+          "w": 2.54,
+          "d": 1.86,
+          "h": 2.48,
+          "tris": 1770,
+          "placements": 59
+        },
+        {
+          "name": "bhaji_market",
+          "description": "Vegetable trestle with tomatoes, aubergines, limes and weighing pan",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            10
+          ],
+          "w": 2.92,
+          "d": 1.509,
+          "h": 2.265,
+          "tris": 2408,
+          "placements": 59
+        },
+        {
+          "name": "flower_seller",
+          "description": "Garland rail with looped marigolds and wicker flower baskets",
+          "areas": [
+            1,
+            2,
+            3,
+            7,
+            9,
+            12
+          ],
+          "w": 1.86,
+          "d": 0.89,
+          "h": 1.997,
+          "tris": 3372,
+          "placements": 60
+        },
+        {
+          "name": "vada_pav",
+          "description": "Snack kiosk with display case, buns, griddle and chutney pots",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            10
+          ],
+          "w": 2.52,
+          "d": 1.52,
+          "h": 2.445,
+          "tris": 1412,
+          "placements": 59
+        },
+        {
+          "name": "fish_baskets",
+          "description": "Fish market platform with silver catch, wicker trays and ice box",
+          "areas": [
+            1,
+            7,
+            8
+          ],
+          "w": 2.3,
+          "d": 1.06,
+          "h": 0.906,
+          "tris": 1108,
+          "placements": 59
+        },
+        {
+          "name": "paper_stand",
+          "description": "Angled newspaper rack with a Marathi masthead and folded papers",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            9,
+            11
+          ],
+          "w": 1.69,
+          "d": 1.021,
+          "h": 1.879,
+          "tris": 558,
+          "placements": 60
+        },
+        {
+          "name": "pot_seller",
+          "description": "Clay water vessels in a two level street display",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            12
+          ],
+          "w": 2.24,
+          "d": 1.42,
+          "h": 0.863,
+          "tris": 1536,
+          "placements": 59
+        },
+        {
+          "name": "sewing_table",
+          "description": "Foot treadle sewing machine with belt, handwheel and folded saris",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            11,
+            12
+          ],
+          "w": 1.54,
+          "d": 0.74,
+          "h": 1.376,
+          "tris": 488,
+          "placements": 59
+        },
+        {
+          "name": "colony_bench",
+          "description": "Timber slat bench with shaped cast iron arms and splayed feet",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.98,
+          "d": 0.71,
+          "h": 1.065,
+          "tris": 464,
+          "placements": 59
+        },
+        {
+          "name": "promenade_seat",
+          "description": "Cantilevered stone sea walk seat with blue tile inlay",
+          "areas": [
+            4,
+            5,
+            7,
+            9,
+            11
+          ],
+          "w": 2.62,
+          "d": 0.754,
+          "h": 0.576,
+          "tris": 408,
+          "placements": 61
+        },
+        {
+          "name": "park_swing",
+          "description": "Two suspended rubber seats in a braced tubular play frame",
+          "areas": [
+            3,
+            9,
+            11,
+            12
+          ],
+          "w": 3.206,
+          "d": 1.848,
+          "h": 2.507,
+          "tris": 504,
+          "placements": 62
+        },
+        {
+          "name": "drinking_fountain",
+          "description": "Public drinking water point with paired taps and a grated basin",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12
+          ],
+          "w": 1.673,
+          "d": 0.968,
+          "h": 1.667,
+          "tris": 466,
+          "placements": 59
+        },
+        {
+          "name": "waste_pair",
+          "description": "Green and blue pivot bins in a shared frame with hinged hoods",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.466,
+          "d": 0.595,
+          "h": 1.241,
+          "tris": 380,
+          "placements": 60
+        },
+        {
+          "name": "bottle_cage",
+          "description": "Bottle collection cage with circular opening and clear recycling emblem",
+          "areas": [
+            2,
+            4,
+            5,
+            9,
+            11
+          ],
+          "w": 0.943,
+          "d": 0.825,
+          "h": 1.423,
+          "tris": 1142,
+          "placements": 62
+        },
+        {
+          "name": "bicycle_rack",
+          "description": "Five stainless inverted U stands with base rails",
+          "areas": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11
+          ],
+          "w": 2.931,
+          "d": 0.745,
+          "h": 0.854,
+          "tris": 696,
+          "placements": 60
+        },
+        {
+          "name": "tree_guard",
+          "description": "Steel tree guard with flared hoop rim and sapling",
+          "areas": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "w": 1.632,
+          "d": 1.481,
+          "h": 2.725,
+          "tris": 940,
+          "placements": 60
+        },
+        {
+          "name": "tulsi_planter",
+          "description": "Terracotta tulsi pedestal with stepped lime trim and a lamp recess",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            11,
+            12
+          ],
+          "w": 0.825,
+          "d": 0.857,
+          "h": 1.742,
+          "tris": 368,
+          "placements": 59
+        },
+        {
+          "name": "chain_posts",
+          "description": "Black and yellow cast bollards connected with low sagging chains",
+          "areas": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11
+          ],
+          "w": 3.131,
+          "d": 0.271,
+          "h": 0.866,
+          "tris": 824,
+          "placements": 60
+        },
+        {
+          "name": "pillar_post",
+          "description": "Scarlet postbox with domed rain cap, slot and collection card",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            11
+          ],
+          "w": 0.624,
+          "d": 0.624,
+          "h": 1.515,
+          "tris": 512,
+          "placements": 60
+        },
+        {
+          "name": "fire_hydrant",
+          "description": "Red fire standpipe with twin hose connections and bolt flange",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 0.626,
+          "d": 0.52,
+          "h": 0.929,
+          "tris": 456,
+          "placements": 60
+        },
+        {
+          "name": "power_cabinet",
+          "description": "Electrical feeder pillar with louvres, warning triangle and conduits",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.447,
+          "d": 0.687,
+          "h": 1.587,
+          "tris": 382,
+          "placements": 59
+        },
+        {
+          "name": "meter_bank",
+          "description": "Open wiring board carrying six electricity meters and ceramic insulators",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            11,
+            12
+          ],
+          "w": 1.48,
+          "d": 0.513,
+          "h": 2.023,
+          "tris": 628,
+          "placements": 60
+        },
+        {
+          "name": "water_pump",
+          "description": "Cast iron hand pump on a concrete apron with an enamel bucket",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            8,
+            10,
+            12
+          ],
+          "w": 2.061,
+          "d": 0.945,
+          "h": 1.419,
+          "tris": 404,
+          "placements": 59
+        },
+        {
+          "name": "water_tank",
+          "description": "Ribbed domestic storage cistern on masonry with downpipe and tap",
+          "areas": [
+            3,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12
+          ],
+          "w": 1.658,
+          "d": 1.707,
+          "h": 2.18,
+          "tris": 544,
+          "placements": 60
+        },
+        {
+          "name": "help_booth",
+          "description": "Public help desk with glazed wings, opening and route files",
+          "areas": [
+            1,
+            2,
+            4,
+            5,
+            9,
+            10
+          ],
+          "w": 2.408,
+          "d": 1.671,
+          "h": 2.471,
+          "tris": 298,
+          "placements": 60
+        },
+        {
+          "name": "bus_stop",
+          "description": "City bus pennant with front silhouette, stop plate and timetable",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.061,
+          "d": 0.377,
+          "h": 3.142,
+          "tris": 370,
+          "placements": 60
+        },
+        {
+          "name": "rickshaw_queue",
+          "description": "Auto queue roundel with three wheeler silhouette and boarding rail",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 2.377,
+          "d": 0.377,
+          "h": 2.971,
+          "tris": 487,
+          "placements": 60
+        },
+        {
+          "name": "taxi_rank",
+          "description": "Black and yellow cab rank blade with chequered band",
+          "areas": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "w": 1.568,
+          "d": 0.377,
+          "h": 2.89,
+          "tris": 294,
+          "placements": 60
+        },
+        {
+          "name": "no_parking",
+          "description": "Red and blue parking restriction disc on a striped standard",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 0.836,
+          "d": 0.377,
+          "h": 2.681,
+          "tris": 366,
+          "placements": 60
+        },
+        {
+          "name": "crossing_sign",
+          "description": "Red triangular pedestrian warning with a walking figure and zebra lines",
+          "areas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.128,
+          "d": 0.377,
+          "h": 2.962,
+          "tris": 302,
+          "placements": 60
+        },
+        {
+          "name": "street_clock",
+          "description": "Heritage pedestrian clock with two faces, moulded base and finial",
+          "areas": [
+            1,
+            2,
+            4,
+            5,
+            9
+          ],
+          "w": 1.208,
+          "d": 0.566,
+          "h": 3.878,
+          "tris": 818,
+          "placements": 61
+        },
+        {
+          "name": "station_board",
+          "description": "Yellow station identification board in a two post steel frame",
+          "areas": [
+            2
+          ],
+          "w": 3.077,
+          "d": 0.443,
+          "h": 2.573,
+          "tris": 498,
+          "placements": 59
+        },
+        {
+          "name": "lane_board",
+          "description": "Gulmohar road name enamel blade with double support brackets",
+          "areas": [
+            1
+          ],
+          "w": 2.315,
+          "d": 0.377,
+          "h": 2.672,
+          "tris": 294,
+          "placements": 59
+        },
+        {
+          "name": "clothesline",
+          "description": "Sagging washing rope with pleated saris, cloths, pegs and stripe borders",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            11,
+            12
+          ],
+          "w": 3.488,
+          "d": 0.359,
+          "h": 2.123,
+          "tris": 728,
+          "placements": 59
+        },
+        {
+          "name": "dhobi_tubs",
+          "description": "Laundry trough, ridged washboard, water pail and folded linen",
+          "areas": [
+            1,
+            3,
+            6,
+            7,
+            12
+          ],
+          "w": 2.156,
+          "d": 1.088,
+          "h": 0.929,
+          "tris": 428,
+          "placements": 60
+        },
+        {
+          "name": "milk_crates",
+          "description": "Stacked ventilated dairy crates and two aluminium milk churns",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            10
+          ],
+          "w": 2.005,
+          "d": 0.677,
+          "h": 0.963,
+          "tris": 1244,
+          "placements": 59
+        },
+        {
+          "name": "mail_bank",
+          "description": "Sheltered apartment letter boxes with brass pulls and resident cards",
+          "areas": [
+            3,
+            4,
+            5,
+            9,
+            11,
+            12
+          ],
+          "w": 1.659,
+          "d": 0.651,
+          "h": 1.787,
+          "tris": 536,
+          "placements": 61
+        },
+        {
+          "name": "society_gate",
+          "description": "Twin leaf wrought iron gate with spearheads, step plinths and globe lamps",
+          "areas": [
+            3,
+            4,
+            5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "w": 3.719,
+          "d": 0.586,
+          "h": 2.595,
+          "tris": 944,
+          "placements": 60
+        },
+        {
+          "name": "guard_cabin",
+          "description": "Compound watch cabin with a projecting rain hood, logbook and louvred door",
+          "areas": [
+            2,
+            3,
+            4,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "w": 1.909,
+          "d": 1.878,
+          "h": 2.443,
+          "tris": 356,
+          "placements": 60
+        },
+        {
+          "name": "rolling_barrier",
+          "description": "Mobile barricade with caster wheels and striped warning board",
+          "areas": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            11
+          ],
+          "w": 2.212,
+          "d": 0.884,
+          "h": 1.507,
+          "tris": 412,
+          "placements": 60
+        },
+        {
+          "name": "lattice_wall",
+          "description": "Porous brick compound screen with stepped openings and coping",
+          "areas": [
+            1,
+            3,
+            5,
+            6,
+            7,
+            9,
+            12
+          ],
+          "w": 3.719,
+          "d": 0.586,
+          "h": 2.595,
+          "tris": 1800,
+          "placements": 60
+        },
+        {
+          "name": "oil_drums",
+          "description": "Wooden pallet of steel oil barrels with raised seams and filler caps",
+          "areas": [
+            6,
+            8,
+            10,
+            11
+          ],
+          "w": 2.09,
+          "d": 1.361,
+          "h": 1.066,
+          "tris": 1352,
+          "placements": 43
+        },
+        {
+          "name": "tyre_stack",
+          "description": "Tyre service stack with open centres and freshly painted wheel rim",
+          "areas": [
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "w": 1.476,
+          "d": 0.89,
+          "h": 0.942,
+          "tris": 1928,
+          "placements": 60
+        }
+      ]
+    },
+    {
+      "path": "public/models/infrastructure/civil.glb",
+      "bytes": 304584,
+      "sha256": "c30886b86d1b65018f9f9536da2721090e47bbd02d54342776765aba38363ac4",
+      "source": "blender/infrastructure/civil.blend",
+      "meshes": 5,
+      "triangles": 3524,
+      "primitives": 5,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [],
+      "nodes": [
+        "pier",
+        "lamp",
+        "heritage",
+        "power",
+        "bench"
+      ]
+    },
+    {
+      "path": "public/models/rail/motor.glb",
+      "bytes": 371200,
+      "sha256": "9dec2d8fe762a3032a6b6c11b47a3e63510c54b42add58486897b36588cd915b",
+      "source": "blender/rail/suburban.blend",
+      "meshes": 1,
+      "triangles": 6696,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "path": "public/models/rail/platform.glb",
+      "bytes": 91004,
+      "sha256": "40a0316e0855e0e363665323d1811fce6b0acee25dc6d6b2e3343e886e5555b6",
+      "source": "blender/rail/suburban.blend",
+      "meshes": 1,
+      "triangles": 1198,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "path": "public/models/rail/saloon.glb",
+      "bytes": 343516,
+      "sha256": "055d2b208bbe2c110e2cc41ab603dc41390cb9c1b677152cf420caf38005d816",
+      "source": "blender/rail/suburban.blend",
+      "meshes": 1,
+      "triangles": 6164,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "path": "public/models/rail/stairs.glb",
+      "bytes": 91740,
+      "sha256": "e0b8e289e9ada87b9e4851fc6ce72634504a06ae16deaf1cce1a4992cb08061e",
+      "source": "blender/rail/suburban.blend",
+      "meshes": 1,
+      "triangles": 1304,
+      "primitives": 1,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "path": "public/models/rail/walkway.glb",
+      "bytes": 61552,
+      "sha256": "30180c284f2b5cc218052e7de88393d9c332a47147d1d580fb36a0e4584b096e",
+      "source": "blender/rail/suburban.blend",
+      "meshes": 1,
+      "triangles": 610,
+      "primitives": 2,
+      "materials": 2,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "path": "public/models/shops/bakery.glb",
+      "bytes": 388000,
+      "sha256": "9e560f258d429e6eeb68fd5d894fc538a857ec57cc97c6541744c2eb40804b3b",
+      "source": "blender/shops/bakery.blend",
+      "meshes": 1,
+      "triangles": 8000,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/barber.glb",
+      "bytes": 232300,
+      "sha256": "9a7abd2b9a8cc02401cb7f47c8b0b68114da7b00fcf54636e379e8bebca0d977",
+      "source": "blender/shops/barber.blend",
+      "meshes": 1,
+      "triangles": 4552,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/bicycle.glb",
+      "bytes": 318468,
+      "sha256": "010e7cf09d7b67fb20690d5587e860be4f6c62234ca596dbff7151ae98bb0a41",
+      "source": "blender/shops/bicycle.blend",
+      "meshes": 1,
+      "triangles": 6196,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/bookshop.glb",
+      "bytes": 547860,
+      "sha256": "ff51228c998bdfdffe8560b5cf3a777f67408332064e259dc13f0211a9eac365",
+      "source": "blender/shops/bookshop.blend",
+      "meshes": 1,
+      "triangles": 11148,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/chai.glb",
+      "bytes": 489548,
+      "sha256": "17c87842357d92bd3f0d7716e13041e12dfc1f31718f37e876533dd6fe175be1",
+      "source": "blender/shops/chai.blend",
+      "meshes": 1,
+      "triangles": 10788,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/clock.glb",
+      "bytes": 449940,
+      "sha256": "dd487bfefe8c711a2cebe3bde49c10d8405778b2df15cbcafd75db250b239731",
+      "source": "blender/shops/clock.blend",
+      "meshes": 1,
+      "triangles": 9728,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/electronics.glb",
+      "bytes": 197572,
+      "sha256": "5ac7e1c9400f76a9af401da7deb91d20383223993c1201bc7a60752822f36b24",
+      "source": "blender/shops/electronics.blend",
+      "meshes": 1,
+      "triangles": 3420,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/fish.glb",
+      "bytes": 256292,
+      "sha256": "c21da6e5ff091d9dfa8dcca73703c75b415152004ee571f2e543f10088d7b8c9",
+      "source": "blender/shops/fish.blend",
+      "meshes": 1,
+      "triangles": 4948,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/florist.glb",
+      "bytes": 561552,
+      "sha256": "020413cc7fd585e02737f66704e66fbb75543ba58213a0e1cd8db04674109c09",
+      "source": "blender/shops/florist.blend",
+      "meshes": 1,
+      "triangles": 11580,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/footwear.glb",
+      "bytes": 442908,
+      "sha256": "fa73d182b20bc25d5466fdf90762bccb94be9102d109e51c0162ba689118ab12",
+      "source": "blender/shops/footwear.blend",
+      "meshes": 1,
+      "triangles": 8496,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/furniture.glb",
+      "bytes": 123192,
+      "sha256": "714b0335b31f839df3cc4a9376e514835c3dc12794cc9d5307919bcb41589abd",
+      "source": "blender/shops/furniture.blend",
+      "meshes": 1,
+      "triangles": 1852,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/gifts.glb",
+      "bytes": 300508,
+      "sha256": "06adfa93641cdf5c46567a7ad4c8eb05d12edbd48895777e8f5e2875d93c6d07",
+      "source": "blender/shops/gifts.blend",
+      "meshes": 1,
+      "triangles": 5724,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/hardware.glb",
+      "bytes": 279900,
+      "sha256": "5e9b14c314e9dd7ce2c711e6a58e628571708a02b161325d594121281cb75f28",
+      "source": "blender/shops/hardware.blend",
+      "meshes": 1,
+      "triangles": 5328,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/jeweller.glb",
+      "bytes": 367900,
+      "sha256": "b2e351f019d19a2bc436f7130451caf7ff49328fd9ffdbc17a3d5161397075ba",
+      "source": "blender/shops/jeweller.blend",
+      "meshes": 1,
+      "triangles": 7328,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/juice.glb",
+      "bytes": 422936,
+      "sha256": "6a178df5ef6519b6a695781d03363ea791b8724a1b48d7de1f074a2f036e5e85",
+      "source": "blender/shops/juice.blend",
+      "meshes": 1,
+      "triangles": 8676,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/laundry.glb",
+      "bytes": 225608,
+      "sha256": "ce731fe8c0edf038ab149aec24575d487a9271950365d683d01d4296568de68b",
+      "source": "blender/shops/laundry.blend",
+      "meshes": 1,
+      "triangles": 4240,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/lighting.glb",
+      "bytes": 221740,
+      "sha256": "e0a0dab7cefae52fb68e6a0af90d95e40a74a27f44c9a3ed0f550549d5aaf8af",
+      "source": "blender/shops/lighting.blend",
+      "meshes": 1,
+      "triangles": 4424,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/luggage.glb",
+      "bytes": 628744,
+      "sha256": "f66c9549093035e8905d54e547b825f102471b92a55ae08a6ff9d57b8f3b1701",
+      "source": "blender/shops/luggage.blend",
+      "meshes": 1,
+      "triangles": 12468,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/mechanic.glb",
+      "bytes": 337632,
+      "sha256": "fe89538c8a9fa201e12900454ba53f8b6a596aed0603acc7aca367e4026cc695",
+      "source": "blender/shops/mechanic.blend",
+      "meshes": 1,
+      "triangles": 6976,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/medical.glb",
+      "bytes": 381632,
+      "sha256": "38c060082b643c06db37e32b15a9fbbb36df04d09bdf8ff8ace5055310cdf209",
+      "source": "blender/shops/medical.blend",
+      "meshes": 1,
+      "triangles": 7496,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/music.glb",
+      "bytes": 252468,
+      "sha256": "80a589fb9ce2690fd910c291a0e4cb5939fd13669927e23fd9f5afba63e4211b",
+      "source": "blender/shops/music.blend",
+      "meshes": 1,
+      "triangles": 4944,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/optician.glb",
+      "bytes": 473468,
+      "sha256": "5862199084c1fea4b8b9ec0ed7dd0da30a7fffa90be95f56ea94fc5208591f47",
+      "source": "blender/shops/optician.blend",
+      "meshes": 1,
+      "triangles": 9840,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/pottery.glb",
+      "bytes": 524248,
+      "sha256": "027b9533b4548f8203c361cebda6d7c34f62cb437ac575b4a124f6ff1a59793b",
+      "source": "blender/shops/pottery.blend",
+      "meshes": 1,
+      "triangles": 11572,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/restaurant.glb",
+      "bytes": 246440,
+      "sha256": "f0bdf4ff798a8c59f888d1af7e29e5a7da855a91f2e540994dbad6efe16418ce",
+      "source": "blender/shops/restaurant.blend",
+      "meshes": 1,
+      "triangles": 4896,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/sarees.glb",
+      "bytes": 373556,
+      "sha256": "1acc0265813575c5d0f9f991505da695b280a70f7a051b92fb7603a10fe07399",
+      "source": "blender/shops/sarees.blend",
+      "meshes": 1,
+      "triangles": 7400,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/spices.glb",
+      "bytes": 437928,
+      "sha256": "655e6dc0467e5c2d91e0cb2dfa246f0d1ce3a169d78deb507eef6d4f964c4fae",
+      "source": "blender/shops/spices.blend",
+      "meshes": 1,
+      "triangles": 9468,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/sweets.glb",
+      "bytes": 415404,
+      "sha256": "116325b9c71344595edc78d7032ae03d28f2bc21eea3b79232f9b3a7dda70b66",
+      "source": "blender/shops/sweets.blend",
+      "meshes": 1,
+      "triangles": 8328,
+      "primitives": 4,
+      "materials": 4,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/tailor.glb",
+      "bytes": 371724,
+      "sha256": "a351a88ba487ebcc5523f9d297acc3fa5ec35588254f231ddc80203f3f469e56",
+      "source": "blender/shops/tailor.blend",
+      "meshes": 1,
+      "triangles": 7432,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/toys.glb",
+      "bytes": 291508,
+      "sha256": "b7cb83d744c88970cf0c065e3bff3d7bec4213b721f4e594bb1a4b2441a9c86e",
+      "source": "blender/shops/toys.blend",
+      "meshes": 1,
+      "triangles": 5720,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/shops/vegetable.glb",
+      "bytes": 511188,
+      "sha256": "104aa982fb979a1b01d7ebfac42610f3beac6417b73423a77a5538719926459e",
+      "source": "blender/shops/vegetable.blend",
+      "meshes": 1,
+      "triangles": 10496,
+      "primitives": 3,
+      "materials": 3,
+      "embeddedImages": 1,
+      "extensions": [
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization",
+        "KHR_texture_transform"
+      ]
+    },
+    {
+      "path": "public/models/workshop/workshop.glb",
+      "bytes": 4615408,
+      "sha256": "78b463774d94116442d455584a1d0afb3ce592aa1f9e8f0399621c0c734c6e1c",
+      "source": "blender/workshop/workshop.blend",
+      "meshes": 45,
+      "triangles": 58996,
+      "primitives": 45,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [],
+      "items": [
+        {
+          "name": "power_loom",
+          "description": "Shuttle loom with a warp beam, reed comb and teal cloth roll",
+          "areas": [
+            6
+          ],
+          "w": 2.645,
+          "d": 1.62,
+          "h": 1.685,
+          "tris": 1272,
+          "placements": 43
+        },
+        {
+          "name": "bale_press",
+          "description": "Mill press with a piston platen and strapped cotton bale",
+          "areas": [
+            6
+          ],
+          "w": 2.17,
+          "d": 1.112,
+          "h": 2.49,
+          "tris": 480,
+          "placements": 43
+        },
+        {
+          "name": "yarn_creel",
+          "description": "Three decks of tapered thread cones on a spindle rack",
+          "areas": [
+            6
+          ],
+          "w": 2.25,
+          "d": 0.87,
+          "h": 1.82,
+          "tris": 1644,
+          "placements": 42
+        },
+        {
+          "name": "mill_engine",
+          "description": "Stationary single-cylinder mill engine with a spoked flywheel",
+          "areas": [
+            6,
+            8
+          ],
+          "w": 2.964,
+          "d": 1.47,
+          "h": 2.02,
+          "tris": 1648,
+          "placements": 43
+        },
+        {
+          "name": "dye_kettle",
+          "description": "Rimmed textile dye bath with overhead stirrer and drain tap",
+          "areas": [
+            6
+          ],
+          "w": 2.024,
+          "d": 2.232,
+          "h": 2.156,
+          "tris": 1348,
+          "placements": 43
+        },
+        {
+          "name": "cotton_wagon",
+          "description": "Slat-sided mill wagon laden with canvas cotton bundles",
+          "areas": [
+            6
+          ],
+          "w": 2.537,
+          "d": 1.247,
+          "h": 1.645,
+          "tris": 920,
+          "placements": 43
+        },
+        {
+          "name": "substation",
+          "description": "Oil transformer with fin bank, conservator and porcelain bushings",
+          "areas": [
+            6,
+            8,
+            10,
+            11
+          ],
+          "w": 2.46,
+          "d": 1.903,
+          "h": 2.625,
+          "tris": 1252,
+          "placements": 43
+        },
+        {
+          "name": "lint_cyclone",
+          "description": "Conical lint collector with a return duct and removable bin",
+          "areas": [
+            6
+          ],
+          "w": 2.816,
+          "d": 1.54,
+          "h": 3.951,
+          "tris": 612,
+          "placements": 43
+        },
+        {
+          "name": "steam_boiler",
+          "description": "Riveted vertical boiler with fire door, pressure dial and flue",
+          "areas": [
+            6,
+            8
+          ],
+          "w": 1.78,
+          "d": 1.85,
+          "h": 3.52,
+          "tris": 1392,
+          "placements": 42
+        },
+        {
+          "name": "loading_stage",
+          "description": "Raised dock with open stairs, edge rails and rubber buffers",
+          "areas": [
+            8,
+            6,
+            10
+          ],
+          "w": 4.476,
+          "d": 2.099,
+          "h": 2.031,
+          "tris": 720,
+          "placements": 43
+        },
+        {
+          "name": "chain_gantry",
+          "description": "Mobile A-frame gantry with travelling block and suspended hook",
+          "areas": [
+            8,
+            6,
+            10,
+            11
+          ],
+          "w": 3.85,
+          "d": 1.74,
+          "h": 3.33,
+          "tris": 916,
+          "placements": 43
+        },
+        {
+          "name": "capstan",
+          "description": "Twin quay bitts with a thick loop of mooring line",
+          "areas": [
+            8,
+            12
+          ],
+          "w": 2.09,
+          "d": 1.1,
+          "h": 1.138,
+          "tris": 1152,
+          "placements": 43
+        },
+        {
+          "name": "drum_pallet",
+          "description": "Pallet of bunged steel lubricant drums with rolled hoops",
+          "areas": [
+            8,
+            6,
+            10,
+            11
+          ],
+          "w": 1.98,
+          "d": 1.31,
+          "h": 1.14,
+          "tris": 1908,
+          "placements": 43
+        },
+        {
+          "name": "pipe_header",
+          "description": "Flanged dock manifold with isolating valves and gauges",
+          "areas": [
+            8,
+            6
+          ],
+          "w": 2.685,
+          "d": 1.0,
+          "h": 1.625,
+          "tris": 1968,
+          "placements": 43
+        },
+        {
+          "name": "cargo_cradle",
+          "description": "Braced sea freight cases with lifting eyes and routing labels",
+          "areas": [
+            8,
+            6,
+            10
+          ],
+          "w": 2.836,
+          "d": 1.292,
+          "h": 1.768,
+          "tris": 1008,
+          "placements": 43
+        },
+        {
+          "name": "pipe_bundle",
+          "description": "Stillage carrying a triangular pile of hollow steel tubes",
+          "areas": [
+            8,
+            11,
+            6
+          ],
+          "w": 2.25,
+          "d": 2.466,
+          "h": 1.992,
+          "tris": 2472,
+          "placements": 43
+        },
+        {
+          "name": "quay_davit",
+          "description": "Pedestal cargo davit with trussed jib, winch and pulley",
+          "areas": [
+            8,
+            12
+          ],
+          "w": 3.847,
+          "d": 1.52,
+          "h": 3.564,
+          "tris": 676,
+          "placements": 43
+        },
+        {
+          "name": "rescue_station",
+          "description": "Quayside life ring and emergency cabinet with an alarm beacon",
+          "areas": [
+            8,
+            12
+          ],
+          "w": 1.76,
+          "d": 0.718,
+          "h": 2.307,
+          "tris": 672,
+          "placements": 43
+        },
+        {
+          "name": "tyre_rack",
+          "description": "Welded two-tier rack for eight truck tyres",
+          "areas": [
+            10,
+            8,
+            6
+          ],
+          "w": 1.957,
+          "d": 1.154,
+          "h": 2.321,
+          "tris": 3264,
+          "placements": 44
+        },
+        {
+          "name": "air_receiver",
+          "description": "Wheeled workshop compressor with twin cylinder heads and a belt guard",
+          "areas": [
+            10,
+            6
+          ],
+          "w": 2.07,
+          "d": 0.704,
+          "h": 1.367,
+          "tris": 1168,
+          "placements": 44
+        },
+        {
+          "name": "floor_jack",
+          "description": "Hydraulic trolley jack with raised arm and release handle",
+          "areas": [
+            10
+          ],
+          "w": 2.133,
+          "d": 0.674,
+          "h": 1.421,
+          "tris": 664,
+          "placements": 44
+        },
+        {
+          "name": "welding_cart",
+          "description": "Oxy-fuel bottle trolley with pressure regulators and a coiled hose",
+          "areas": [
+            10,
+            6,
+            8,
+            11
+          ],
+          "w": 1.336,
+          "d": 0.691,
+          "h": 1.897,
+          "tris": 1348,
+          "placements": 44
+        },
+        {
+          "name": "engine_cradle",
+          "description": "Stripped straight-four engine with open bores and exhaust runners",
+          "areas": [
+            10,
+            6
+          ],
+          "w": 1.658,
+          "d": 0.982,
+          "h": 1.363,
+          "tris": 1180,
+          "placements": 44
+        },
+        {
+          "name": "vice_bench",
+          "description": "Mechanic’s workbench with a pegboard, spanners and screw vice",
+          "areas": [
+            10,
+            6,
+            8
+          ],
+          "w": 2.39,
+          "d": 0.874,
+          "h": 1.94,
+          "tris": 2008,
+          "placements": 43
+        },
+        {
+          "name": "oil_drain",
+          "description": "Mobile waste oil receiver with a wide funnel and sight tube",
+          "areas": [
+            10,
+            8
+          ],
+          "w": 0.956,
+          "d": 0.956,
+          "h": 1.793,
+          "tris": 1208,
+          "placements": 44
+        },
+        {
+          "name": "shop_fan",
+          "description": "Pedestal ventilation fan with enclosed motor and radial wire guard",
+          "areas": [
+            10,
+            6
+          ],
+          "w": 1.28,
+          "d": 0.916,
+          "h": 2.102,
+          "tris": 1100,
+          "placements": 44
+        },
+        {
+          "name": "metal_lathe",
+          "description": "Belt lathe with chuck, long bed, tool slide and tailstock",
+          "areas": [
+            10,
+            6
+          ],
+          "w": 2.56,
+          "d": 0.914,
+          "h": 1.588,
+          "tris": 956,
+          "placements": 43
+        },
+        {
+          "name": "cement_mixer",
+          "description": "Tilting site mixer with a banded drum, geared cradle and handwheel",
+          "areas": [
+            11
+          ],
+          "w": 1.56,
+          "d": 1.295,
+          "h": 1.798,
+          "tris": 1072,
+          "placements": 29
+        },
+        {
+          "name": "scaffold_bay",
+          "description": "Cross-braced staging with timber planks, access ladder and toe boards",
+          "areas": [
+            11
+          ],
+          "w": 3.551,
+          "d": 1.36,
+          "h": 3.0,
+          "tris": 1600,
+          "placements": 29
+        },
+        {
+          "name": "barrow",
+          "description": "Single-wheel barrow filled with broken masonry and rubble",
+          "areas": [
+            11
+          ],
+          "w": 2.209,
+          "d": 0.759,
+          "h": 0.916,
+          "tris": 720,
+          "placements": 28
+        },
+        {
+          "name": "column_cage",
+          "description": "Starter bars and square stirrups rising out of plywood column shutters",
+          "areas": [
+            11
+          ],
+          "w": 1.53,
+          "d": 1.53,
+          "h": 3.301,
+          "tris": 952,
+          "placements": 29
+        },
+        {
+          "name": "masonry_saw",
+          "description": "Water-cooled stone saw with a sliding bed and blade shroud",
+          "areas": [
+            11
+          ],
+          "w": 1.786,
+          "d": 0.955,
+          "h": 1.74,
+          "tris": 648,
+          "placements": 28
+        },
+        {
+          "name": "plate_compactor",
+          "description": "Petrol plate tamper with tubular roll cage and vibration-isolated handle",
+          "areas": [
+            11
+          ],
+          "w": 1.613,
+          "d": 0.633,
+          "h": 1.181,
+          "tris": 516,
+          "placements": 29
+        },
+        {
+          "name": "brick_stock",
+          "description": "Staggered courses of burnt clay bricks with nested mortar pans",
+          "areas": [
+            11
+          ],
+          "w": 1.53,
+          "d": 0.96,
+          "h": 1.321,
+          "tris": 4284,
+          "placements": 29
+        },
+        {
+          "name": "concrete_skip",
+          "description": "Suspended-pour concrete hopper on a cage stand with gate lever",
+          "areas": [
+            11
+          ],
+          "w": 1.587,
+          "d": 1.572,
+          "h": 2.628,
+          "tris": 864,
+          "placements": 28
+        },
+        {
+          "name": "light_mast",
+          "description": "Telescoping twin floodlight tower on a vented diesel generator",
+          "areas": [
+            11
+          ],
+          "w": 1.66,
+          "d": 1.149,
+          "h": 4.099,
+          "tris": 884,
+          "placements": 28
+        },
+        {
+          "name": "bombil_rack",
+          "description": "Bamboo drying rack strung with rows of Bombay duck",
+          "areas": [
+            12
+          ],
+          "w": 3.244,
+          "d": 1.195,
+          "h": 2.209,
+          "tris": 2676,
+          "placements": 5
+        },
+        {
+          "name": "koli_skiff",
+          "description": "Beached plank skiff with a painted strake, thwarts and two paddles",
+          "areas": [
+            12
+          ],
+          "w": 4.08,
+          "d": 1.364,
+          "h": 1.059,
+          "tris": 308,
+          "placements": 4
+        },
+        {
+          "name": "landing_counter",
+          "description": "Catch sorting table with iced trays, beam scale and steel weighing bowl",
+          "areas": [
+            12
+          ],
+          "w": 2.73,
+          "d": 1.018,
+          "h": 1.487,
+          "tris": 1308,
+          "placements": 4
+        },
+        {
+          "name": "gillnet",
+          "description": "Mending frame with diamond mesh, cork floats and weighted footrope",
+          "areas": [
+            12
+          ],
+          "w": 2.91,
+          "d": 0.94,
+          "h": 2.054,
+          "tris": 1088,
+          "placements": 5
+        },
+        {
+          "name": "seine_winch",
+          "description": "Powered hauling reel with a full seine and flanged spools",
+          "areas": [
+            12
+          ],
+          "w": 2.79,
+          "d": 1.292,
+          "h": 1.552,
+          "tris": 1560,
+          "placements": 4
+        },
+        {
+          "name": "crab_pots",
+          "description": "Pair of wicker crab pots with funnel entrances and braided ribs",
+          "areas": [
+            12
+          ],
+          "w": 2.242,
+          "d": 1.037,
+          "h": 0.746,
+          "tris": 2912,
+          "placements": 4
+        },
+        {
+          "name": "outboard_stand",
+          "description": "Service trestle carrying two outboard motors with exposed propellers",
+          "areas": [
+            12
+          ],
+          "w": 1.811,
+          "d": 1.137,
+          "h": 1.789,
+          "tris": 556,
+          "placements": 4
+        },
+        {
+          "name": "ice_breaker",
+          "description": "Block ice crusher with a feed chute and insulated receiving chest",
+          "areas": [
+            12
+          ],
+          "w": 2.26,
+          "d": 1.016,
+          "h": 1.985,
+          "tris": 736,
+          "placements": 4
+        },
+        {
+          "name": "marker_buoys",
+          "description": "Flagged fishing marker buoys with rope coils in a slatted carrier",
+          "areas": [
+            12
+          ],
+          "w": 2.038,
+          "d": 0.922,
+          "h": 1.987,
+          "tris": 1356,
+          "placements": 5
+        }
+      ]
+    }
+  ]
+}

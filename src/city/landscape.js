@@ -1,3 +1,4 @@
+import {approaches} from './approaches'
 import * as T from 'three'
 import {hillside,promenade,shoreline} from './coast'
 export function landscape(scene,api,IMG){
@@ -32,7 +33,8 @@ export function landscape(scene,api,IMG){
    `)
  };
  let coast,current;
- const ready=fetch('./models/coast/terrain.json').then(r=>r.json()).then(async field=>{
+ const ready=Promise.all(['./models/coast/terrain.json','./city/frontage.json'].map(path=>fetch(path).then(r=>r.json()))).then(async ([field,frontage])=>{
+   approaches(base,frontage,soil);
    land.removeFromParent();land.geometry.dispose();land.material.dispose();
    ground(field.land,0x888273,1.87);
    hillside(base,field.hills,soil);

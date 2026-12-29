@@ -64,3 +64,14 @@ procedural gestures, bags, suitcases, controls and confirmation effect created
 for this game. Passenger animation adapts the existing Rocketbox crowd assets
 credited above. No new third-party assets or online services are required.
 All fares, rider names, payment identifiers and income figures are fictional.
+
+City development branch
+The supplied Gulmohar Gully coordinate plan determines the graph, water, railway,
+district footprints and access points. The user-supplied photographs informed
+the styling. No reference image is embedded as a ground texture.
+Blender source geometry, generator scripts, market labels, furniture and
+terrain were created for this project. Architectural grain derives from the
+CC0 plaster asset credited above. Noto Sans Devanagari (SIL OFL) and DejaVu
+fonts were used to rasterize signage. No font binaries are distributed.
+The GLB loader and instancing use Three.js r152 under the MIT terms above.
+See ASSET_REGISTRY.json for source mappings and measured production assets.

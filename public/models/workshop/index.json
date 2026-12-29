@@ -1,0 +1,530 @@
+[
+ {
+  "name": "power_loom",
+  "description": "Shuttle loom with a warp beam, reed comb and teal cloth roll",
+  "areas": [
+   6
+  ],
+  "w": 2.645,
+  "d": 1.62,
+  "h": 1.685,
+  "tris": 1272
+ },
+ {
+  "name": "bale_press",
+  "description": "Mill press with a piston platen and strapped cotton bale",
+  "areas": [
+   6
+  ],
+  "w": 2.17,
+  "d": 1.112,
+  "h": 2.49,
+  "tris": 480
+ },
+ {
+  "name": "yarn_creel",
+  "description": "Three decks of tapered thread cones on a spindle rack",
+  "areas": [
+   6
+  ],
+  "w": 2.25,
+  "d": 0.87,
+  "h": 1.82,
+  "tris": 1644
+ },
+ {
+  "name": "mill_engine",
+  "description": "Stationary single-cylinder mill engine with a spoked flywheel",
+  "areas": [
+   6,
+   8
+  ],
+  "w": 2.964,
+  "d": 1.47,
+  "h": 2.02,
+  "tris": 1648
+ },
+ {
+  "name": "dye_kettle",
+  "description": "Rimmed textile dye bath with overhead stirrer and drain tap",
+  "areas": [
+   6
+  ],
+  "w": 2.024,
+  "d": 2.232,
+  "h": 2.156,
+  "tris": 1348
+ },
+ {
+  "name": "cotton_wagon",
+  "description": "Slat-sided mill wagon laden with canvas cotton bundles",
+  "areas": [
+   6
+  ],
+  "w": 2.537,
+  "d": 1.247,
+  "h": 1.645,
+  "tris": 920
+ },
+ {
+  "name": "substation",
+  "description": "Oil transformer with fin bank, conservator and porcelain bushings",
+  "areas": [
+   6,
+   8,
+   10,
+   11
+  ],
+  "w": 2.46,
+  "d": 1.903,
+  "h": 2.625,
+  "tris": 1252
+ },
+ {
+  "name": "lint_cyclone",
+  "description": "Conical lint collector with a return duct and removable bin",
+  "areas": [
+   6
+  ],
+  "w": 2.816,
+  "d": 1.54,
+  "h": 3.951,
+  "tris": 612
+ },
+ {
+  "name": "steam_boiler",
+  "description": "Riveted vertical boiler with fire door, pressure dial and flue",
+  "areas": [
+   6,
+   8
+  ],
+  "w": 1.78,
+  "d": 1.85,
+  "h": 3.52,
+  "tris": 1392
+ },
+ {
+  "name": "loading_stage",
+  "description": "Raised dock with open stairs, edge rails and rubber buffers",
+  "areas": [
+   8,
+   6,
+   10
+  ],
+  "w": 4.476,
+  "d": 2.099,
+  "h": 2.031,
+  "tris": 720
+ },
+ {
+  "name": "chain_gantry",
+  "description": "Mobile A-frame gantry with travelling block and suspended hook",
+  "areas": [
+   8,
+   6,
+   10,
+   11
+  ],
+  "w": 3.85,
+  "d": 1.74,
+  "h": 3.33,
+  "tris": 916
+ },
+ {
+  "name": "capstan",
+  "description": "Twin quay bitts with a thick loop of mooring line",
+  "areas": [
+   8,
+   12
+  ],
+  "w": 2.09,
+  "d": 1.1,
+  "h": 1.138,
+  "tris": 1152
+ },
+ {
+  "name": "drum_pallet",
+  "description": "Pallet of bunged steel lubricant drums with rolled hoops",
+  "areas": [
+   8,
+   6,
+   10,
+   11
+  ],
+  "w": 1.98,
+  "d": 1.31,
+  "h": 1.14,
+  "tris": 1908
+ },
+ {
+  "name": "pipe_header",
+  "description": "Flanged dock manifold with isolating valves and gauges",
+  "areas": [
+   8,
+   6
+  ],
+  "w": 2.685,
+  "d": 1.0,
+  "h": 1.625,
+  "tris": 1968
+ },
+ {
+  "name": "cargo_cradle",
+  "description": "Braced sea freight cases with lifting eyes and routing labels",
+  "areas": [
+   8,
+   6,
+   10
+  ],
+  "w": 2.836,
+  "d": 1.292,
+  "h": 1.768,
+  "tris": 1008
+ },
+ {
+  "name": "pipe_bundle",
+  "description": "Stillage carrying a triangular pile of hollow steel tubes",
+  "areas": [
+   8,
+   11,
+   6
+  ],
+  "w": 2.25,
+  "d": 2.466,
+  "h": 1.992,
+  "tris": 2472
+ },
+ {
+  "name": "quay_davit",
+  "description": "Pedestal cargo davit with trussed jib, winch and pulley",
+  "areas": [
+   8,
+   12
+  ],
+  "w": 3.847,
+  "d": 1.52,
+  "h": 3.564,
+  "tris": 676
+ },
+ {
+  "name": "rescue_station",
+  "description": "Quayside life ring and emergency cabinet with an alarm beacon",
+  "areas": [
+   8,
+   12
+  ],
+  "w": 1.76,
+  "d": 0.718,
+  "h": 2.307,
+  "tris": 672
+ },
+ {
+  "name": "tyre_rack",
+  "description": "Welded two-tier rack for eight truck tyres",
+  "areas": [
+   10,
+   8,
+   6
+  ],
+  "w": 1.957,
+  "d": 1.154,
+  "h": 2.321,
+  "tris": 3264
+ },
+ {
+  "name": "air_receiver",
+  "description": "Wheeled workshop compressor with twin cylinder heads and a belt guard",
+  "areas": [
+   10,
+   6
+  ],
+  "w": 2.07,
+  "d": 0.704,
+  "h": 1.367,
+  "tris": 1168
+ },
+ {
+  "name": "floor_jack",
+  "description": "Hydraulic trolley jack with raised arm and release handle",
+  "areas": [
+   10
+  ],
+  "w": 2.133,
+  "d": 0.674,
+  "h": 1.421,
+  "tris": 664
+ },
+ {
+  "name": "welding_cart",
+  "description": "Oxy-fuel bottle trolley with pressure regulators and a coiled hose",
+  "areas": [
+   10,
+   6,
+   8,
+   11
+  ],
+  "w": 1.336,
+  "d": 0.691,
+  "h": 1.897,
+  "tris": 1348
+ },
+ {
+  "name": "engine_cradle",
+  "description": "Stripped straight-four engine with open bores and exhaust runners",
+  "areas": [
+   10,
+   6
+  ],
+  "w": 1.658,
+  "d": 0.982,
+  "h": 1.363,
+  "tris": 1180
+ },
+ {
+  "name": "vice_bench",
+  "description": "Mechanic\u2019s workbench with a pegboard, spanners and screw vice",
+  "areas": [
+   10,
+   6,
+   8
+  ],
+  "w": 2.39,
+  "d": 0.874,
+  "h": 1.94,
+  "tris": 2008
+ },
+ {
+  "name": "oil_drain",
+  "description": "Mobile waste oil receiver with a wide funnel and sight tube",
+  "areas": [
+   10,
+   8
+  ],
+  "w": 0.956,
+  "d": 0.956,
+  "h": 1.793,
+  "tris": 1208
+ },
+ {
+  "name": "shop_fan",
+  "description": "Pedestal ventilation fan with enclosed motor and radial wire guard",
+  "areas": [
+   10,
+   6
+  ],
+  "w": 1.28,
+  "d": 0.916,
+  "h": 2.102,
+  "tris": 1100
+ },
+ {
+  "name": "metal_lathe",
+  "description": "Belt lathe with chuck, long bed, tool slide and tailstock",
+  "areas": [
+   10,
+   6
+  ],
+  "w": 2.56,
+  "d": 0.914,
+  "h": 1.588,
+  "tris": 956
+ },
+ {
+  "name": "cement_mixer",
+  "description": "Tilting site mixer with a banded drum, geared cradle and handwheel",
+  "areas": [
+   11
+  ],
+  "w": 1.56,
+  "d": 1.295,
+  "h": 1.798,
+  "tris": 1072
+ },
+ {
+  "name": "scaffold_bay",
+  "description": "Cross-braced staging with timber planks, access ladder and toe boards",
+  "areas": [
+   11
+  ],
+  "w": 3.551,
+  "d": 1.36,
+  "h": 3.0,
+  "tris": 1600
+ },
+ {
+  "name": "barrow",
+  "description": "Single-wheel barrow filled with broken masonry and rubble",
+  "areas": [
+   11
+  ],
+  "w": 2.209,
+  "d": 0.759,
+  "h": 0.916,
+  "tris": 720
+ },
+ {
+  "name": "column_cage",
+  "description": "Starter bars and square stirrups rising out of plywood column shutters",
+  "areas": [
+   11
+  ],
+  "w": 1.53,
+  "d": 1.53,
+  "h": 3.301,
+  "tris": 952
+ },
+ {
+  "name": "masonry_saw",
+  "description": "Water-cooled stone saw with a sliding bed and blade shroud",
+  "areas": [
+   11
+  ],
+  "w": 1.786,
+  "d": 0.955,
+  "h": 1.74,
+  "tris": 648
+ },
+ {
+  "name": "plate_compactor",
+  "description": "Petrol plate tamper with tubular roll cage and vibration-isolated handle",
+  "areas": [
+   11
+  ],
+  "w": 1.613,
+  "d": 0.633,
+  "h": 1.181,
+  "tris": 516
+ },
+ {
+  "name": "brick_stock",
+  "description": "Staggered courses of burnt clay bricks with nested mortar pans",
+  "areas": [
+   11
+  ],
+  "w": 1.53,
+  "d": 0.96,
+  "h": 1.321,
+  "tris": 4284
+ },
+ {
+  "name": "concrete_skip",
+  "description": "Suspended-pour concrete hopper on a cage stand with gate lever",
+  "areas": [
+   11
+  ],
+  "w": 1.587,
+  "d": 1.572,
+  "h": 2.628,
+  "tris": 864
+ },
+ {
+  "name": "light_mast",
+  "description": "Telescoping twin floodlight tower on a vented diesel generator",
+  "areas": [
+   11
+  ],
+  "w": 1.66,
+  "d": 1.149,
+  "h": 4.099,
+  "tris": 884
+ },
+ {
+  "name": "bombil_rack",
+  "description": "Bamboo drying rack strung with rows of Bombay duck",
+  "areas": [
+   12
+  ],
+  "w": 3.244,
+  "d": 1.195,
+  "h": 2.209,
+  "tris": 2676
+ },
+ {
+  "name": "koli_skiff",
+  "description": "Beached plank skiff with a painted strake, thwarts and two paddles",
+  "areas": [
+   12
+  ],
+  "w": 4.08,
+  "d": 1.364,
+  "h": 1.059,
+  "tris": 308
+ },
+ {
+  "name": "landing_counter",
+  "description": "Catch sorting table with iced trays, beam scale and steel weighing bowl",
+  "areas": [
+   12
+  ],
+  "w": 2.73,
+  "d": 1.018,
+  "h": 1.487,
+  "tris": 1308
+ },
+ {
+  "name": "gillnet",
+  "description": "Mending frame with diamond mesh, cork floats and weighted footrope",
+  "areas": [
+   12
+  ],
+  "w": 2.91,
+  "d": 0.94,
+  "h": 2.054,
+  "tris": 1088
+ },
+ {
+  "name": "seine_winch",
+  "description": "Powered hauling reel with a full seine and flanged spools",
+  "areas": [
+   12
+  ],
+  "w": 2.79,
+  "d": 1.292,
+  "h": 1.552,
+  "tris": 1560
+ },
+ {
+  "name": "crab_pots",
+  "description": "Pair of wicker crab pots with funnel entrances and braided ribs",
+  "areas": [
+   12
+  ],
+  "w": 2.242,
+  "d": 1.037,
+  "h": 0.746,
+  "tris": 2912
+ },
+ {
+  "name": "outboard_stand",
+  "description": "Service trestle carrying two outboard motors with exposed propellers",
+  "areas": [
+   12
+  ],
+  "w": 1.811,
+  "d": 1.137,
+  "h": 1.789,
+  "tris": 556
+ },
+ {
+  "name": "ice_breaker",
+  "description": "Block ice crusher with a feed chute and insulated receiving chest",
+  "areas": [
+   12
+  ],
+  "w": 2.26,
+  "d": 1.016,
+  "h": 1.985,
+  "tris": 736
+ },
+ {
+  "name": "marker_buoys",
+  "description": "Flagged fishing marker buoys with rope coils in a slatted carrier",
+  "areas": [
+   12
+  ],
+  "w": 2.038,
+  "d": 0.922,
+  "h": 1.987,
+  "tris": 1356
+ }
+]

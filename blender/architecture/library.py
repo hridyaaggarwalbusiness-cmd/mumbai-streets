@@ -17,9 +17,9 @@ cli.add_argument('--samples',type=int,default=3)
 cli.add_argument('--render-only',action='store_true')
 cli.add_argument("--faces",type=Path)
 args=cli.parse_args(sys.argv[sys.argv.index('--')+1:])
-bpy.context.preferences.filepaths.save_version=0
 OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version=0
 scene=bpy.context.scene
 tex=bpy.data.images.load(str(HERE/'grain.jpg'))
 tex.pack()
@@ -154,7 +154,7 @@ def model(name):
 if args.render: args.render.mkdir(parents=True,exist_ok=True)
 light()
 registry=HERE/'manifest.json'
-index=json.loads(registry.read_text()) if registry.exists() else {}
+index={}
 for group in args.names:
     names=([f'{group}{i+1:02}' for i in range({'home':20,'arcade':15,'works':10,'tower':10}[group])]
            if group in ('home','arcade','works','tower') else group.split(','))
@@ -188,4 +188,11 @@ for group in args.names:
         if not args.render_only:bpy.ops.wm.save_as_mainfile(filepath=str(src),compress=True)
         for o in list(scene.objects):
             if o.type=='MESH':bpy.data.objects.remove(o,do_unlink=True)
-    if not args.render_only:registry.write_text(json.dumps(dict(sorted(index.items())),indent=2)+'\n')
+if index:
+    # Keep other groups intact and expose only the completed index to Vite.
+    import os
+    current=json.loads(registry.read_text()) if registry.exists() else {}
+    current.update(index)
+    staging=registry.with_suffix(f'.{os.getpid()}.tmp')
+    staging.write_text(json.dumps(dict(sorted(current.items())),indent=2)+'\n')
+    staging.replace(registry)

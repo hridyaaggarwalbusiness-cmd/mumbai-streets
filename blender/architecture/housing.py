@@ -66,7 +66,7 @@ def condenser(m,x,y,z):
     for i in range(6):
         m.front(iron,x+.26,y-.429,z-.16+i*.047,.16,.019)
 
-def railing(m,x,y,z,w,frame,solid=False):
+def railing(m,x,y,z,w,frame,solid=False,landing=False):
     r=m.r
     m.box(plaster,x,y-.54,z+.06,w,1.18,.17,.064)
     wy=y-1.084
@@ -80,8 +80,10 @@ def railing(m,x,y,z,w,frame,solid=False):
         for pos in centres(x,w,int(w/.24)):
             m.slab(frame,pos,wy,z+.19,.034,.034,.944)
     for s in (-1,1):
+        if landing and s==1:continue
         m.box(frame,x+s*(w*.5-.024),y-.55,z+1.13,.082,1.16,.075)
         m.slab(frame,x+s*(w*.5-.024),wy,z+.17,.077,.079,.96)
+    if landing:return
     if r.random()<.42:
         laundry(m,x,wy+.08,z+1.98,min(w,3.8))
     elif r.random()<.65:
@@ -120,6 +122,105 @@ def window(m,x,y,z,w,h,frame,trim,j,canopy=True,shutter=False):
         for i in range(3):
             m.front(0x887d6e,x+w*(.09+.11*i),y-.044,z+.08,.027,h*.56)
 
+def flight(m,first,frame):
+    """Two stringers, wall ties and continuous handrails meet the open balcony end."""
+    rise=(first+.145)/18
+    run=.298
+    for j in range(18):
+        x=5.235-run*j
+        z=(j+1)*rise
+        m.box(ground,x,-5.57,z-.061,.31,1.065,.122)
+        m.box(limestone,x+.141,-5.57,z-.029,.032,1.071,.056)
+        for y in (-6.056,-5.084):
+            m.slab(frame,x,y,z-.09,.044,.051,1.065)
+    for y in (-6.056,-5.084):
+        for dz,r in ((.97,.051),(.59,.024),(.22,.025)):
+            m.rod(frame,(5.235,y,rise+dz),(.01,y,first+.145+dz),r,6)
+        m.rod(iron,(5.235,y,.1),(.01,y,first-.071),.123,4)
+    for j in (4,11):
+        x=5.235-run*j
+        z=(j+1)*rise-.166
+        m.slab(ground,x,-5.55,0,.173,.19,z)
+        m.box(iron,x,-5.55,z,.17,1.1,.163)
+        for side in (-1,1):
+            m.rod(iron,(x,-5.55,z-.43),(x,-5.55+side*.48,z),.058,4)
+    m.box(ground,-.61,-5.57,first-.064,1.39,1.153,.106)
+    # Hang the landing off the first-floor beam, leaving the lower doors clear.
+    for x in (-1.19,.042):
+        m.box(iron,x,-5.45,first-.146,.123,1.364,.13)
+        m.rod(iron,(x,-5.008,first-.646),(x,-6.056,first-.161),.069,4)
+        m.box(ground,x,-4.992,first-.377,.221,.159,.681)
+
+def shop_frontage(m,index,col,frame,trim,first):
+    """Reserve the two 5.6 m shops, canopies and the game's floating sign panels."""
+    m.slab(shaded(col,.78),0,1.71,0,11.93,6.58,first)
+    base=shaded(frame,1.29)
+    for cx in (-5.928,0,5.928):
+        m.slab(shaded(col,.81),cx,-3.32,0,.142,3.5,first)
+        m.slab(base,cx,-4.925,0,.173,.372,.51)
+        m.slab(trim,cx,-4.97,3.17,.185,.33,.26)
+        if index%3==0:
+            m.pipe(frame,cx,-5.106,.48,.078,2.75,8)
+            for z in (.46,.61,2.76,3.12):
+                m.pipe(gold,cx,-5.11,z,.091,.066,8)
+        elif index%3==1:
+            m.slab(frame,cx,-5.105,.51,.127,.126,2.65)
+            for z in (.58,.91,1.24,1.57,1.90,2.23):
+                m.front(limestone,cx,-5.172,z,.082,.222)
+        else:
+            m.slab(steel,cx,-5.12,.51,.142,.148,2.65)
+            m.front(frame,cx,-5.196,.52,.064,2.55)
+    m.box(ground,0,-3.4,first-.049,12,3.45,.189)
+    for x in (-3,3):
+        # Deep transom above the shop shell and varied fascia above the sign.
+        m.box(frame,x,-3.31,3.31,5.76,3.39,.25)
+        if index%3==0:
+            m.box(wood,x,-5.232,3.46,5.934,.654,.111)
+            for u in centres(x,5.82,16):
+                m.box(trim,u,-5.37,3.447,.117,.495,.09)
+        elif index%3==1:
+            m.box(base,x,-5.31,3.465,5.995,.844,.131,.05)
+            m.box(cream,x,-5.738,3.451,5.81,.045,.043)
+        else:
+            m.box(trim,x,-5.095,3.473,5.9,.44,.122)
+        # A side entrance in the residential wing behind the shop, visible in alleys.
+        s=1 if x>0 else -1
+        y=-.17 if index%2 else 3.37
+        m.slab(frame,s*5.985,y,0,.086,1.74,2.63)
+        m.slab(glass(),s*6.033,y,.61,.03,1.46,1.83)
+        m.slab(trim,s*6.067,y,2.58,.31,2.06,.129)
+        for v in centres(y,1.42,4):
+            m.slab(metal,s*6.058,v,.61,.033,.056,1.84)
+
+def lift_core(m,index,n,first,height,end,col,frame,trim):
+    """Full-height external stairwell and roof access over a dressed stone podium."""
+    side=1 if index==12 else -1
+    x=side*4.81
+    m.slab(frame,x,-.49,0,2.855,2.73,end+.93,bevel=.129)
+    m.slab(shaded(col,.86),x,-.49,end+.89,2.836,2.7,1.31)
+    m.slab(trim,x,-.49,end+2.2,3.04,2.93,.151)
+    m.front(wood,x,-1.867,end+.25,1.09,1.93)
+    for j in range(n+1):
+        z=first+(j-1)*height if j else 0
+        for y in (-1.46,.48):
+            m.slab(trim,6.238*side,y,z,.149,.216,height if j else first)
+        m.slab(glass(0x30444d),6.254*side,-.49,z+.65,.069,1.58,1.88)
+        for dz in (.66,1.61,2.52):
+            m.slab(steel,6.298*side,-.49,z+dz,.102,1.65,.084)
+    m.box(frame,0,-4.942,first-.19,12.045,.94,.423)
+    m.box(trim,0,-5.43,first-.075,12.114,.089,.111)
+    for s in (-1,1):
+        for cx in (2.16,5.60):
+            m.slab(ground,s*cx,-4.59,0,.657,1.149,first-.31,bevel=.059)
+            m.slab(frame,s*cx,-4.63,0,.709,1.203,.64,bevel=.073)
+            m.slab(trim,s*cx,-4.63,first-.637,.74,1.21,.231)
+            for z in (.89,1.27,1.65,2.03,2.41):
+                m.front(steel,s*cx,-5.174,z,.537,.045)
+        m.slab(ground,s*5.44,-4.006,0,1.01,.678,first-.3)
+    m.box(trim,0,-5.29,2.868,4.86,1.357,.169,.144)
+    m.box(lit(),0,-5.978,2.89,3.75,.046,.064)
+
+
 def building(index,mixed=False):
     bays,n,style,top,col,frame=(ARCADES if mixed else HOMES)[index-1]
     m=Site(('arcade' if mixed else 'home')+f'{index:02}',12,10)
@@ -128,19 +229,16 @@ def building(index,mixed=False):
     height=r.uniform(2.95,3.27)
     end=first+height*n
     trim=shaded(col,1.12)
-    # The deep plinth leaves an unoccupied market arcade with 5.74 m clear width per shop.
+    stairs=style=='stair' and not mixed
+    tall=not mixed and index in (12,16)
     if mixed:
-        m.slab(shaded(col,.78),0,1.7,0,11.93,6.6,first)
-        for cx in (-5.867,0,5.867):
-            m.slab(shaded(col,.81),cx,-3.32,0,.25,3.4,first)
-            m.slab(ground,cx,-4.93,0,.272,.264,.5)
-            m.slab(trim,cx,-4.97,3.16,.288,.33,.26)
-        m.box(ground,0,-3.4,first-.049,12,3.45,.189)
+        shop_frontage(m,index,col,frame,trim,first)
     else:
         yy=-3.73
         m.slab(shaded(col,.92),0,.635,0,11.92,8.73,first)
         m.box(ground,0,.635,.23,11.97,8.77,.46)
-        for x in (-5.8,-2.16,2.16,5.8):
+        piers=() if tall else (-5.8,-2.16,2.16,5.8)
+        for x in piers:
             m.slab(trim,x,-4.84,0,.31,.33,first,bevel=.029)
             m.slab(ground,x,-4.84,0,.4,.4,.42)
         m.front(wood,0,yy-.016,.05,2.56,2.69)
@@ -161,16 +259,26 @@ def building(index,mixed=False):
         m.slab(trim,0,-.061,z,12.02,10.163,.157)
         m.front(shaded(col,.64),0,face-.009,z+.16,11.89,.085)
         for k,cx in enumerate(centres(0,11.66,bays)):
+            if stairs and not j and bays==3 and k==0:cx=-4.13
             inset=style=='bay' and k in (0,bays-1)
             fy=face-(.62 if inset else 0)
             if inset:
                 m.slab(shaded(col,.97),cx,face-.297,z+.018,2.71,.646,height-.023,bevel=.085)
+            if stairs and j==0 and k==1:
+                # The landing door replaces the window beside the stairhead.
+                cx=-1.474 if bays==4 else -.973
+                m.front(wood,cx,fy-.039,z+.146,1.19,2.27)
+                m.front(glass(),cx,fy-.059,z+1.08,.973,1.18)
+                m.box(trim,cx,fy-.166,z+2.493,1.56,.356,.161)
+                for s in (-1,1):m.slab(frame,cx+.633*s,fy-.093,z+.146,.11,.18,2.37)
+                m.box(gold,cx+.407,fy-.144,z+1.047,.13,.136,.056)
+                continue
             if style=='arc':
                 m.arch_window(cx,fy,z+.4,1.72,2.27,trim,frame,glass(),True)
             else:
                 window(m,cx,fy,z+.66,1.62 if bays==4 else 1.77,1.78,frame,trim,j,
                        canopy=style!='wrap',shutter=(top=='tile' or style=='stair') and j<2)
-            if j<3 and r.random()<.38:
+            if j<3 and r.random()<.38 and not (stairs and j==0):
                 condenser(m,cx-.66,fy,z+.386)
             for _ in range(3):
                 m.front(shaded(col,r.uniform(.72,.95)),cx+r.uniform(-1,1),fy-.017,z+.11,r.uniform(.03,.15),r.uniform(.14,.73))
@@ -178,6 +286,7 @@ def building(index,mixed=False):
         for s in (-1,1):
             xx=s*5.967
             for t in (-3.48,-.51,2.92):
+                if tall and t==-.51 and s==(1 if index==12 else -1):continue
                 m.panel(glass(r.choice((0x314445,0x505e60,0x424442))),
                         *[(xx,t-.71,z+.86),(xx,t+.71,z+.86),(xx,t+.71,z+2.46),(xx,t-.71,z+2.46)][::s])
                 m.box(trim,s*6.052,t,z+2.48,.29,1.63,.108)
@@ -190,17 +299,13 @@ def building(index,mixed=False):
                    'arc':[(0,11.36)] if j==0 else [],'steps':[(0,11.54-1.36*j)],
                    'bay':[(0,5.41)],'stair':[(-2.74,5.52)]}[style]
         for cx,bw in balconies:
-            railing(m,cx,face,z,bw,frame,style in ('steps','bay') or j>3)
+            railing(m,cx,face,z,bw,frame,style in ('steps','bay') or j>3,landing=stairs and j==0)
         if style in ('wrap','arc'):
             for x in centres(0,11.52*(bays+1)/bays,bays+1):
                 m.slab(frame,x,-6.036,z+.13,.11,.118,height-.1)
                 m.box(cream,x,-6.032,z+height-.16,.22,.23,.31)
-    if style=='stair' and not mixed:
-        for j in range(16):
-            m.box(ground,5.37-.35*j,-5.62,(j+1)*first/16,.385,.96,.132)
-            if j%3==0:m.slab(iron,5.37-.35*j,-6.084,(j+1)*first/16,.051,.048,1)
-        m.rod(iron,(5.37,-6.084,first/16+.98),(.11,-6.084,first+.98),.038)
-        m.rod(ground,(5.37,-5.62,0),(.11,-5.62,first-.196),.175,5)
+    if stairs:flight(m,first,frame)
+    if tall:lift_core(m,index,n,first,height,end,col,frame,trim)
     for s in (-1,1):
         m.pipe(metal,s*5.812,-5.22,.052,.067,end-.052,7)
         for k in range(n+1):

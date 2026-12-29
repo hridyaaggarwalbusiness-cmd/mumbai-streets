@@ -12,9 +12,9 @@
     ],
     "height": 11.938,
     "source": "arcade.blend",
-    "tris": 5530,
+    "tris": 5874,
     "draws": 2,
-    "bytes": 320796
+    "bytes": 338988
   },
   "arcade02": {
     "id": "arcade02",
@@ -29,9 +29,9 @@
     ],
     "height": 15.893,
     "source": "arcade.blend",
-    "tris": 6410,
+    "tris": 6668,
     "draws": 2,
-    "bytes": 372832
+    "bytes": 386764
   },
   "arcade03": {
     "id": "arcade03",
@@ -40,15 +40,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       12.233
     ],
     "height": 12.233,
     "source": "arcade.blend",
-    "tris": 3898,
+    "tris": 4918,
     "draws": 3,
-    "bytes": 233864
+    "bytes": 286072
   },
   "arcade04": {
     "id": "arcade04",
@@ -63,9 +63,9 @@
     ],
     "height": 8.629,
     "source": "arcade.blend",
-    "tris": 2650,
+    "tris": 2994,
     "draws": 3,
-    "bytes": 172324
+    "bytes": 190516
   },
   "arcade05": {
     "id": "arcade05",
@@ -74,15 +74,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       14.886
     ],
     "height": 14.886,
     "source": "arcade.blend",
-    "tris": 5212,
+    "tris": 5470,
     "draws": 2,
-    "bytes": 301412
+    "bytes": 315348
   },
   "arcade06": {
     "id": "arcade06",
@@ -91,15 +91,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.323,
       12.086
     ],
     "height": 12.086,
     "source": "arcade.blend",
-    "tris": 3012,
+    "tris": 4032,
     "draws": 3,
-    "bytes": 182328
+    "bytes": 234532
   },
   "arcade07": {
     "id": "arcade07",
@@ -114,9 +114,9 @@
     ],
     "height": 15.31,
     "source": "arcade.blend",
-    "tris": 5162,
+    "tris": 5506,
     "draws": 3,
-    "bytes": 305976
+    "bytes": 324168
   },
   "arcade08": {
     "id": "arcade08",
@@ -131,9 +131,9 @@
     ],
     "height": 9.32,
     "source": "arcade.blend",
-    "tris": 4084,
+    "tris": 4342,
     "draws": 2,
-    "bytes": 246640
+    "bytes": 260576
   },
   "arcade09": {
     "id": "arcade09",
@@ -142,15 +142,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       18.727
     ],
     "height": 18.727,
     "source": "arcade.blend",
-    "tris": 4388,
+    "tris": 5408,
     "draws": 3,
-    "bytes": 258404
+    "bytes": 310608
   },
   "arcade10": {
     "id": "arcade10",
@@ -159,15 +159,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       15.438
     ],
     "height": 15.438,
     "source": "arcade.blend",
-    "tris": 5094,
+    "tris": 5438,
     "draws": 3,
-    "bytes": 293800
+    "bytes": 311996
   },
   "arcade11": {
     "id": "arcade11",
@@ -176,15 +176,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       12.156
     ],
     "height": 12.156,
     "source": "arcade.blend",
-    "tris": 3056,
+    "tris": 3314,
     "draws": 3,
-    "bytes": 189064
+    "bytes": 203004
   },
   "arcade12": {
     "id": "arcade12",
@@ -199,9 +199,9 @@
     ],
     "height": 8.804,
     "source": "arcade.blend",
-    "tris": 2974,
+    "tris": 3994,
     "draws": 3,
-    "bytes": 189532
+    "bytes": 241736
   },
   "arcade13": {
     "id": "arcade13",
@@ -210,15 +210,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.444,
       11.43,
       17.822
     ],
     "height": 17.822,
     "source": "arcade.blend",
-    "tris": 4488,
+    "tris": 4832,
     "draws": 3,
-    "bytes": 264372
+    "bytes": 282564
   },
   "arcade14": {
     "id": "arcade14",
@@ -233,9 +233,9 @@
     ],
     "height": 15.903,
     "source": "arcade.blend",
-    "tris": 6491,
+    "tris": 6749,
     "draws": 2,
-    "bytes": 372432
+    "bytes": 386368
   },
   "arcade15": {
     "id": "arcade15",
@@ -250,9 +250,9 @@
     ],
     "height": 11.949,
     "source": "arcade.blend",
-    "tris": 3148,
+    "tris": 4168,
     "draws": 3,
-    "bytes": 198256
+    "bytes": 250464
   },
   "campus": {
     "id": "campus",
@@ -467,13 +467,13 @@
     "dimensions": [
       12.57,
       11.77,
-      8.353
+      8.223
     ],
     "height": 8.223,
     "source": "home.blend",
-    "tris": 3212,
+    "tris": 3760,
     "draws": 3,
-    "bytes": 201952
+    "bytes": 231584
   },
   "home05": {
     "id": "home05",
@@ -601,15 +601,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.546,
       11.43,
       26.736
     ],
     "height": 26.736,
     "source": "home.blend",
-    "tris": 7788,
+    "tris": 8808,
     "draws": 3,
-    "bytes": 438648
+    "bytes": 487972
   },
   "home13": {
     "id": "home13",
@@ -669,15 +669,15 @@
       10
     ],
     "dimensions": [
-      12.394,
+      12.546,
       11.43,
       30.301
     ],
     "height": 30.301,
     "source": "home.blend",
-    "tris": 8756,
+    "tris": 9636,
     "draws": 3,
-    "bytes": 490204
+    "bytes": 532060
   },
   "home17": {
     "id": "home17",
@@ -688,13 +688,13 @@
     "dimensions": [
       12.57,
       11.77,
-      11.921
+      11.791
     ],
     "height": 11.791,
     "source": "home.blend",
-    "tris": 5046,
+    "tris": 5390,
     "draws": 3,
-    "bytes": 299656
+    "bytes": 318464
   },
   "home18": {
     "id": "home18",
@@ -755,14 +755,14 @@
     ],
     "dimensions": [
       41.216,
-      21.415,
+      22.559,
       26.28
     ],
     "height": 26.28,
     "source": "hospital.blend",
-    "tris": 2544,
+    "tris": 3432,
     "draws": 3,
-    "bytes": 163008
+    "bytes": 206356
   },
   "kiosk": {
     "id": "kiosk",
@@ -932,7 +932,7 @@
     "source": "station.blend",
     "tris": 17739,
     "draws": 3,
-    "bytes": 943844
+    "bytes": 943268
   },
   "thela": {
     "id": "thela",
@@ -1009,15 +1009,15 @@
       20
     ],
     "dimensions": [
-      24.384,
+      23.54,
       19.691,
       60.845
     ],
     "height": 60.81,
     "source": "tower.blend",
-    "tris": 3428,
+    "tris": 5662,
     "draws": 3,
-    "bytes": 183772
+    "bytes": 303452
   },
   "tower05": {
     "id": "tower05",
@@ -1083,9 +1083,9 @@
     ],
     "height": 57.34,
     "source": "tower.blend",
-    "tris": 3440,
+    "tris": 5616,
     "draws": 3,
-    "bytes": 209044
+    "bytes": 325544
   },
   "tower09": {
     "id": "tower09",
@@ -1247,15 +1247,15 @@
       20
     ],
     "dimensions": [
-      22.249,
+      22.755,
       16.581,
       15.464
     ],
     "height": 15.464,
     "source": "works.blend",
-    "tris": 3614,
+    "tris": 5758,
     "draws": 2,
-    "bytes": 210984
+    "bytes": 310732
   },
   "works08": {
     "id": "works08",

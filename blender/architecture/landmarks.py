@@ -53,8 +53,8 @@ def station():
                     m.front(m.r.choice((lit(),glass())),cx,-7.28,1.23,1.83,.77)
                     m.box(slate,cx,-7.52,1.14,2.43,.67,.138)
                     m.front(0x294269,cx,-7.31,2.47,2.12,.5)
-            for z in (5.63,5.96,11.62,12.02):
-                m.box(sand,s*15.41,-7.12,z,13.36,.91,.212)
+        for z in (5.63,5.96,11.62,12.02):
+            m.box(sand,s*15.41,-7.12,z,13.36,.91,.212)
         for xx in centres(s*15.89,11.61,6):
             m.pipe(cream,xx,-7,12.05,.141,.93,7)
         m.box(sand,s*15.88,-7,13.02,12.21,.59,.256)
@@ -318,8 +318,32 @@ def hospital():
     m.slab(cream,0,1,0,12.41,19.1,26.28,bevel=.88)
     m.front(glass(),0,-8.58,4.18,7.66,13.27)
     for x in range(-3,4):m.box(steel,x,-8.716,10.81,.114,.21,13.4)
-    m.entry(0,-8.58,0,8.41,3.82)
-    m.box(red,0,-10.71,3.89,9.56,.31,.57)
+    # Drive-through ambulance lane along the ward frontage, clear above 3.8 m.
+    m.front(glass(0x26404a),0,-8.583,.016,9.8,3.97)
+    for x in range(-4,5):
+        m.slab(steel,x,-8.665,0,.096,.14,3.92)
+    m.box(cream,0,-8.672,2.91,9.86,.161,.147)
+    m.box(red,0,-8.717,1.31,9.79,.034,.119)
+    m.slab(cream,0,-9.49,4.16,21.45,4.846,.461,bevel=.34)
+    m.slab(red,0,-9.49,3.91,21.65,4.98,.56,bevel=.35)
+    for x in (-9.65,-5.32,5.32,9.65):
+        m.pipe(steel,x,-11.65,0,.179,3.99,10)
+        m.pipe(ground,x,-11.65,0,.281,.82,10)
+        for z in (.37,.62):m.pipe(gold,x,-11.65,z,.295,.097,10)
+        m.box(lit(),x,-9.8,3.875,.214,2.27,.085)
+    for x in (-7.47,0,7.47):
+        m.box(cream,x,-11.81,4.252,1.21,.374,1.208,.08)
+        m.front(red,x,-12.005,3.803,.279,.914)
+        m.front(red,x,-12.009,4.118,.93,.286)
+    for z in (-11.57,-8.99):
+        m.box(gold,0,z,.048,18.63,.102,.036)
+    for x in centres(0,3.2,6):
+        m.box(cream,x,-10.28,.046,.301,2.37,.034)
+    for side in (-1,1):
+        for j in range(3):
+            x=side*5.64+j*.668
+            for q in (-1,1):
+                m.rod(cream,(x,-10.26+.58*q,.077),(x+.466,-10.26,.077),.064,4)
     for w,h in [(5.72,1.72),(1.72,5.72)]:m.box(red,0,-8.68,21.78,w,.31,h)
     return m
 

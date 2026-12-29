@@ -13,8 +13,9 @@ def tower_piece(m,x,y,z,w,d,n,col,trim,profile='slab',pitch=3.47):
         if profile=='trumpet':sx=sy=.75+.25*(2*q-1)**2
         elif profile=='sail':sx=.73+.27*cos(q*pi*.65); offset=w*(1-sx)*.46
         elif profile=='steps':sx=1-.105*int(q*3); sy=1-.05*int(q*3)
-        elif profile=='lean':sx=.8; offset=w*.187*(2*q-1)
+        elif profile=='lean':sx=.86-.068*q; offset=w*.064*(2*q-1)
         elif profile=='blade':sy=1.-.23*q
+        elif profile=='terraced':sx=1-.083*(i>=6)-.064*(i>=11); sy=1-.082*(i>=11)
         elif profile=='pinch':sx=1.-.21*sin(q*pi)
         if round_plan:
             points=[(cos(k*tau/18),sin(k*tau/18)) for k in range(18)]
@@ -75,12 +76,84 @@ def podium(m,w,d,col=cream):
             m.pipe(lit(),cx,y-1.73,.69,.081,.063,8)
         m.slab(iron,s*w*.464,y,0,.44,.52,5.52)
 
+def service_spine(m,i):
+    """A solid escape stair ties the glazed floors back to a two-storey plinth."""
+    floors=15 if i==4 else 14
+    side=1 if i==4 else -1
+    cap=6+floors*3.47
+    x=side*8.22
+    cladding=0xe4d5b9 if i==4 else 0xc8ccc4
+    m.slab(cladding,x,1.27,5.51,5.46,10.44,cap-4.09,bevel=.36)
+    m.slab(iron,x,1.27,cap+1.42,5.65,10.59,.21,bevel=.31)
+    for y in (-3.13,5.67):
+        m.slab(ground,side*10.97,y,5.96,.31,.58,cap-4.92)
+    for j in range(floors):
+        z=6+j*3.47
+        m.slab(glass(0x3e5358),side*10.986,1.27,z+.49,.123,6.94,2.35)
+        for y in (-1.34,1.27,3.88):
+            m.slab(steel,side*11.066,y,z+.52,.14,.082,2.309)
+        m.slab(cladding,side*11.173,1.27,z+2.85,.47,7.27,.149)
+        m.front(glass(0x39505e),side*9.79,-3.985,z+.74,1.18,1.99)
+        m.box(steel,side*9.79,-4.15,z+2.76,1.48,.43,.12)
+    # Slatted parking levels, a drop edge and structural pilasters on all sides.
+    m.slab(ground,0,.21,5.92,22.6,17.04,6.99,bevel=.77)
+    for j in range(2):
+        z=6+j*3.47
+        m.slab(cladding,0,.21,z+3.14,23.13,17.73,.39,bevel=.74)
+        for sign in (-1,1):
+            m.box(dark,0,.21+sign*8.56,z+1.81,20.79,.134,2.18)
+            m.box(dark,sign*11.324,.21,z+1.81,.14,15.38,2.18)
+            for k in range(6):
+                m.box(steel,0,.21+sign*8.69,z+.87+.35*k,20.86,.24,.134)
+                m.box(steel,sign*11.466,.21,z+.87+.35*k,.249,15.52,.134)
+    for sign in (-1,1):
+        for xx in centres(0,23.61,7):
+            m.slab(cladding,xx,.21+sign*8.63,5.94,.526,.487,6.94)
+        for yy in centres(.21,17.5,5):
+            m.slab(cladding,sign*11.41,yy,5.94,.47,.48,6.94)
+
+def boiler_plant(m):
+    """Insulated flues from the boiler room to both stacks, with service deck."""
+    m.slab(ground,6.8,-1.89,0,8.39,8.94,.365,bevel=.27)
+    m.slab(metal,6.76,-.61,.36,7.91,3.07,4.28,bevel=.22)
+    m.slab(steel,6.76,-.61,4.64,8.19,3.31,.181)
+    m.rod(steel,(1.64,-.48,3.87),(3.17,-.48,3.87),.57,12)
+    for x in (5,9):
+        chimney(m,x,3.42,15.4,1.46)
+        m.pipe(ground,x,3.42,0,1.73,1.41,14,1.62)
+        m.pipe(iron,x,3.42,1.36,1.63,.14,14)
+        m.pipe(steel,x,-.4,4.78,.57,1.31)
+        m.rod(steel,(x,-.4,6.06),(x,.36,6.85),.57,12)
+        m.rod(steel,(x,.36,6.85),(x,3.18,6.85),.57,12)
+        for y in (.46,1.15,1.89):
+            m.rod(iron,(x,y,6.85),(x,y+.116,6.85),.624,12)
+        # Vertical feed vessel, ring clamps, branch and handwheel.
+        m.pipe(0xa05e43,x,-4.03,.36,1.25,3.91,14)
+        m.pipe(steel,x,-4.03,4.27,1.25,.53,14,.318)
+        for z in (.47,1.31,3.64,4.21):
+            m.pipe(iron,x,-4.03,z,1.302,.109,14)
+        m.pipe(gold,x,-4.03,4.79,.171,.81,8)
+        m.rod(gold,(x,-4.03,5.55),(x,-.57,5.55),.171,8)
+        m.rod(iron,(x,-5.12,2.17),(x,-5.64,2.17),.179,8)
+        m.rod(red,(x,-5.65,2.17),(x,-5.73,2.17),.364,10)
+        m.disk(steel,x,-5.74,2.17,.145,10)
+    for x in centres(6.76,8.7,8):
+        m.pipe(gold,x,-2.176,4.815,.041,1.07,6)
+    for z in (5.31,5.86):
+        m.box(gold,6.76,-2.176,z,7.71,.083,.078)
+    for x in (6.64,7.26):
+        m.pipe(gold,x,-2.367,.36,.061,5.55,6)
+        m.box(iron,x,-2.249,4.61,.107,.35,.081)
+    for j in range(14):
+        m.box(steel,6.95,-2.36,.61+.31*j,.68,.088,.074)
+
+
 def tower(i):
     m=Site(f'tower{i:02}',24,20)
     tint=m.r.choice([0x416379,0x50646e,0x664f43,0x355057,0x4c6770])
     trim=m.r.choice([0xc7c2b6,0x9b9d98,0x45484c,gold])
     podium(m,23,20)
-    profile=['slab','oval','sail','lean','steps','blade','trumpet','pinch','twins','offset'][i-1]
+    profile=['slab','oval','sail','lean','steps','blade','trumpet','terraced','twins','offset'][i-1]
     if profile=='twins':
         tower_piece(m,-5.8,0,6,10,15,17,tint,trim,'blade')
         tower_piece(m,5.8,.8,6,10,15,12,tint,trim,'slab')
@@ -90,6 +163,7 @@ def tower(i):
         tower_piece(m,5,4.49,6,11,7,10,tint,trim,'pinch')
     else:
         tower_piece(m,0,.3,6,20,16,[19,16,21,15,24,12,18,14][i-1],tint,trim,profile)
+        if i in (4,8):service_spine(m,i)
         if i in (1,3,6):
             m.slab(cream,-9,4.38,6,3.58,5.4,3.47*[19,16,21,15,24,12][i-1]+1,bevel=.47)
     return m
@@ -190,7 +264,7 @@ def works(i):
         m.pipe(iron,0,-7,2.45,.05,3.42)
     elif i==7:
         shed(m,-4.71,1.62,13.1,15,6.67,2,col,tile,'saw')
-        for x in (5,9):chimney(m,x,3.42,15.4,1.46)
+        boiler_plant(m)
     elif i==8:
         shed(m,0,1.3,22.4,15,9.62,3,col,tile,'high')
         for x in (-7,7):

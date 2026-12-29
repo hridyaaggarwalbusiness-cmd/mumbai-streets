@@ -371,7 +371,11 @@ if(still){
      const eye=new T.OrthographicCamera(-size/2,size/2,size/2,-size/2,.1,6000);
      eye.position.set(px,3500,pz);eye.up.set(0,0,-1);eye.lookAt(px,0,pz);
      weather.set(7);weather.draw(false);const fog=scene.fog.density;scene.fog.density=0;sky.visible=false;
-     const light=sun.intensity,ambient=hemi.intensity;sun.intensity=1.08;hemi.intensity=.52;
+     // Before a street frame, the default sun is directly overhead and turns the sea into a mirror.
+     const light=sun.intensity,ambient=hemi.intensity;
+     const previousSun=sun.position.clone();
+     sun.position.copy(sun.target.position).addScaledVector(sunDir,56);
+     sun.intensity=1.7;hemi.intensity=.78;
      const env=scene.environment;scene.environment=null;
      const cab=cockpitRoot.visible;cockpitRoot.visible=false;
      rail.update({x:px,z:pz},7,time,quality,true);
@@ -380,7 +384,7 @@ if(still){
      road.overview(true);await town.overview(px,pz,size);
      renderer.setRenderTarget(null);renderer.render(scene,eye);
      const shot=renderer.domElement.toDataURL('image/png');
-     renderer.shadowMap.enabled=before;scene.fog.density=fog;sun.intensity=light;hemi.intensity=ambient;scene.environment=env;sky.visible=true;cockpitRoot.visible=cab;road.overview(false);town.restore();
+     renderer.shadowMap.enabled=before;scene.fog.density=fog;sun.position.copy(previousSun);sun.intensity=light;hemi.intensity=ambient;scene.environment=env;sky.visible=true;cockpitRoot.visible=cab;road.overview(false);town.restore();
      return shot;
    }
   }

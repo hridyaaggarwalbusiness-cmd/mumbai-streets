@@ -16,4 +16,12 @@ for family,count in [('home',20),('arcade',15),('tower',10),('works',10)]:
             clean.putalpha(frame.getchannel("A"))
             sheet.paste(clean,(slot%16*256,slot//16*256))
             slot+=1
-sheet.save(Path(__file__).resolve().parents[2]/'public/models/architecture/facades.webp',quality=84,method=5)
+# Finish the slow WebP encode before replacing the sheet used by concurrent builds.
+from io import BytesIO
+from os import getpid
+target=Path(__file__).resolve().parents[2]/'public/models/architecture/facades.webp'
+encoded=BytesIO()
+sheet.save(encoded,format='WEBP',quality=84,method=5)
+stage=target.with_suffix(f'.{getpid()}.tmp')
+stage.write_bytes(encoded.getvalue())
+stage.replace(target)

@@ -100,7 +100,9 @@ if (typeof traffic === "function") {
 }
 const park=new T.Group();traffic(park,'parked',7);bake(park);
 const road=api.createRoads(scene,plan,IMG);
-const town=api.streets(scene,api,catalog,IMG,park,tree,person);
+// Keep a parked template before passengers and weather attachments are installed.
+const stand=hero.clone();
+const town=api.streets(scene,api,catalog,IMG,park,tree,person,stand,routes[0]);
 const rail=api.railway(scene,api);
 const terrainView=api.landscape(scene,api,IMG);
 const population=api.commuters(plan,vehicles,walkers,birds,marketCow,api.green);

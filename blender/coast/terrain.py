@@ -115,6 +115,26 @@ for l in [sh.LineString(t['water'][0]['outer'][0:326]),sh.LineString(t['water'][
                     if sh.contains_xy(water,x,z)and not sh.contains_xy(roadbed,x,z):site(r.choice([11,12]),x,z,h+r.uniform(-.5,.45),r.uniform(.88,1.28),.02)
 for x,z in [(2440,107),(2422,174),(2445,230),(2480,510),(2430,563),(2380,534),(2300,580),(2470,913),(2457,861)]:
     if sh.contains_xy(water,x,z):site(r.choice([11,12]),x,z,r.uniform(-.6,.6),r.uniform(.89,1.72),.01)
+# Shade interior courts without growing through the building footprints.
+# Use the same final tile set as the runtime. Leave the station forecourt
+# and palm promenade clear and keep space between adjoining tree trunks.
+plots=[]
+for file in sorted((root/'public/city').glob('*_*.json')):
+    for x,z,angle,w,d,*_ in json.loads(file.read_text()):
+        c,s=math.cos(angle),math.sin(angle)
+        plots.append(sh.Polygon([(x+a*c+b*s,z-a*s+b*c) for a,b in
+                       [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]))
+index=sh.STRtree(plots)
+sh.prepare(parks)
+rng=random.Random(7851)
+for X in range(-2490,2490,22):
+    for Z in range(-2490,2490,22):
+        if rng.random()<.36:continue
+        x=X+rng.uniform(-8,8);z=Z+rng.uniform(-8,8)
+        if not can(x,z) or sh.contains_xy(parks,x,z) or 610<x<795 and -310<z<142:continue
+        if len(index.query(sh.Point(x,z),predicate='dwithin',distance=4)):continue
+        if x< -1000 and sh.Point(x,z).distance(prom)<71:continue
+        site(rng.choice([4,5,5,6,8,9]),x,z,rng.random()*6.28,rng.uniform(.72,1.36))
 data=dict(land=tri(land),green=tri(parks.difference(water)),models=models,hills=hills,borders=borders)
 (folder/'terrain.json').write_text(json.dumps(data,separators=(',',':')))
 # 12 byte records. 10 cm is ample precision for foliage and breakers.

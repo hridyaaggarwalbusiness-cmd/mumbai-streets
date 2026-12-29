@@ -13,7 +13,8 @@ export function landscape(scene,api,IMG){
    const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,color:c,side:T.DoubleSide}));base.add(mesh);mesh.receiveShadow=true;
    return mesh;
  }
- const land=ground(terrain.land,0xb0a38b,1.87);
+ // Keep the shoulder uneven in colour without projecting an aerial image.
+ const land=ground(terrain.land,0x888273,1.87);
  ground(terrain.green,0x79a449,1.91);
  const sea=new T.Mesh(new T.PlaneGeometry(15000,15000),new T.MeshStandardMaterial({color:0x386577,roughness:.29,metalness:.28}));
  sea.rotation.x=-Math.PI/2;base.add(sea);
@@ -33,7 +34,7 @@ export function landscape(scene,api,IMG){
  let coast,current;
  const ready=fetch('./models/coast/terrain.json').then(r=>r.json()).then(async field=>{
    land.removeFromParent();land.geometry.dispose();land.material.dispose();
-   ground(field.land,0xb0a38b,1.87);
+   ground(field.land,0x888273,1.87);
    hillside(base,field.hills,soil);
    promenade(base,field.borders,source,clock);
    coast=await shoreline(base,field,clock);

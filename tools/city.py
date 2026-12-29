@@ -86,10 +86,13 @@ for i,label in enumerate(boards):
   xx=(i%4)*512;yy=(i//4+j*8)*128
   bg,fg=random.choice([('#79252a','#fff5c6'),('#104542','#ffdf84'),('#eac88a','#691824'),('#222f46','#ffebb1'),('#226366','#ffe3a1'),('#ffd384','#372128')])
   draw.rectangle([xx,yy,xx+512,yy+128],bg)
-  draw.rectangle([xx+6,yy+6,xx+505,yy+121],outline=fg,width=2)
+  if (i+j)%3==0:draw.rectangle([xx+6,yy+6,xx+505,yy+121],outline=fg,width=2)
+  if (i+j)%3==1:draw.rectangle([xx,yy+119,xx+511,yy+127],fg)
   f=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf',56)
   draw.text((xx+256,yy+62),label,anchor='mm',font=f,fill=fg)
-  draw.text((xx+256,yy+102),('GULMOHAR  •  ' if j==0 else 'MUMBAI  /  ')+names[i].upper(),anchor='mm',font=ImageFont.truetype('DejaVuSans-Bold.ttf',20),fill=fg)
+  text=['CUTTING CHAI    ·    EST. 1967','MANIK TAILORS   •   ALTERATIONS','AAROGYA  +  MEDICAL','GANESH MOTOR WORKS','MADHURIMA   |   PURE VEG','FARM FRESH   •   DAILY','JUI   FLOWER MARKET','MOTICHOOR   /   MITHAI']
+  subtitle=text[i] if i<len(text) else names[i].upper() if j else '  '.join(names[i].upper())
+  draw.text((xx+256,yy+102),subtitle,anchor='mm',font=ImageFont.truetype('DejaVuSerif-Bold.ttf' if i%3==2 else 'DejaVuSans-Bold.ttf',22),fill=fg)
 im.save(out/'signs.webp',quality=91)
 save(out/'shops.json',names)
 shopsets=[[],[0,1,4,5,6,7,9,10,11,16,17,20],[0,2,4,8,15,23,24,25,27],[0,1,2,4,5,8,9,12,13,19,26],[0,4,6,9,10,15,21,22,23,27],[0,4,6,9,18,23,24],[0,3,4,13,14,15,28],[0,1,4,5,6,12,14,18,20,26],[0,3,4,13,14,18,28],[0,2,4,8,9,19,21,24],[0,3,4,13,14,15,25],[0,2,3,4,12,14,28,29],[0,4,5,13,18,20]]
@@ -162,6 +165,22 @@ for cell,plots in tiles.items():
    if z>-1243:lot[-1]=[3,8] if x<-1362 else [6,7] if x<-1345 else [24,12]
    elif -1358<x<-1340:lot[-1]=[5,6]
    elif -1369<x<-1358:lot[-1]=[1,0]
+# Preserve the approach to GG000 and avoid repeating the same tenant along the benchmark.
+ # The space in the street wall is used by the society's bicycle court.
+ front={4299:[26,9],4827:[7,19],1166:[2,4],637:[1,0],1268:[5,6],6379:[24,12],8286:[13,8],8912:[3,8],3541:[6,7],1340:[4,12],7779:[26,19]}
+ for lot in tiles[cell]:
+  if -1420<lot[0]<-1310 and -1266<lot[1]<-1220 and lot[9] and lot[8] in front:lot[9]=front[lot[8]]
+ tiles[cell]=[lot for lot in tiles[cell] if not(lot[8]==1340 and abs(lot[0]+1337.73)<.3)]
+# Space repeated shops by trade, with a deterministic choice among local alternatives.
+shopindex=collections.defaultdict(list)
+for plot in sorted([a for group in tiles.values() for a in group if a[9]],key=lambda a:a[8]):
+ x,z,_,_,_,_,_,area,seed,pair=plot
+ for j,kind in enumerate(pair):
+  def nearby(t):return any(m.hypot(x-u,z-v)<26 for u,v in shopindex[t])
+  if nearby(kind) and not(-1420<x<-1310 and -1266<z<-1220):
+   choices=[t for t in shopsets[area] if t not in pair and not nearby(t)]
+   if choices:pair[j]=choices[seed%len(choices)]
+  shopindex[pair[j]].append((x,z))
 save(out/'stops.json',stops)
 for (x,z),lots in tiles.items():save(out/f'{x}_{z}.json',lots)
 save(out/'tiles.json',list(tiles.keys()))

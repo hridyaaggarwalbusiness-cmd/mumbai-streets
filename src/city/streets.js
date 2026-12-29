@@ -16,15 +16,22 @@ function proxyMaterial(textureLoader){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const m=new T.MeshLambertMaterial({map});
  m.onBeforeCompile=shader=>{
-   shader.vertexShader="attribute float facadeId; varying float roof;\n"+shader.vertexShader.replace('#include <uv_vertex>',`
+   shader.vertexShader="attribute float facadeId; varying float roof; varying vec2 roofUV; varying float wing;\n"+shader.vertexShader.replace('#include <uv_vertex>',`
     #include <uv_vertex>
     float slot=facadeId+step(.5,abs(normal.x));
     vMapUv=(vec2(mod(slot,16.),7.-floor(slot/16.))+.006+uv*.988)/vec2(16.,8.);
-    roof=abs(normal.y);
+    roof=abs(normal.y);roofUV=uv;wing=facadeId;
    `);
-   shader.fragmentShader='varying float roof;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.fragmentShader='varying float roof; varying vec2 roofUV; varying float wing;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     vec4 facade=texture2D(map,vMapUv);
-    diffuseColor.rgb*=mix(mix(vec3(.25,.23,.2),facade.rgb,facade.a),vec3(.42,.37,.32),roof);
+    vec3 paint=vec3(.55,.5,.42);
+    // Long pitched tile roofs in the old wards, zinc industrial sheets and flat RCC terraces.
+    if(wing<10.||wing>=90.)paint=wing<10.?vec3(.41,.145,.068):vec3(.27,.30,.32);
+    vec2 edge=min(roofUV,1.-roofUV);
+    float parapet=smoothstep(.01,.058,min(edge.x,edge.y));
+    float stair=step(.63,roofUV.y)*step(.12,roofUV.x)*step(roofUV.x,.38);
+    paint*= (.7+.36*parapet-.24*stair)*(.93+.16*fract(wing*.23));
+    diffuseColor.rgb*=mix(mix(vec3(.25,.23,.2),facade.rgb,facade.a),paint,roof);
    `);
  };
  return m
@@ -41,7 +48,7 @@ function release(group){
  for(const m of mats){for(const t of Object.values(m))if(t?.isTexture)textures.add(t);m.dispose()}
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
-export function streets(scene,api,catalog,IMG,park,tree,person){
+export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
  const data=new Set(api.tiles.map(a=>a.join('_')));
@@ -105,7 +112,9 @@ export function streets(scene,api,catalog,IMG,park,tree,person){
  function request(key){
    if(!files.has(key)||models.has(key)||loading.has(key))return;
    loading.set(key,loader.loadAsync('./models/'+key+'.glb').then(({scene})=>{
-     scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.userData.env=o.material.envMapIntensity}});
+     scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.userData.env=o.material.envMapIntensity;
+       if(o.material.name==='Glass'){o.material.opacity=.095;o.material.transparent=true;o.material.depthWrite=false;o.material.side=T.FrontSide;o.castShadow=false}
+    }});
      models.set(key,{scene,last:performance.now()});
    }).catch(e=>{files.delete(key);console.warn('Model fallback',key,e)}).finally(()=>loading.delete(key)));
  }
@@ -137,14 +146,63 @@ export function streets(scene,api,catalog,IMG,park,tree,person){
    }
    const o=plaque.get(id).clone();g.add(o);o.position.set(0,y,z)
  }
+ // Local offsets are in plot coordinates, +Z points towards the street.
+ const yards={
+   market:[['thela',-6,11.2],['thela',10,11.5]],station:[['shelter',-13,21],['thela',17,15]],
+   society:[['kiosk',8,13.45]],naral:[['fountain',-7,19]],campus:[['shelter',12,13.3]],
+   hospital:[['shelter',-14,14]],wharf:[['container',-10,14.1],['stacks',5,14.4],['stacks',11,14.3]],
+   mill:[['stacks',7,13.4]],depot:[['signalbox',16,16.8],['shelter',-14,17.3]],
+   rise:[['excavator',4,14.1],['stacks',-6,14.3]],creek:[['thela',5,9.2]]
+ };
+ function clear(l,x,z,r){
+   const c=Math.cos(l.a),s=Math.sin(l.a);
+   return !api.plan.project(l.x+x*c+z*s,l.z+z*c-x*s,2,null,r+.8);
+ }
+ function stock(l){
+   if(l.stock)return l.stock;
+   const list=yards[l.id]||(
+     l.shops?.includes(5)&&l.area!==7?[['thela',l.shops[0]===5?-3:3,6.12]]:
+     l.area===8&&l.id.startsWith('works')?[['stacks',5,11.38]]:
+     l.area===11&&l.id.startsWith('tower')&&l.seed%4===1?[['excavator',0,12.3]]:
+     l.id.startsWith('home')&&l.seed%15===0?[['signalbox',-4.25,5.72]]:[]);
+   return l.stock=list.filter(([name,x,z])=>clear(l,x,z,dimensions[name].dimensions[1]/2));
+ }
+ const shade=new T.MeshBasicMaterial({color:0x261c12,opacity:.29,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+ const mat=new T.PlaneGeometry(1,1);
+ function shadow(g,x,z,w,d){
+   const o=new T.Mesh(mat,shade);o.rotation.x=-Math.PI/2;o.position.set(x,.038,z);o.scale.set(w,d,1);g.add(o)
+ }
  function detail(l,full){
    if(!models.has('architecture/'+l.id))return;
    const bits=l.shops&&full?l.shops.map(i=>+models.has('shops/'+api.shops[i])).join(''):'';
-   if(near.get(l)?.userData.bits===bits)return;
+   const props=full||l.landmark?stock(l):[];
+   const version=bits+'-'+props.map(([id])=>+models.has('architecture/'+id)).join('')+'-'+full;
+   if(near.get(l)?.userData.bits===version)return;
    drop(l);
-   const g=new T.Group();g.userData.bits=bits;g.position.set(l.x,2.11,l.z);g.rotation.y=l.a;
+   const g=new T.Group();g.userData.bits=version;g.position.set(l.x,2.11,l.z);g.rotation.y=l.a;
    g.userData.refs=['architecture/'+l.id];part(g.userData.refs[0],g);
    const base=new T.Mesh(trim,baseMat);base.scale.set(l.w+.27,.38,l.d+.42);base.position.y=-.168;g.add(base);
+   for(const [id,x,z] of props){
+     const key='architecture/'+id,o=part(key,g,x,0,z);
+     if(!o)continue;
+     g.userData.refs.push(key);
+     const [w,d]=dimensions[id].dimensions;
+     shadow(g,x,z,w*.84,d*.69);
+     if(id==='thela')person(g,x-1.23,.04,z-.16,1.25,l.seed+2);
+   }
+   if(l.id==='station'){
+     for(let j=0;j<3;j++){
+       const cab=stand.clone();cab.position.set(-5+j*3.3,0,23+j*.42);cab.rotation.y=2.7;g.add(cab);
+     }
+     for(let j=0;j<11;j++)person(g,-12+j*1.3,.01,14+(j*3.33)%4,j%2?3.14:-.3,j+17);
+   }
+   if(l.id==='depot')for(let i=-1;i<2;i++){
+     const x=i*5,z=22;if(!clear(l,x,z,5.3))continue;
+     const o=bus.clone();o.position.set(x,0,z);o.rotation.y=3.09;g.add(o)
+   }
+   if(l.id==='society')for(let j=0;j<4;j++){
+     const o=park.clone();o.position.set(-6-j*1.2,.03,12.95);o.rotation.y=.54;g.add(o)
+   }
    if(l.id==='station')nameboard(g,l.id,5.5,9.04,13,1,'CENTRAL   /   SUBURBAN RAIL');
    if(l.id==='cng')nameboard(g,l.id,4.9,5.75,16.8,.68,'GULMOHAR       •       C N G       •       PETROL');
    if(l.shops)l.shops.forEach((id,i)=>{
@@ -154,9 +212,16 @@ export function streets(scene,api,catalog,IMG,park,tree,person){
      }else{
        const panel=new T.Mesh(boothPanels[id],boothMat);panel.position.set(x,1.59,5.04);g.add(panel);
      }
-     const sign=new T.Mesh(labels[id+(l.seed%2)*30],signMat);sign.position.set(x,2.97,5.22);g.add(sign)
+     const sign=new T.Mesh(labels[id+((l.seed+i)%2)*30],signMat);
+     sign.scale.set(.92+.025*(id%4),.87+.075*(l.seed%4),1);
+     sign.position.set(x,2.95+(id%4)*.055,5.24);g.add(sign);
+     if(full){
+       shadow(g,x,4.42,5.75,1.38);
+       if(id===0||id===5||l.area===1||l.seed%3===i)
+         person(g,x+(id===5?1.74:-1.48),.04,5.55,Math.PI+.12*(l.seed%4),l.seed+11*i);
+     }
    });
-   if(l.seed%5===1&&l.area!==7){const bike=park.clone();bike.position.set(-2,.04,l.d/2+1);bike.rotation.y=1;g.add(bike)}
+   if(l.seed%5===1&&l.area!==7&&!props.length&&!l.landmark){const bike=park.clone();bike.position.set(-2,.04,l.d/2+1);bike.rotation.y=1;g.add(bike)}
    root.add(g);near.set(l,g);
    l.cell.low.setMatrixAt(l.index,zero);l.cell.low.instanceMatrix.needsUpdate=true;
  }
@@ -166,7 +231,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person){
    for(let i=0,s=20;s<e.length-15;i++,s+=e.kind==='coast'?16:19+4*Math.sin(s)){
      if(api.plan.stops.some(t=>t.edge===e.id&&Math.abs(t.s-s)<5))continue;
      const p=api.plan.sample(e.id,s,1,(i%2?1:-1)*(e.width/2+(e.width<8?.82:1.17)));
-     if(!api.plan.covered(p))verts.push(p)
+     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p))verts.push(p)
    }
  }
  const templates=[];
@@ -207,6 +272,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person){
      const k='architecture/'+l.id;
      const full=d<[24,37,52,70][q];
      if(loading.size<5)request(k);
+     if(full||l.landmark)for(const [name] of stock(l))if(loading.size<5)request('architecture/'+name);
      if(l.shops&&full)for(const n of l.shops)if(loading.size<5)request('shops/'+api.shops[n]);
      if(d<range){active.add(l);detail(l,full)}
    }

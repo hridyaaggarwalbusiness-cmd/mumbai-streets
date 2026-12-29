@@ -11,3 +11,5 @@ test-output/
 dist/
 *.blend1
 preview/
+testbuild/
+survey/

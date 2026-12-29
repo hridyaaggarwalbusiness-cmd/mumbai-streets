@@ -33,6 +33,17 @@ def tri(shape):
     return [[round(k,3) for v in list(face.exterior.coords)[:3] for k in v]for face in sh.get_parts(sh.constrained_delaunay_triangles(shape)) if face.area>.001]
 # Build hillside vertices on a five-metre horizontal grid. Thin shell meshes
 # form the surface above the tunnel. No solid geometry projects through it.
+# Sculpt foundation pads into the terrain before covering the slopes with trees.
+# Retain an access corridor to the Creek Hills entrance at its supplied anchor.
+buildings=[lot for tile in sorted((root/'public/city').glob('*_*.json')) for lot in json.loads(tile.read_text())]
+pads=[]
+for x,z,angle,w,d,*_ in buildings:
+    c,s=math.cos(angle),math.sin(angle)
+    pads.append(sh.Polygon([(x+a*c+b*s,z-a*s+b*c) for a,b in
+                       [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]))
+padsIndex=sh.STRtree(pads)
+creek=p['LANDMARKS'][11]
+access=sh.LineString([creek['approach_xz_m'],creek['anchor_xz_m']]).buffer(7)
 hills=[]; fields=[]
 for i,(x,z,h) in enumerate(t['hill_centres_xz_peak_m']):
     rad=240 if i!=1 else 190
@@ -41,6 +52,8 @@ for i,(x,z,h) in enumerate(t['hill_centres_xz_peak_m']):
     q=sh.points(gx,gz)
     roads=roadbed.intersection(sh.box(x-rad-85,z-rad-85,x+rad+85,z+rad+85))
     wet=water.intersection(sh.box(x-rad-85,z-rad-85,x+rad+85,z+rad+85))
+    localPads=[pads[k] for k in padsIndex.query(sh.box(x-rad-50,z-rad-50,x+rad+50,z+rad+50))]
+    roads=sh.union_all([roads,access,*localPads])
     road=sh.distance(q,roads)
     coast=sh.distance(q,wet)
     b=((gx-x)/rad)**2+((gz-z)/(rad*.89))**2
@@ -75,6 +88,7 @@ for i,a in enumerate(t['parks']):
         for v in range(int(mt),int(mb),step):
             x=u+r.random()*step;z=v+r.random()*step
             if not sh.contains_xy(cover,x,z) or not can(x,z): continue
+            if access.contains(sh.Point(x,z)) or len(padsIndex.query(sh.Point(x,z),predicate='dwithin',distance=3)):continue
             if i>=3 and math.hypot(x-(mn+mx)/2,z-(mt+mb)/2)<(mx-mn)*.24: continue
             if i<2 and r.random()<.13:continue
             a=r.choice([4,5,8,8,9] if i<2 else [4,5,6,6,7,8,9])
@@ -118,13 +132,7 @@ for x,z in [(2440,107),(2422,174),(2445,230),(2480,510),(2430,563),(2380,534),(2
 # Shade interior courts without growing through the building footprints.
 # Use the same final tile set as the runtime. Leave the station forecourt
 # and palm promenade clear and keep space between adjoining tree trunks.
-plots=[]
-for file in sorted((root/'public/city').glob('*_*.json')):
-    for x,z,angle,w,d,*_ in json.loads(file.read_text()):
-        c,s=math.cos(angle),math.sin(angle)
-        plots.append(sh.Polygon([(x+a*c+b*s,z-a*s+b*c) for a,b in
-                       [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]))
-index=sh.STRtree(plots)
+index=padsIndex
 sh.prepare(parks)
 rng=random.Random(7851)
 for X in range(-2490,2490,22):
@@ -132,6 +140,7 @@ for X in range(-2490,2490,22):
         if rng.random()<.36:continue
         x=X+rng.uniform(-8,8);z=Z+rng.uniform(-8,8)
         if not can(x,z) or sh.contains_xy(parks,x,z) or 610<x<795 and -310<z<142:continue
+        if any(sh.LineString([m['anchor_xz_m'],m['approach_xz_m']]).distance(sh.Point(x,z))<8 for m in p['LANDMARKS'] if abs(m['anchor_xz_m'][0]-x)<270 and abs(m['anchor_xz_m'][1]-z)<270):continue
         if len(index.query(sh.Point(x,z),predicate='dwithin',distance=4)):continue
         if x< -1000 and sh.Point(x,z).distance(prom)<71:continue
         site(rng.choice([4,5,5,6,8,9]),x,z,rng.random()*6.28,rng.uniform(.72,1.36))

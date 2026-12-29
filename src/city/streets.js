@@ -136,6 +136,15 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  }
  
  const plaque=new Map();
+ // A shared soft falloff for light escaping from the front of open shops.
+ const glow=document.createElement('canvas');glow.width=glow.height=96;
+ const brush=glow.getContext('2d'),falloff=brush.createRadialGradient(48,48,0,48,48,48);
+ falloff.addColorStop(0,'#ffd799');falloff.addColorStop(.5,'#e08b4c85');falloff.addColorStop(1,'#bc6f3b00');
+ brush.fillStyle=falloff;brush.fillRect(0,0,96,96);
+ const spill=new T.MeshBasicMaterial({map:new T.CanvasTexture(glow),transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+ spill.visible=false;
+ const pool=new T.PlaneGeometry(6.8,4.9);
+
  function nameboard(g,id,y,z,w,h,label){
    if(!plaque.has(id)){
      const sheet=document.createElement('canvas');sheet.width=1024;sheet.height=96;
@@ -234,6 +243,10 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      sign.position.set(x,2.95+(id%4)*.055,5.24);g.add(sign);
      if(full){
        shadow(g,x,4.42,5.75,1.38);
+       if((l.seed+i)%5!==0){
+         const light=new T.Mesh(pool,spill);light.position.set(x,.065,5.44);
+         light.rotation.x=-Math.PI/2;g.add(light)
+       }
        if(id===0||id===5||l.area===1||l.seed%3===i)
          person(g,x+(id===5?1.74:-1.48),.04,5.55,Math.PI+.12*(l.seed%4),l.seed+11*i);
      }
@@ -298,9 +311,13 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    for(const [key,m] of models){
      if(used.has(key))m.last=now;
      if(!used.has(key)&&models.size>46&&now-m.last>8500){release(m.scene);models.delete(key);continue}
-     m.scene.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=mode===9?.13:mode===8?.42:.83}})
+     m.scene.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=mode===9?.11:mode===8?.42:.78;
+        if(key.startsWith('shops/')&&o.material.emissive&&o.material.name==='Weathered'){
+          o.material.emissive.setHex(0xffce7c);o.material.emissiveIntensity=mode===9?.068:0
+        }}})
    }
-   signMat.emissiveIntensity=mode===9?1.3:.06;
+   signMat.emissiveIntensity=mode===9?.92:.06;
+   spill.visible=mode===9;spill.opacity=.175;
    greens(pos,[36,52,74,88][q]);
    stats={chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
  }

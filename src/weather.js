@@ -54,7 +54,7 @@ function makeWeather() {
             // share a world-space mask, continuous across road block seams.
             vec2 p=street.xz;
             float low=sin(p.y*1.65+sin(p.x*3.1))+sin(3.6*p.x+.46*p.y)+.47*sin(5.*p.y+p.x*4.);
-            float tracks=abs(abs(mod(p.x+2.,4.)-2.)-.78);
+            float tracks=abs(abs(mod(dot(p-beam.xy,vec2(cos(beam.z),sin(beam.z)))+2.,4.)-2.)-.78);
             float wet=smoothstep(-1.,.87,low+wave.x*6.-.6*exp(-tracks*tracks*12.));
             float ground=1.-smoothstep(1.,3.35,length(street.xz-beam.xy));
             wet=mix(wet,max(wet,.59),ground);
@@ -81,7 +81,7 @@ function makeWeather() {
         if(weather==8.) {
           float layer=sin(street.z*.39+street.x*.26)+.46*sin(street.z*.87-street.x*.63);
           float low=1.-smoothstep(.0,3.5,street.y);
-          float density=.038+.007*low+.003*layer;
+          float density=.025+.004*low+.002*layer;
           density+=.005*(1.-smoothstep(.0,.14,street.y));
           density+=.003*sin(street.y*.79+street.z*.29);
           float haze=1.-exp(-density*density*vFogDepth*vFogDepth);
@@ -154,7 +154,7 @@ function makeWeather() {
     mirrorTick=0;
     const fog=value===8, night=value===9;
     scene.fog.color.set(fog?0xc1d1de:night?0x29384a:originalFog.color);
-    scene.fog.density=fog?.030:night?.011:originalFog.density;
+    scene.fog.density=fog?.021:night?.009:originalFog.density;
     hemi.color.set(fog?0xdaebff:night?0x839fde:0xc2d6ec);
     hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
     hemi.intensity=fog?1.25:night?.59:1.15;
@@ -162,7 +162,7 @@ function makeWeather() {
     sun.intensity=fog?.48:night?.24:2.9;
     for(const m of materials)m.envMapIntensity=night?.048:fog?.44:1;
     for(const m of lamps)m.emissiveIntensity=value===7?1:32;
-    for(const m of tails)m.emissiveIntensity=value===7?1:28;
+    for(const m of tails)m.emissiveIntensity=value===7?1:value===8?43:28;
     
   }
   function draw(driver) {
@@ -183,6 +183,9 @@ function makeWeather() {
   }
   // World coordinates reproject correctly while the camera moves between
   // captures. Keep full-rate reflections for Cinema and sharp turns.
+  // Modify the reflection camera's near plane to coincide with the deck.
+  // This clips ground below the road even on double-sided materials.
+  const deck=new T.Plane(),clipPlane=new T.Vector4(),corner=new T.Vector4(),up=new V();
   let lastView=0, lastTime=-1, lastHeading=0, lastZ=0;
   function reflect(driver) {
     if(mode.value!==9) { lastView=0; return; }
@@ -192,7 +195,7 @@ function makeWeather() {
     lastTime=time;
     lastHeading=heading;
     lastZ=z;
-    // Mirror the eye and look direction about the y=0 road plane.
+    // Mirror the eye and viewing direction at the current road height.
     reflected.position.copy(camera.position);
     reflected.position.y=2*contact.y-camera.position.y;
     camera.getWorldDirection(direction);
@@ -200,15 +203,25 @@ function makeWeather() {
     reflected.lookAt(direction.add(reflected.position));
     reflected.projectionMatrix.copy(camera.projectionMatrix);
     reflected.updateMatrixWorld();
+    up.set(-Math.sin(contact.heading)*contact.grade,1,Math.cos(contact.heading)*contact.grade).normalize();
+    deck.setFromNormalAndCoplanarPoint(up,hero.position).applyMatrix4(reflected.matrixWorldInverse);
+    clipPlane.set(deck.normal.x,deck.normal.y,deck.normal.z,deck.constant-.019);
+    const projection=reflected.projectionMatrix.elements;
+    corner.set((Math.sign(clipPlane.x)+projection[8])/projection[0],(Math.sign(clipPlane.y)+projection[9])/projection[5],-1,(1+projection[10])/projection[14]);
+    clipPlane.multiplyScalar(2/clipPlane.dot(corner));
+    projection[2]=clipPlane.x;projection[6]=clipPlane.y;projection[10]=clipPlane.z+1;projection[14]=clipPlane.w;
+    reflected.projectionMatrixInverse.copy(reflected.projectionMatrix).invert();
     mirrorMatrix.multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse);
     asphalt.visible=cockpitRoot.visible=false;
     const updateShadows=renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate=false;
     renderer.setRenderTarget(puddles);
-    renderer.render(scene,reflected);
-    asphalt.visible=true;
-    cockpitRoot.visible=driver;
-    renderer.shadowMap.autoUpdate=updateShadows;
+    try{renderer.render(scene,reflected)}
+    finally{
+      asphalt.visible=true;
+      cockpitRoot.visible=driver;
+      renderer.shadowMap.autoUpdate=updateShadows;
+    }
   }
   return {draw, reflect, set};
 }

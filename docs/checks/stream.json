@@ -1,0 +1,781 @@
+{
+  "cell": 128,
+  "chromium": "156.0.8078.79",
+  "errors": [],
+  "snapshots": [
+    {
+      "steps": 0,
+      "distance": 0,
+      "collisions": 0,
+      "recoveries": [],
+      "edges": [],
+      "time": 0.06666666666666667,
+      "position": {
+        "x": -1384.5280905346513,
+        "z": -1244.635259188477,
+        "y": 2,
+        "edge": 168,
+        "s": 176.99999999999994,
+        "v": 0,
+        "heading": 1.4623639129326793,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 0.06666666666666667,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 79,
+        "cached": 14,
+        "models": 31,
+        "detailed": 28,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 4,
+        "visible": 4,
+        "fixtures": 2701
+      },
+      "heap": 95864116,
+      "elapsedMs": 63755.39999999851,
+      "frame": {
+        "ms": 5165.9,
+        "stats": {
+          "frame": 26,
+          "calls": 365,
+          "triangles": 411547,
+          "points": 0,
+          "lines": 0,
+          "geometries": 279,
+          "textures": 56,
+          "chunks": 79,
+          "cached": 14,
+          "models": 31,
+          "detailed": 28,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 4,
+            "visible": 4,
+            "fixtures": 2701
+          },
+          "heap": 95880768
+        }
+      },
+      "afterGC": {
+        "usedSize": 26163060,
+        "totalSize": 26796032,
+        "embedderHeapUsedSize": 2346272,
+        "backingStorageSize": 69144554
+      }
+    },
+    {
+      "steps": 9000,
+      "distance": 2146.7672712715544,
+      "collisions": 13,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7
+      ],
+      "time": 300.06666666668974,
+      "position": {
+        "x": -954.0794074086858,
+        "z": 72.67148282401581,
+        "y": 2,
+        "edge": 169,
+        "s": 136.3128084674648,
+        "v": 3.529325902725649,
+        "heading": 1.4528569686284751,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 300.06666666668974,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 94,
+        "cached": 14,
+        "models": 55,
+        "detailed": 24,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 10,
+        "visible": 6,
+        "fixtures": 2701
+      },
+      "heap": 124626102,
+      "elapsedMs": 73706.5,
+      "frame": {
+        "ms": 2510.5,
+        "stats": {
+          "frame": 28,
+          "calls": 243,
+          "triangles": 236856,
+          "points": 0,
+          "lines": 0,
+          "geometries": 382,
+          "textures": 64,
+          "chunks": 94,
+          "cached": 14,
+          "models": 55,
+          "detailed": 24,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 10,
+            "visible": 6,
+            "fixtures": 2701
+          },
+          "heap": 113706334
+        }
+      },
+      "afterGC": {
+        "usedSize": 28283888,
+        "totalSize": 29417472,
+        "embedderHeapUsedSize": 2511432,
+        "backingStorageSize": 77024515
+      }
+    },
+    {
+      "steps": 18000,
+      "distance": 3943.956087140832,
+      "collisions": 13,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7,
+        144,
+        170,
+        37,
+        38,
+        135,
+        39,
+        40,
+        41,
+        42
+      ],
+      "time": 600.0666666667782,
+      "position": {
+        "x": -541.5535420985005,
+        "z": 1246.1045459175648,
+        "y": 2,
+        "edge": 42,
+        "s": 129.5456957753036,
+        "v": 9.424904798274563,
+        "heading": 3.1376326466933406,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 600.0666666667782,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 124,
+        "cached": 19,
+        "models": 70,
+        "detailed": 10,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 12,
+        "visible": 5,
+        "fixtures": 2701
+      },
+      "heap": 156535259,
+      "elapsedMs": 80709.39999999851,
+      "frame": {
+        "ms": 4976.4,
+        "stats": {
+          "frame": 30,
+          "calls": 240,
+          "triangles": 245129,
+          "points": 0,
+          "lines": 0,
+          "geometries": 459,
+          "textures": 67,
+          "chunks": 124,
+          "cached": 19,
+          "models": 70,
+          "detailed": 10,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 12,
+            "visible": 5,
+            "fixtures": 2701
+          },
+          "heap": 157884411
+        }
+      },
+      "afterGC": {
+        "usedSize": 29186640,
+        "totalSize": 30728192,
+        "embedderHeapUsedSize": 2740792,
+        "backingStorageSize": 80847877
+      }
+    },
+    {
+      "steps": 27000,
+      "distance": 6637.618194215678,
+      "collisions": 14,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7,
+        144,
+        170,
+        37,
+        38,
+        135,
+        39,
+        40,
+        41,
+        42,
+        186,
+        43,
+        123,
+        124,
+        60,
+        59
+      ],
+      "time": 900.0666666665054,
+      "position": {
+        "x": 364.5303515621806,
+        "z": 1446.48964121401,
+        "y": 2,
+        "edge": 59,
+        "s": 134.1456274808977,
+        "v": 9.355532579064793,
+        "heading": 6.775729060668565,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 900.0666666665054,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 120,
+        "cached": 20,
+        "models": 67,
+        "detailed": 14,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 9,
+        "visible": 4,
+        "fixtures": 2701
+      },
+      "heap": 147217076,
+      "elapsedMs": 87167.69999999925,
+      "frame": {
+        "ms": 3451.2,
+        "stats": {
+          "frame": 32,
+          "calls": 245,
+          "triangles": 256546,
+          "points": 0,
+          "lines": 0,
+          "geometries": 548,
+          "textures": 81,
+          "chunks": 120,
+          "cached": 20,
+          "models": 67,
+          "detailed": 14,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 9,
+            "visible": 4,
+            "fixtures": 2701
+          },
+          "heap": 135184480
+        }
+      },
+      "afterGC": {
+        "usedSize": 29639596,
+        "totalSize": 30990336,
+        "embedderHeapUsedSize": 2849576,
+        "backingStorageSize": 78890379
+      }
+    },
+    {
+      "steps": 36000,
+      "distance": 8974.548865017368,
+      "collisions": 26,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7,
+        144,
+        170,
+        37,
+        38,
+        135,
+        39,
+        40,
+        41,
+        42,
+        186,
+        43,
+        123,
+        124,
+        60,
+        59,
+        137,
+        58,
+        118,
+        66,
+        65,
+        162
+      ],
+      "time": 1200.0666666662325,
+      "position": {
+        "x": 1251.0456941342436,
+        "z": 7.028186719012104,
+        "y": 2,
+        "edge": 162,
+        "s": 129.1633534799964,
+        "v": 9.452953169066145,
+        "heading": 7.724006336477625,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 1200.0666666662325,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 125,
+        "cached": 22,
+        "models": 56,
+        "detailed": 23,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 11,
+        "visible": 7,
+        "fixtures": 2701
+      },
+      "heap": 159153053,
+      "elapsedMs": 96528.29999999702,
+      "frame": {
+        "ms": 6727.6,
+        "stats": {
+          "frame": 34,
+          "calls": 186,
+          "triangles": 189194,
+          "points": 0,
+          "lines": 0,
+          "geometries": 539,
+          "textures": 70,
+          "chunks": 125,
+          "cached": 22,
+          "models": 56,
+          "detailed": 23,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 11,
+            "visible": 7,
+            "fixtures": 2701
+          },
+          "heap": 164102337
+        }
+      },
+      "afterGC": {
+        "usedSize": 30007544,
+        "totalSize": 31514624,
+        "embedderHeapUsedSize": 2847496,
+        "backingStorageSize": 75577411
+      }
+    },
+    {
+      "steps": 45000,
+      "distance": 11191.46819266893,
+      "collisions": 39,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7,
+        144,
+        170,
+        37,
+        38,
+        135,
+        39,
+        40,
+        41,
+        42,
+        186,
+        43,
+        123,
+        124,
+        60,
+        59,
+        137,
+        58,
+        118,
+        66,
+        65,
+        162,
+        155,
+        163,
+        112,
+        154,
+        86,
+        153,
+        75
+      ],
+      "time": 1500.0666666659597,
+      "position": {
+        "x": 1203.701307418869,
+        "z": -1448.2256324072869,
+        "y": 2,
+        "edge": 75,
+        "s": 32.53552979989196,
+        "v": 9.365563672799441,
+        "heading": 10.90029760641349,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 1500.0666666659597,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 83,
+        "cached": 20,
+        "models": 53,
+        "detailed": 17,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 9,
+        "visible": 6,
+        "fixtures": 2701
+      },
+      "heap": 132673312,
+      "elapsedMs": 106265.29999999702,
+      "frame": {
+        "ms": 2129.3,
+        "stats": {
+          "frame": 36,
+          "calls": 210,
+          "triangles": 217049,
+          "points": 0,
+          "lines": 0,
+          "geometries": 586,
+          "textures": 72,
+          "chunks": 83,
+          "cached": 20,
+          "models": 53,
+          "detailed": 17,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 9,
+            "visible": 6,
+            "fixtures": 2701
+          },
+          "heap": 133660016
+        }
+      },
+      "afterGC": {
+        "usedSize": 28854172,
+        "totalSize": 29679616,
+        "embedderHeapUsedSize": 2918560,
+        "backingStorageSize": 74595112
+      }
+    },
+    {
+      "steps": 54000,
+      "distance": 13628.454060191645,
+      "collisions": 47,
+      "recoveries": [
+        {
+          "steps": 8535,
+          "edge": 7,
+          "to": 169,
+          "reason": "no waypoint progress",
+          "skip": 15
+        }
+      ],
+      "edges": [
+        168,
+        141,
+        78,
+        4,
+        106,
+        5,
+        6,
+        169,
+        7,
+        144,
+        170,
+        37,
+        38,
+        135,
+        39,
+        40,
+        41,
+        42,
+        186,
+        43,
+        123,
+        124,
+        60,
+        59,
+        137,
+        58,
+        118,
+        66,
+        65,
+        162,
+        155,
+        163,
+        112,
+        154,
+        86,
+        153,
+        75,
+        62,
+        74,
+        47,
+        46,
+        94
+      ],
+      "time": 1800.0666666656869,
+      "position": {
+        "x": -568.0559355090404,
+        "z": -2289.557047140023,
+        "y": 2,
+        "edge": 94,
+        "s": 315.26282347447733,
+        "v": 7.397845746057516,
+        "heading": 10.933196941185544,
+        "view": 1,
+        "cinema": false,
+        "paused": false,
+        "time": 1800.0666666656869,
+        "quality": 1
+      },
+      "city": {
+        "chunks": 33,
+        "cached": 11,
+        "models": 73,
+        "detailed": 4,
+        "pending": 0
+      },
+      "roads": {
+        "base": 269,
+        "cached": 8,
+        "visible": 4,
+        "fixtures": 2701
+      },
+      "heap": 150272696,
+      "elapsedMs": 110825,
+      "frame": {
+        "ms": 2973.5,
+        "stats": {
+          "frame": 38,
+          "calls": 182,
+          "triangles": 219375,
+          "points": 0,
+          "lines": 0,
+          "geometries": 584,
+          "textures": 75,
+          "chunks": 33,
+          "cached": 11,
+          "models": 73,
+          "detailed": 4,
+          "pending": 0,
+          "roads": {
+            "base": 269,
+            "cached": 8,
+            "visible": 4,
+            "fixtures": 2701
+          },
+          "heap": 138141296
+        }
+      },
+      "afterGC": {
+        "usedSize": 27806372,
+        "totalSize": 29155328,
+        "embedderHeapUsedSize": 2901616,
+        "backingStorageSize": 79973432
+      }
+    }
+  ],
+  "method": "Architecture GLBs held through first draw. Restored before driving. Pilot 30 Hz, city updates every 0.5 simulation seconds, no continuous GPU draws. Model expiry uses wall time. Heap snapshots via CDP after collection every five simulated minutes.",
+  "loadMs": 21039,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "bundle": "http://127.0.0.1:4194/assets/index-DZKPSguS.js",
+  "width": 480,
+  "height": 270,
+  "fallback": {
+    "ms": 22016.9,
+    "proxyCount": 1513,
+    "stats": {
+      "frame": 22,
+      "calls": 199,
+      "triangles": 208187,
+      "points": 0,
+      "lines": 0,
+      "geometries": 172,
+      "textures": 32,
+      "chunks": 79,
+      "cached": 13,
+      "models": 3,
+      "detailed": 0,
+      "pending": 5,
+      "roads": {
+        "base": 269,
+        "cached": 3,
+        "visible": 3,
+        "fixtures": 2701
+      },
+      "heap": 99776197
+    },
+    "elapsedMs": 43780.099999997765
+  },
+  "delayed": [
+    "http://127.0.0.1:4194/models/architecture/arcade10.glb",
+    "http://127.0.0.1:4194/models/architecture/home13.glb",
+    "http://127.0.0.1:4194/models/architecture/home06.glb",
+    "http://127.0.0.1:4194/models/architecture/arcade06.glb",
+    "http://127.0.0.1:4194/models/architecture/arcade02.glb"
+  ],
+  "restored": {
+    "ms": 18149.5,
+    "stats": {
+      "frame": 24,
+      "calls": 359,
+      "triangles": 405002,
+      "points": 0,
+      "lines": 0,
+      "geometries": 276,
+      "textures": 56,
+      "chunks": 79,
+      "cached": 14,
+      "models": 31,
+      "detailed": 28,
+      "pending": 0,
+      "roads": {
+        "base": 269,
+        "cached": 4,
+        "visible": 4,
+        "fixtures": 2701
+      },
+      "heap": 108821308
+    },
+    "elapsedMs": 63256.199999999255
+  },
+  "pilot": "pilot-1e8c314.js",
+  "minutes": 30,
+  "endFrame": {
+    "ms": 2973.5,
+    "stats": {
+      "frame": 38,
+      "calls": 182,
+      "triangles": 219375,
+      "points": 0,
+      "lines": 0,
+      "geometries": 584,
+      "textures": 75,
+      "chunks": 33,
+      "cached": 11,
+      "models": 73,
+      "detailed": 4,
+      "pending": 0,
+      "roads": {
+        "base": 269,
+        "cached": 8,
+        "visible": 4,
+        "fixtures": 2701
+      },
+      "heap": 138141296
+    }
+  }
+}

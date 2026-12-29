@@ -123,6 +123,21 @@ for(const side of [-1,1]){
 }
 bake(lining);
 lining.visible=false;
+// Drag the chase view to look down a side street or up at a landmark.
+let orbit=null,drag=null;
+const glass=renderer.domElement;
+glass.addEventListener('pointerdown',e=>{
+  if(view!==1||gps.open||shift.panel||e.button!==0)return;
+  glass.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,angle:orbit?.angle||0,tilt:orbit?.tilt||0};
+});
+glass.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  orbit={angle:drag.angle+(e.clientX-drag.x)*.008,tilt:clamp(drag.tilt+(e.clientY-drag.y)*.006,-.09,.68)};
+  dirty=true;
+});
+glass.addEventListener('lostpointercapture',()=>{drag=null});
+glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
 function draw() {
   const pos={...contact,x,z:-z,heading};
   const trip=gps.draw(pos,shift,()=>dirty=true);
@@ -163,8 +178,15 @@ function draw() {
     camera.rotateX(-0.122);
     instrument(Math.abs(v) * 3.6, turn, time);
   } else {
+    if(!drag&&Math.abs(v)>1)orbit=null;
     camera.position.copy(follow(.4,2.45+bob*.4,-5.6));
     camera.lookAt(follow(0,1.23,3.2));
+    if(orbit){
+      const {angle,tilt}=orbit;
+      const arm=Math.min(5.4,(plan.edges[contact.edge].width/2+1)/Math.max(.1,Math.abs(Math.sin(angle))));
+      camera.position.copy(follow(-arm*Math.sin(angle),2.2+tilt*arm,-arm*Math.cos(angle)));
+      camera.lookAt(follow(0,1.58+tilt*arm,0));
+    }
   }
   sun.target.position.copy(follow(0,3,7));
   sun.position.copy(sun.target.position).addScaledVector(sunDir, 56);
@@ -296,7 +318,7 @@ addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (["7","8","9"].includes(k)) weather.set(+k);
   if (["1", "2", "3"].includes(k)) {
-    view = Number(k);
+    orbit=null;drag=null;view = Number(k);
     mirrorTick = 0;
   }
   if (k === "p") {
@@ -366,6 +388,7 @@ if(still){
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){locate(p);population.step(contact,p,0,time);shift.sync()},
    async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready]);},
+   look(angle,tilt){orbit={angle,tilt}},
    shot(i=1,w=7){view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){
      const eye=new T.OrthographicCamera(-size/2,size/2,size/2,-size/2,.1,6000);

@@ -181,6 +181,36 @@ for plot in sorted([a for group in tiles.values() for a in group if a[9]],key=la
    choices=[t for t in shopsets[area] if t not in pair and not nearby(t)]
    if choices:pair[j]=choices[seed%len(choices)]
   shopindex[pair[j]].append((x,z))
+# Fit open courts in leftover frontage. Only small, non-drivable plots,
+# offset from the approved right of way. The paths to landmarks stay clear.
+# The earlier sightline pass removed entire rows. Rebuild the occupancy index
+# before fitting smaller plots in those openings.
+bins.clear()
+for lots in tiles.values():
+ for x,z,ang,w,d,*_ in lots:
+  s,c=m.sin(ang),m.cos(ang)
+  footprint=Polygon([(x+a*c+b*s,z-a*s+b*c) for a,b in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]])
+  for key in cells(footprint):bins[key].append(footprint)
+courts=collections.Counter()
+for at in [52,64,76]:
+ q,angle=byroad(lines[182],at)
+ a=-angle-m.pi/2
+ if place(q.x-8.42*m.sin(a),q.y-8.42*m.cos(a),a,10.6,7.8,.22,'court',1):courts[1]+=1
+clearMark=union_all([LineString([lm['anchor_xz_m'],lm['approach_xz_m']]).buffer(6) for lm in p['LANDMARKS']])
+prepare(clearMark)
+for e,l in zip(road,lines):
+ if e['over_water'] or e['type'] in ['ramp','flyover','tunnel']:continue
+ for side in [-1,1]:
+  if e['name']=='Crescent Drive' and side==1:continue
+  for at in range(19,int(l.length)-16,12):
+   q,yaw=byroad(l,at);a=district(q)
+   if a==12 and at%5:continue
+   ang=-yaw-side*m.pi/2
+   off=path(e)+4.65
+   x,z=q.x-off*m.sin(ang),q.y-off*m.cos(ang)
+   if clearMark.intersects(Point(x,z).buffer(6.3)):continue
+   if place(x,z,ang,10.6,7.8,.22,'court',a):courts[a]+=1
+print('Additional open courts',sum(courts.values()),courts)
 save(out/'stops.json',stops)
 for (x,z),lots in tiles.items():save(out/f'{x}_{z}.json',lots)
 save(out/'tiles.json',list(tiles.keys()))

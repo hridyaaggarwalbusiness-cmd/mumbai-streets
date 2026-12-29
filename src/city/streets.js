@@ -77,7 +77,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    for(const row of rows){
      const [x,z,a,w,d,h,id,area,seed,shops]=row,k=Math.floor(x/cellSize)+'_'+Math.floor(z/cellSize);
      if(!groups.has(k))groups.set(k,[]);
-     const landmark=!/\d$/.test(id);
+     const landmark=id!=='court'&&!/\d$/.test(id);
      groups.get(k).push({x,z,a,w,d,h:dimensions[id]?.height||h,id,area,seed,shops,landmark});
    }
    const ids=[];
@@ -160,6 +160,14 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  }
  function stock(l){
    if(l.stock)return l.stock;
+   if(l.id==='court'){
+     const goods=[
+       [],['thela','thela'],['shelter','kiosk'],['kiosk','thela'],['fountain','kiosk'],['shelter','thela'],
+       ['stacks','signalbox'],['thela','kiosk'],['container','stacks'],['shelter','kiosk'],['signalbox','stacks'],['excavator','container'],['kiosk','thela']
+     ][l.area];
+     const id=goods[l.seed%2];
+     return l.stock=id==='thela'?[['thela',-3,1],['thela',.18,1.25],['thela',3.4,.91]]:[[id,0,0]];
+   }
    const list=yards[l.id]||(
      l.shops?.includes(5)&&l.area!==7?[['thela',l.shops[0]===5?-3:3,6.12]]:
      l.area===8&&l.id.startsWith('works')?[['stacks',5,11.38]]:
@@ -173,14 +181,21 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    const o=new T.Mesh(mat,shade);o.rotation.x=-Math.PI/2;o.position.set(x,.038,z);o.scale.set(w,d,1);g.add(o)
  }
  function detail(l,full){
-   if(!models.has('architecture/'+l.id))return;
+   const court=l.id==='court';if(!court&&!models.has('architecture/'+l.id))return;
    const bits=l.shops&&full?l.shops.map(i=>+models.has('shops/'+api.shops[i])).join(''):'';
-   const props=full||l.landmark?stock(l):[];
+   const props=full||l.landmark||court?stock(l):[];
    const version=bits+'-'+props.map(([id])=>+models.has('architecture/'+id)).join('')+'-'+full;
    if(near.get(l)?.userData.bits===version)return;
    drop(l);
    const g=new T.Group();g.userData.bits=version;g.position.set(l.x,2.11,l.z);g.rotation.y=l.a;
-   g.userData.refs=['architecture/'+l.id];part(g.userData.refs[0],g);
+   g.userData.refs=court?[]:['architecture/'+l.id];
+   if(!court)part(g.userData.refs[0],g);
+   else{
+     const rear=new T.Mesh(trim,baseMat);rear.scale.set(10.6,1.15,.19);rear.position.set(0,.55,-3.77);g.add(rear);
+     if(l.area===1||l.area===3||l.area===7||l.area===2){
+       for(let i=0;i<3;i++)person(g,-2.87+2.5*i,.04,2.66+(i%2)*.45,3.38,l.seed+i);
+     }
+   }
    const base=new T.Mesh(trim,baseMat);base.scale.set(l.w+.27,.38,l.d+.42);base.position.y=-.168;g.add(base);
    for(const [id,x,z] of props){
      const key='architecture/'+id,o=part(key,g,x,0,z);
@@ -196,6 +211,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      }
      for(let j=0;j<11;j++)person(g,-12+j*1.3,.01,14+(j*3.33)%4,j%2?3.14:-.3,j+17);
    }
+   const gates={wharf:'IRON WHARF   /   FREIGHT GATE',campus:'GULMOHAR COLLEGE   •   LAKE CAMPUS',depot:'MUNICIPAL BUS DEPOT',mill:'GULMOHAR MILL   •   GOODS IN',rise:'EAST RISE   •   SITE OFFICE',society:'NEEM COLONY   /   RESIDENTS',market:'GULMOHAR MARKET   •   CLOTH HALL',creek:'KOLI   •   FISH LANDING'};
+   if(gates[l.id])nameboard(g,l.id,3.86,l.d/2+.03,Math.min(11,l.w*.57),.88,gates[l.id]);
    if(l.id==='depot')for(let i=-1;i<2;i++){
      const x=i*5,z=22;if(!clear(l,x,z,5.3))continue;
      const o=bus.clone();o.position.set(x,0,z);o.rotation.y=3.09;g.add(o)
@@ -271,8 +288,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    for(const {l,d,range} of want){
      const k='architecture/'+l.id;
      const full=d<[24,37,52,70][q];
-     if(loading.size<5)request(k);
-     if(full||l.landmark)for(const [name] of stock(l))if(loading.size<5)request('architecture/'+name);
+     if(l.id!=='court'&&loading.size<5)request(k);
+     if(full||l.landmark||l.id==='court')for(const [name] of stock(l))if(loading.size<5)request('architecture/'+name);
      if(l.shops&&full)for(const n of l.shops)if(loading.size<5)request('shops/'+api.shops[n]);
      if(d<range){active.add(l);detail(l,full)}
    }

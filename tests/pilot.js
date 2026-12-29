@@ -97,7 +97,30 @@
           t.i = i;
         }
       }
-      if (t.stall > 450 || best > 13 || t.frames > 80000) {
+      // A real reverse manoeuvre preserves contact, traffic and elapsed fares.
+      // Only back out after waiting longer than the red-light phase.
+      if (pts.length-t.i>4 && t.stall>450 && (t.backouts||0)<8) {
+        t.backouts=(t.backouts||0)+1;
+        // If a stationary vehicle still occupies the lane, plan a
+        // passing line inside the current deck and merge back afterwards.
+        const bend= t.backouts%2 ? -1 : 1;
+        if(p.edges[m.edge].width>=7&&t.backouts<=4){
+          for(let n=0;n<29&&t.i+n<pts.length-6;n++){
+            const point=pts[t.i+n];
+            if(point.edge!==m.edge)break;
+            const u=Math.min(1,(n+3)/8,(29-n)/8);
+            const across=bend<0?.44:-.34;
+            pts[t.i+n]=p.sample(point.edge,point.s,point.dir,-lane(point.edge)+u*(lane(point.edge)+across*(p.edges[m.edge].width-2)));
+          }
+        }
+        input(false,true,false,false);
+        for(let steps=0;steps<36;steps++){
+          if(steps===25)input(false,true,bend>0,bend<0);
+          tick();t.distance+=S.distance;t.collisions+=+S.hit;t.frames++
+        }
+        t.i=Math.max(0,t.i-3);t.stall=0;input();continue;
+      }
+      if (t.stall > 720 || best > 13 || t.frames > 80000) {
         input();
         t.stuck = true;
         return;
@@ -107,7 +130,10 @@
       const delta = diff(Math.atan2(look.x - m.x, m.z - look.z), m.heading);
       const ahead = pts[Math.min(t.i + 19, pts.length - 1)];
       const bend = Math.abs(diff(ahead.heading, m.heading));
-      const target = atEnd
+      // A blocked road used to cause the pilot to keep driving at
+      // 3.5 m/s, ramming every stopped bus until its signal cleared.
+      const gap = G.population.proximity(m.x,m.z,m.y,m.heading).gap ?? Infinity;
+      const target = Math.min(Math.max(t.stall>105?1.4:0, Math.sqrt(10*Math.max(0,gap-.52))), atEnd
         ? Math.sqrt(Math.max(0, 14 * (remaining - 0.6)))
         : S.blocked
           ? 3.5
@@ -115,7 +141,7 @@
             ? 3.4
             : bend > 0.19
               ? 6
-              : 9.5;
+              : 9.5);
       const steering = Math.abs(delta) > 0.035;
       input(m.v < target - 0.1, m.v > target + 0.4, steering && delta < 0, steering && delta > 0);
       tick();
@@ -135,6 +161,7 @@
       i: t.i,
       length: t.nav.length,
       stuck: t.stuck,
+      reverseManoeuvres: t.backouts||0,
       actual: t.distance,
       collisions: t.collisions,
       frames: t.frames,

@@ -19,6 +19,14 @@ export function hillside(base,hills,soil) {
       color.multiplyScalar(.86+.16*Math.sin(i*45.98));colors.push(...color.toArray());
       geo.attributes.uv.setXY(i,attr.getX(i)/13,attr.getZ(i)/13);
     });
+    // Cull the flat skirt outside the actual peak. A full-height rectangular
+    // base otherwise protrudes over water where there is no terrain mesh.
+    const raised=[],indices=geo.index.array;
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i],b=indices[i+1],c=indices[i+2];
+      if(Math.max(heights[a],heights[b],heights[c])>.08)raised.push(a,b,c);
+    }
+    geo.setIndex(raised);
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
     const hill=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,vertexColors:true}));
     hill.position.set(x,0,z);hill.receiveShadow=true;base.add(hill);faces.push(hill);

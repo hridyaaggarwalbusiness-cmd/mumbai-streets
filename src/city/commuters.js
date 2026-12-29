@@ -7,7 +7,20 @@ export function commuters(plan,cars,peds,birds,cow,green){
  const width=u=>u.n<2?1.18:.37;
  function pose(u){
     const e=plan.edges[u.edge];
-    return plan.sample(u.edge,u.s,u.dir,-e.width*(e.width>13?.31:.225));
+    // Ease out of the lane offset before changing edges. A turn between
+    // two orthogonal streets otherwise teleports a bus across the junction.
+    const toEnd=u.dir>0?e.length-u.s:u.s;
+    const lane=e.width*(e.width>13?.31:.225);
+    const lead=Math.max(6,lane*2.5);
+    // Keep opposing lanes distinct at the stop line. Collapsing both
+    // offsets to zero produced face-to-face queues on curved streets.
+    const scale=.78+.22*Math.min(1,Math.min(u.s,e.length-u.s)/lead);
+    const point=plan.sample(u.edge,u.s,u.dir,-lane*scale);
+    if(u.previous&&e.length-toEnd<lead){
+      const turn=point.heading-u.previous.heading;
+      point.heading-=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-(e.length-toEnd)/lead);
+    }
+    return point;
  }
  let current=-1,street=[],near=[];
  function step(p,player,dt,time){
@@ -25,7 +38,7 @@ export function commuters(plan,cars,peds,birds,cow,green){
       if(e.width<6&&u.n<2||e.width<8&&u.n===0)continue;
       const s=e.id===p.edge?p.s+(rand()>.35?1:-1)*(25+rand()*124):rand()*e.length;
       if(s<12||s>e.length-12)continue;
-      u.edge=e.id;u.dir=rand()<.5?-1:1;u.s=s;
+      u.previous=null;u.edge=e.id;u.dir=rand()<.5?-1:1;u.s=s;
       const a=pose(u),d=distance(a,player);
       if(d>145||d<(time<1?16:56)||cars.some(v=>v.active&&distance(a,v.g.position)<14))continue;
       u.speed=u.n<2?6:8;u.active=true;
@@ -47,7 +60,7 @@ export function commuters(plan,cars,peds,birds,cow,green){
     if(u.s>e.length||u.s<0){
       const choices=next.edges.filter(j=>j!==e.id&&(u.n>=2||plan.edges[j].width>=8));
       const target=choices.find(j=>plan.edges[j].name===e.name&&rand()<.75)??choices[Math.floor(rand()*choices.length)]??e.id;
-      e=plan.edges[target];u.edge=e.id;u.dir=e.a===next.id?1:-1;u.s=u.dir>0?0:e.length;
+      u.previous=pt;e=plan.edges[target];u.edge=e.id;u.dir=e.a===next.id?1:-1;u.s=u.dir>0?0:e.length;
     }
     const a=pose(u);
     u.g.position.set(a.x,a.y,a.z);u.g.rotation.set(Math.atan(a.grade),-a.heading,0,'YXZ');
@@ -56,7 +69,7 @@ export function commuters(plan,cars,peds,birds,cow,green){
  }
  function proximity(x,z,y,h){
    const c=Math.cos(h),s=Math.sin(h);
-   const status={hit:false,blocked:false,danger:false,door:false};
+   const status={gap:Infinity,hit:false,blocked:false,danger:false,door:false};
    for(const u of cars){
      const p=u.g.position;
      if(!u.inRange||Math.abs(y-p.y)>1.9)continue;
@@ -64,7 +77,14 @@ export function commuters(plan,cars,peds,birds,cow,green){
      const dh=h+u.g.rotation.y;
      const long=size(u)*Math.abs(Math.cos(dh))+width(u)*Math.abs(Math.sin(dh));
      const side=width(u)*Math.abs(Math.cos(dh))+size(u)*Math.abs(Math.sin(dh));
-     if(Math.abs(across)<side+.66&&Math.abs(ahead)<long+1.22)status.hit=true;
+     // Test the axes of both oriented bodies so a turning vehicle's
+     // empty bounding-box corners do not count as physical impacts.
+     if(Math.abs(across)<side+.66&&Math.abs(ahead)<long+1.22){
+       const ca=Math.cos(dh),sa=Math.sin(dh);
+       if(Math.abs(across*ca+ahead*sa)<width(u)+.66*Math.abs(ca)+1.22*Math.abs(sa)
+         &&Math.abs(ahead*ca-across*sa)<size(u)+1.22*Math.abs(ca)+.66*Math.abs(sa))status.hit=true;
+     }
+     if(ahead>0&&Math.abs(across)<side+.7)status.gap=Math.min(status.gap,ahead-long-1.22);
      if(Math.abs(across)<side+1&&ahead>0&&ahead<long+8)status.blocked=true;
      if(Math.abs(across)<side+1&&Math.abs(ahead)<long+2)status.danger=true;
      if(across<0&&across>-side-2.2&&Math.abs(ahead)<long+1.2)status.door=true;
@@ -95,10 +115,11 @@ export function commuters(plan,cars,peds,birds,cow,green){
    const home=plan.sample(168,211,1,4.4);
    cow.position.set(home.x,2.15,home.z);cow.visible=weather!==9&&distance(player,home)<60;
    for(const [i,b]of birds.entries()){
-     const q=plan.sample(168,187+i*.49,1,.1+i*.28),d=distance(q,player);
+     const q=plan.sample(168,187+i*1.06,1,.2+(i*1.62)%2.5),d=distance(q,player);
      b.visible=d<38&&weather!==9;
      if(!b.visible)continue;
-     const lift=Math.max(0,8-d);b.position.set(q.x+lift*.4,2.04+lift*.58,q.z-lift);
+     const lift=Math.max(0,8-d);b.scale.setScalar(.69);
+     b.position.set(q.x+lift*(.68+.13*i),2.04+lift*(.36+.082*i),q.z+(i%2?1:-1)*lift*.9);
      b.userData.flap(lift?Math.sin(time*31+i):null);
    }
  }

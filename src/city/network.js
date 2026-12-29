@@ -48,7 +48,7 @@ export function network(source,stops=[]){
    }
    return e;
  });
- for(const n of nodes)n.signal=n.edges.length>=3&&n.edges.filter(i=>edges[i].width>=12&&!edges[i].elevated).length>=3;
+ for(const n of nodes)n.signal=n.id===2||n.id===12||n.edges.length>=3&&n.edges.filter(i=>edges[i].width>=12&&!edges[i].elevated).length>=3;
  // Floyd-Warshall on just 117 junctions. A reroute needs at most four table reads.
  const dist=nodes.map(a=>nodes.map(b=>a===b?0:Infinity)),via=nodes.map(()=>nodes.map(()=>-1));
  for(const e of edges)for(const [a,b] of [[e.a,e.b],[e.b,e.a]])if(e.length<dist[a][b]){dist[a][b]=e.length;via[a][b]=e.id}

@@ -4,7 +4,19 @@ import {solid,tube} from './batch.js';
 import {random} from './materials.js';
 
 export function signAtlas(plan) {
-  const names=[...new Set(plan.edges.map(e=>e.name))];
+  const names=[...new Set(plan.edges.flatMap(e=>[e.name,'L '+e.name,'R '+e.name]))];
+  const ahead=(node,arm,p)=>{
+    let best=Infinity,choice=arm.edge.name;
+    for(const id of node.edges){
+      if(id===arm.edge.id)continue;
+      const e=plan.edges[id],q=plan.sample(id,e.a===node.id?12:e.length-12);
+      const dx=q.x-node.x,dz=q.z-node.z;
+      const difference=Math.atan2(dx*p.nx+dz*p.nz,dz*p.nx-dx*p.nz);
+      const score=Math.abs(difference)+(e.width<7?.35:0);
+      if(score<best){best=score;choice=(Math.abs(difference)<.51?'':difference>0?'L ':'R ')+e.name}
+    }
+    return choice
+  };
   const rows=Math.ceil(names.length/4);
   const canvas=document.createElement('canvas');
   canvas.width=2048;canvas.height=rows*96;
@@ -19,22 +31,24 @@ export function signAtlas(plan) {
     c.strokeRect(5,5,502,86);
     c.lineWidth=9;
     c.lineCap='round';
+    c.save();c.translate(48,48);c.rotate(name.startsWith('L ')?-Math.PI/2:name.startsWith('R ')?Math.PI/2:0);c.translate(-48,-48);
     c.beginPath();c.moveTo(48,72);c.lineTo(48,26);
-    c.moveTo(25,47);c.lineTo(48,24);c.lineTo(71,47);c.stroke();
+    c.moveTo(25,47);c.lineTo(48,24);c.lineTo(71,47);c.stroke();c.restore();
     c.font='bold 44px Arial,sans-serif';
     c.textAlign='center';c.textBaseline='middle';
-    c.fillText(name,289,51,404);
+    c.fillText(name.replace(/^[LR] /,""),289,51,404);
     c.restore();
   });
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
   const material=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0x303636,roughness:.54});
-  function sign(tile,p,name,w){
+  function sign(tile,p,node,arm,w){
+    const name=ahead(node,arm,p);
     const i=names.indexOf(name),size=Math.min(4.25,w*.79),x=w+.58,y=5.42;
     const m=tile.get(2);
-    tube(m,offset(p,x,.16),offset(p,x,y+.1),.095,0x626460,8);
-    tube(m,offset(p,x,y),offset(p,x-size,y),.1,0x565457,8);
+    tube(m,offset(p,x,.16,-.21),offset(p,x,y+.1,-.21),.095,0x626460,8);
+    tube(m,offset(p,x,y,-.21),offset(p,x-size,y,-.21),.1,0x565457,8);
     const a=x-size+.16,b=x+.16,h=size*96/1024;
     solid(m,p,(a+b)/2,y,-.01,size,h*2,.12,0x707578);
     tile.get(9).quad(offset(p,b,y-h,.068),offset(p,a,y-h,.068),offset(p,a,y+h,.068),offset(p,b,y+h,.068),
@@ -61,7 +75,7 @@ function signal(tile,p,w){
 }
 
 export function crossing(tile,arm,node,sign) {
-  if(arm.edge.elevated||arm.fork||arm.edge.width<6)return;
+  if(node.y>4||arm.fork||arm.edge.width<6)return;
   const p=arm.outward(arm.trim+1.64),w=arm.w;
   const paint=tile.get(3);
   if(node.signal){
@@ -74,7 +88,7 @@ export function crossing(tile,arm,node,sign) {
     }
     paint.strip(arm.outward(arm.trim+4.2),arm.outward(arm.trim+4.53),.22,.009,w-.2,.009,0xd7d4c3);
   }
-  if(w>=6&&arm.edge.length>110&&node.id%3!==2)sign(tile,arm.outward(arm.trim+12),arm.edge.name,w);
+  if(w>=6&&arm.edge.length>110&&node.id%3!==2)sign(tile,arm.outward(arm.trim+12),node,arm,w);
 }
 
 const line=(tile,a,b,x,w,col)=>tile.get(3).strip(a,b,x-w/2,.008,x+w/2,.008,col);

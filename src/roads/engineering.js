@@ -44,6 +44,13 @@ export function tunnel(tile,edge,a,b){
     m.strip(a,b,...shell[j-1],...shell[j],j===1||j===shell.length-1?0x9e9587:hatch?0x847e77:0x706a65);
   }
   for(const side of [-1,1]){
+    m.strip(a,b,side*(w-.67),.16,side*(w-.35),.16,0x282829);
+    if(Math.floor(a.s/42)!==Math.floor(b.s/42)){
+      const x=side*(w-.24);
+      solid(m,a,x,1.75,0,.23,1.04,.86,0x902f22);
+      solid(m,a,x-side*.13,1.76,0,.06,.22,.67,0xf1eadd);
+      solid(m,a,x,2.8,0,.28,.49,.84,0x27745c);
+    }
     m.strip(a,b,side*(w-.08),.72,side*(w-.08),1.41,0xc69237);
     m.strip(a,b,side*(w-.2),.3,side*(w-.2),.52,0x454445);
     m.strip(a,b,side*(w-.08),4.03,side*(w-.08),4.24,0x324143);

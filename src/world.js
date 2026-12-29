@@ -111,6 +111,7 @@ const stand=hero.clone();
 const town=api.streets(scene,api,catalog,IMG,park,tree,person,stand,routes[0]);
 const rail=api.railway(scene,api);
 const terrainView=api.landscape(scene,api,IMG);
+road.materials[1].onBeforeCompile=shader=>terrainView.groundLight(shader);
 const population=api.commuters(plan,vehicles,walkers,birds,marketCow,api.green);
 const gps=api.atlas(plan);
 el('task').textContent='Opening Local 01 · Neem Colony';

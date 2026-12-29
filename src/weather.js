@@ -23,6 +23,7 @@ function makeWeather() {
     // Local illumination along the two lines of shopfronts. No camera fill light.
     m.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {weather:mode, beam});
+      if(m===asphalt)terrainView.groundLight(shader);
       shader.vertexShader = "varying vec3 street;\n"+shader.vertexShader.replace(
         "#include <project_vertex>", "#include <project_vertex>\nstreet=(modelMatrix*vec4(transformed,1.)).xyz;");
       shader.fragmentShader = `varying vec3 street;

@@ -5,3 +5,5 @@
 *.webp binary
 index.html linguist-generated=true
 vendor/* linguist-vendored=true
+*.glb binary
+*.blend binary

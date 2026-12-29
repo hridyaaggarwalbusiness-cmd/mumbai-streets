@@ -1,3 +1,4 @@
+import {shadeSurface} from './occlusion'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {Tile} from '../roads/batch'
@@ -36,6 +37,7 @@ export function hillside(base,hills,soil) {
 
 export function promenade(base,borders,source,clock) {
   const paving=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  shadeSurface(paving);
   const tile=new Tile(),b=tile.get(2);
   // Reconstruct the promenade independently of the road deck to preserve
   // the landward view from the slip road and the gaps under the flyover.

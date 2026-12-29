@@ -43,7 +43,14 @@ SETUP = """()=>{
     if(gl.isContextLost() || gl.getError()!==gl.NO_ERROR)throw Error('WebGL error');
     return +ms.toFixed(2);
   };
-  return {loadMs, renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+  window.downloads=()=>{
+    const entries=['navigation','resource'].flatMap(k=>performance.getEntriesByType(k))
+      .filter(r=>r.name.startsWith(location.origin+'/'));
+    return {completed:entries.length,
+      bodyBytes:entries.reduce((a,r)=>a+r.encodedBodySize,0),
+      transferBytes:entries.reduce((a,r)=>a+r.transferSize,0)};
+  };
+  return {loadMs, readyDownloads:downloads(), renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
     version:gl.getParameter(gl.VERSION), bundle:document.querySelector('script[src]').src,
     width:gl.drawingBufferWidth,height:gl.drawingBufferHeight};
 }"""
@@ -72,6 +79,7 @@ def open_page(browser, cell, errors, delay=False):
             return send(...args);
           };
         }''')
+    page.add_init_script('performance.setResourceTimingBufferSize(4000)')
     page.goto(f'{args.url}?cell={cell}#still', wait_until='domcontentloaded')
     page.wait_for_function('!!window.G || !!window.failed', timeout=120000)
     assert page.evaluate('!!window.G'), errors
@@ -87,7 +95,7 @@ def measure(browser, cell):
                        'Calls and triangles are for the main view, time includes all passes.',
                 **t.evaluate(SETUP))
     print(cell, data['renderer'], round(data['loadMs']), flush=True)
-    first = t.evaluate('()=>({ms:drawTimed(),elapsedMs:performance.now(),stats:G.stats})')
+    first = t.evaluate('()=>({ms:drawTimed(),elapsedMs:performance.now(),stats:G.stats,downloads:downloads()})')
     data['firstFrame'] = first
     save(data, f'cells-{cell}')
     print('first frame', first['elapsedMs'], flush=True)
@@ -96,8 +104,10 @@ def measure(browser, cell):
             point = t.evaluate("""async ([id,dir,q])=>{
               const a=G.plan.stops[id], e=G.plan.edges[a.edge];
               const p=G.plan.sample(a.edge,a.s-dir*Math.min(40,e.length*.25),dir,-e.width*.23);
+              const start=performance.now();
               G.setQuality(q);G.place(p);await G.ready();
-              return {name:a.name, ...G.state};
+              return {name:a.name, settleMs:performance.now()-start,
+                downloads:downloads(), ...G.state};
             }""", [stop,direction,quality])
             samples = [t.evaluate('drawTimed()') for _ in range(args.frames+args.warmup)]
             times = samples[args.warmup:]

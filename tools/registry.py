@@ -44,6 +44,8 @@ for p in files('public/models/**/*.glb'):
 assert set(path(p) for p in sources)==set(m['source'] for m in modelList)
 textures=[p for pattern in ['assets/*','public/models/**/*','blender/**/*','public/city/*'] for p in files(pattern) if p.suffix in ('.jpg','.png','.webp','.bin') and p.name!='boards.jpg']
 def license(p):
+ if p.name in ('plaster.jpg','grain.jpg'):return 'Poly Haven Worn Plaster Wall • CC0, see CREDITS.txt'
+ if p.name=='signs.webp':return 'Original lettering using Noto Sans Devanagari and DejaVu, see CREDITS.txt'
  if p.parent.name!='assets':return 'Original for Gulmohar Gully'
  if p.stem in ('crowd','crowdMask','seated'):return 'Microsoft Rocketbox • MIT, see CREDITS.txt'
  if p.stem in ('leaf','timber','gulmohar','asphaltNormal','roadway'):return 'CC0 sources, see CREDITS.txt'

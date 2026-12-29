@@ -1,10 +1,12 @@
 // Pedestrian surfaces are compiled from road and building setbacks. These
 // surfaces never change graph connectivity or the elevation of a ride.
+import {shadeSurface} from './occlusion'
 import * as T from 'three'
 import {Tile,solid} from '../roads/batch'
 export function approaches(base,plots,soil){
  const paths=new Tile(),m=paths.get(0);
  const material=new T.MeshLambertMaterial({map:soil,side:T.DoubleSide,vertexColors:true});
+ shadeSurface(material);
  const p=(x,z,y)=>({x,y,z});
  for(const site of plots){
    const [[x,z],[u,v]]=site.axis;

@@ -1,3 +1,4 @@
+import {groundLight,lightField,setSun,shadeSurface} from './occlusion'
 import {approaches} from './approaches'
 import * as T from 'three'
 import {hillside,promenade,shoreline} from './coast'
@@ -11,7 +12,7 @@ export function landscape(scene,api,IMG){
    geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
    geo.setAttribute('uv',new T.Float32BufferAttribute(tris.flat().map(x=>x/17),2));
    geo.computeVertexNormals();
-   const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,color:c,side:T.DoubleSide}));base.add(mesh);mesh.receiveShadow=true;
+   const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,color:c,side:T.DoubleSide}));shadeSurface(mesh.material,y===1.87);base.add(mesh);mesh.receiveShadow=true;
    return mesh;
  }
  // Keep the shoulder uneven in colour without projecting an aerial image.
@@ -39,10 +40,10 @@ export function landscape(scene,api,IMG){
    ground(field.land,0x888273,1.87);
    hillside(base,field.hills,soil);
    promenade(base,field.borders,source,clock);
-   coast=await shoreline(base,field,clock);
+   [coast]=await Promise.all([shoreline(base,field,clock),lightField()]);
    if(current)coast.update(...current);
  });
- return {ready,update(pos,mode,time,q,over=false){
-   clock.value=time;current=[pos,mode,q,over];coast?.update(...current);
+ return {ready,groundLight,update(pos,mode,time,q,over=false){
+   setSun(mode);clock.value=time;current=[pos,mode,q,over];coast?.update(...current);
  }}
 }

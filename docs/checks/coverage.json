@@ -1,0 +1,3190 @@
+[
+  {
+    "edge": 0,
+    "length": 248.5465576740665,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.156950871572681,
+        "driven": 246.28125489840141,
+        "events": 0,
+        "edgeAtEnd": 0,
+        "at": 249,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 1,
+    "length": 1062.7561479905007,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1540093258158026,
+        "driven": 1063.9716939310047,
+        "events": 0,
+        "edgeAtEnd": 69,
+        "at": 1063,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 2,
+    "length": 224.27872672513553,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0929352827947274,
+        "driven": 221.981513180286,
+        "events": 0,
+        "edgeAtEnd": 167,
+        "at": 225,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 3,
+    "length": 530.8587772913896,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.134557307320703,
+        "driven": 529.2183422277149,
+        "events": 0,
+        "edgeAtEnd": 3,
+        "at": 531,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 4,
+    "length": 515.3021211464803,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.149680859192736,
+        "driven": 515.1675550683065,
+        "events": 0,
+        "edgeAtEnd": 4,
+        "at": 516,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 5,
+    "length": 336.76879492088005,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1854770408546305,
+        "driven": 336.33489122409196,
+        "events": 0,
+        "edgeAtEnd": 88,
+        "at": 337,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 6,
+    "length": 247.39331271604874,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.066384265771672,
+        "driven": 247.29374775197846,
+        "events": 0,
+        "edgeAtEnd": 169,
+        "at": 248,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 7,
+    "length": 232.81044611636858,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1469704485046828,
+        "driven": 232.39860048858156,
+        "events": 0,
+        "edgeAtEnd": 97,
+        "at": 233,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 8,
+    "length": 250.68675892807715,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.100273217798918,
+        "driven": 250.3141216355441,
+        "events": 0,
+        "edgeAtEnd": 171,
+        "at": 251,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 9,
+    "length": 330.85949265059975,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1156150151668944,
+        "driven": 330.7849365902659,
+        "events": 0,
+        "edgeAtEnd": 147,
+        "at": 331,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 10,
+    "length": 265.39497935955615,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0861089201819665,
+        "driven": 264.87672769750384,
+        "events": 0,
+        "edgeAtEnd": 129,
+        "at": 266,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 11,
+    "length": 441.5742015067654,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.133028187718757,
+        "driven": 439.32514935421017,
+        "events": 0,
+        "edgeAtEnd": 115,
+        "at": 442,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 12,
+    "length": 405.9574046028645,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.143598463883106,
+        "driven": 405.0405040712251,
+        "events": 0,
+        "edgeAtEnd": 184,
+        "at": 406,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 13,
+    "length": 434.48473856276956,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1801684089964377,
+        "driven": 433.02650414787956,
+        "events": 0,
+        "edgeAtEnd": 122,
+        "at": 435,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 14,
+    "length": 503.1512230557517,
+    "name": "Crescent Drive",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.042022505169154,
+        "driven": 502.4595923812659,
+        "events": 0,
+        "edgeAtEnd": 14,
+        "at": 504,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 15,
+    "length": 2846.6832095601985,
+    "name": "Sagar Sea Link",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1624506750813803,
+        "driven": 2842.3735719814754,
+        "events": 1,
+        "edgeAtEnd": 11,
+        "at": 2847,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 16,
+    "length": 125.19879690502026,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1023482460793166,
+        "driven": 124.36424946495717,
+        "events": 0,
+        "edgeAtEnd": 16,
+        "at": 126,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 17,
+    "length": 831.2960052957172,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1586317513625786,
+        "driven": 830.4597766611263,
+        "events": 0,
+        "edgeAtEnd": 17,
+        "at": 832,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 18,
+    "length": 668.3444320634802,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1027760886999545,
+        "driven": 666.9017061335682,
+        "events": 0,
+        "edgeAtEnd": 18,
+        "at": 669,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 19,
+    "length": 444.57235743113966,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1009482239893456,
+        "driven": 444.67309671390467,
+        "events": 0,
+        "edgeAtEnd": 114,
+        "at": 445,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 20,
+    "length": 423.3163907849171,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0773668913459424,
+        "driven": 422.70646255117714,
+        "events": 0,
+        "edgeAtEnd": 164,
+        "at": 424,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 21,
+    "length": 437.3332243344725,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0586534463642505,
+        "driven": 436.2152971344117,
+        "events": 0,
+        "edgeAtEnd": 164,
+        "at": 438,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 22,
+    "length": 148.29935177025925,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1002132440327888,
+        "driven": 147.20228083294688,
+        "events": 0,
+        "edgeAtEnd": 105,
+        "at": 149,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 23,
+    "length": 536.1462186379935,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.095038936197747,
+        "driven": 535.1605559074027,
+        "events": 0,
+        "edgeAtEnd": 23,
+        "at": 537,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 24,
+    "length": 332.1948827388525,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0876702375602063,
+        "driven": 332.1782311749387,
+        "events": 0,
+        "edgeAtEnd": 121,
+        "at": 333,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 25,
+    "length": 473.17492970320075,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.040162826988029,
+        "driven": 472.5922763672658,
+        "events": 0,
+        "edgeAtEnd": 128,
+        "at": 474,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 26,
+    "length": 671.2882598226439,
+    "name": "Eastern Express",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.098580457432003,
+        "driven": 669.9304795860355,
+        "events": 0,
+        "edgeAtEnd": 26,
+        "at": 672,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 27,
+    "length": 203.50064442966257,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.070544580668149,
+        "driven": 202.99220946834922,
+        "events": 0,
+        "edgeAtEnd": 94,
+        "at": 204,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 28,
+    "length": 120.50779048014383,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.106276682545871,
+        "driven": 119.95341685230186,
+        "events": 0,
+        "edgeAtEnd": 138,
+        "at": 121,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 29,
+    "length": 629.1010153156221,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1282707736277073,
+        "driven": 629.068121904413,
+        "events": 1,
+        "edgeAtEnd": 71,
+        "at": 630,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 30,
+    "length": 351.9135786437152,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1333402778572634,
+        "driven": 350.14905898465275,
+        "events": 0,
+        "edgeAtEnd": 30,
+        "at": 352,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 31,
+    "length": 358.5693213879849,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0802127018218615,
+        "driven": 356.5451964662909,
+        "events": 0,
+        "edgeAtEnd": 31,
+        "at": 359,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 32,
+    "length": 684.5474441632299,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1003336532947534,
+        "driven": 684.3023484444792,
+        "events": 0,
+        "edgeAtEnd": 32,
+        "at": 685,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 33,
+    "length": 171.15156481815123,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.108994834637741,
+        "driven": 170.91212438011522,
+        "events": 0,
+        "edgeAtEnd": 33,
+        "at": 172,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 34,
+    "length": 261.92868075746526,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.154874277396464,
+        "driven": 261.5825866905659,
+        "events": 0,
+        "edgeAtEnd": 90,
+        "at": 262,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 35,
+    "length": 236.23494486174494,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0789290681740007,
+        "driven": 235.73812402065275,
+        "events": 0,
+        "edgeAtEnd": 176,
+        "at": 237,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 36,
+    "length": 37.639564119008966,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.114278114295336,
+        "driven": 36.880024946284166,
+        "events": 0,
+        "edgeAtEnd": 36,
+        "at": 38,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 37,
+    "length": 202.30415385832976,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1213672858632746,
+        "driven": 201.63000566410886,
+        "events": 0,
+        "edgeAtEnd": 99,
+        "at": 203,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 38,
+    "length": 36.3335570158894,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.08030656996906,
+        "driven": 35.57770354985901,
+        "events": 0,
+        "edgeAtEnd": 38,
+        "at": 37,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 39,
+    "length": 150.09784617421928,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.119810176698995,
+        "driven": 149.34155520492712,
+        "events": 0,
+        "edgeAtEnd": 39,
+        "at": 151,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 40,
+    "length": 527.979715075447,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.15266272330773,
+        "driven": 526.5271065526556,
+        "events": 0,
+        "edgeAtEnd": 40,
+        "at": 528,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 41,
+    "length": 66.76901251051527,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.16168866568327,
+        "driven": 65.79268880929241,
+        "events": 0,
+        "edgeAtEnd": 117,
+        "at": 67,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 42,
+    "length": 454.82759029853014,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1671116595920425,
+        "driven": 454.34705730607794,
+        "events": 0,
+        "edgeAtEnd": 186,
+        "at": 455,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 43,
+    "length": 301.4856906162643,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.105360797161289,
+        "driven": 300.9457792576478,
+        "events": 0,
+        "edgeAtEnd": 124,
+        "at": 302,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 44,
+    "length": 654.4358953956203,
+    "name": "Market Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1042976338862265,
+        "driven": 652.9778327524317,
+        "events": 0,
+        "edgeAtEnd": 44,
+        "at": 655,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 45,
+    "length": 152.9970664849505,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1349465508081136,
+        "driven": 152.00214888235055,
+        "events": 0,
+        "edgeAtEnd": 95,
+        "at": 153,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 46,
+    "length": 57.185232004769695,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1329565289394203,
+        "driven": 56.24155421608488,
+        "events": 0,
+        "edgeAtEnd": 46,
+        "at": 58,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 47,
+    "length": 763.5490537817539,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1161556872850245,
+        "driven": 762.1669795011356,
+        "events": 0,
+        "edgeAtEnd": 47,
+        "at": 764,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 48,
+    "length": 673.2115507242587,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.068992107805752,
+        "driven": 673.196470042554,
+        "events": 0,
+        "edgeAtEnd": 85,
+        "at": 674,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 49,
+    "length": 359.7851817665502,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1002709578355367,
+        "driven": 359.04573407684245,
+        "events": 1,
+        "edgeAtEnd": 111,
+        "at": 360,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 50,
+    "length": 144.91404156936008,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.140963787231098,
+        "driven": 144.03928965964153,
+        "events": 0,
+        "edgeAtEnd": 161,
+        "at": 145,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 51,
+    "length": 63.91458732459671,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.145618089836649,
+        "driven": 62.97635037353744,
+        "events": 0,
+        "edgeAtEnd": 51,
+        "at": 64,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 52,
+    "length": 188.94093423488465,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1253864636188458,
+        "driven": 187.96839505271623,
+        "events": 0,
+        "edgeAtEnd": 52,
+        "at": 189,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 53,
+    "length": 227.5798816423625,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.138869397329211,
+        "driven": 226.4806755612473,
+        "events": 0,
+        "edgeAtEnd": 53,
+        "at": 228,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 54,
+    "length": 100.72422809986564,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1158494393496556,
+        "driven": 99.81305066569539,
+        "events": 0,
+        "edgeAtEnd": 161,
+        "at": 101,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 55,
+    "length": 188.4304813403286,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.101855033482588,
+        "driven": 187.62107355465727,
+        "events": 0,
+        "edgeAtEnd": 102,
+        "at": 189,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 56,
+    "length": 143.31048127901227,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.065786072280867,
+        "driven": 142.5690784775239,
+        "events": 0,
+        "edgeAtEnd": 56,
+        "at": 144,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 57,
+    "length": 657.5857274659609,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.147400197211863,
+        "driven": 657.6912180682143,
+        "events": 0,
+        "edgeAtEnd": 118,
+        "at": 658,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 58,
+    "length": 167.0259305020873,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.138578534720751,
+        "driven": 166.29265516719445,
+        "events": 0,
+        "edgeAtEnd": 58,
+        "at": 168,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 59,
+    "length": 297.2613214739414,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.043835674821047,
+        "driven": 296.77770836516595,
+        "events": 0,
+        "edgeAtEnd": 59,
+        "at": 298,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 60,
+    "length": 304.7107599772434,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.149011261270987,
+        "driven": 303.60586126795823,
+        "events": 0,
+        "edgeAtEnd": 125,
+        "at": 305,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 61,
+    "length": 642.3830596321887,
+    "name": "Station Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.078572006929434,
+        "driven": 640.818901322915,
+        "events": 0,
+        "edgeAtEnd": 61,
+        "at": 643,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 62,
+    "length": 440.80931042461566,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1377419978785306,
+        "driven": 438.6405970787869,
+        "events": 0,
+        "edgeAtEnd": 86,
+        "at": 441,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 63,
+    "length": 436.7088190857919,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0897425057151695,
+        "driven": 435.4666122253243,
+        "events": 0,
+        "edgeAtEnd": 112,
+        "at": 437,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 64,
+    "length": 615.837792687314,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.12765933375327,
+        "driven": 615.7880218019657,
+        "events": 1,
+        "edgeAtEnd": 162,
+        "at": 616,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 65,
+    "length": 538.3078457471496,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0758365969754973,
+        "driven": 536.341844722292,
+        "events": 2,
+        "edgeAtEnd": 65,
+        "at": 539,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 66,
+    "length": 655.033310242922,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0540690976121416,
+        "driven": 655.6364767058775,
+        "events": 2,
+        "edgeAtEnd": 119,
+        "at": 656,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 67,
+    "length": 858.0109062593828,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.994638540854507,
+        "driven": 856.9405364465431,
+        "events": 0,
+        "edgeAtEnd": 126,
+        "at": 859,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 68,
+    "length": 486.9401514313336,
+    "name": "Foundry Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1705459819830164,
+        "driven": 486.44732165745484,
+        "events": 0,
+        "edgeAtEnd": 68,
+        "at": 487,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 69,
+    "length": 364.07577861906725,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0532260365650905,
+        "driven": 363.3110074087912,
+        "events": 2,
+        "edgeAtEnd": 69,
+        "at": 365,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 70,
+    "length": 610.5056684869327,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1117221790859353,
+        "driven": 609.7223001681822,
+        "events": 1,
+        "edgeAtEnd": 70,
+        "at": 611,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 71,
+    "length": 415.87145612959733,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0856829478922583,
+        "driven": 414.8977732488109,
+        "events": 0,
+        "edgeAtEnd": 71,
+        "at": 416,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 72,
+    "length": 790.0525513753764,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9909120753547624,
+        "driven": 790.7455047144242,
+        "events": 0,
+        "edgeAtEnd": 72,
+        "at": 791,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 73,
+    "length": 344.7851038779594,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1630746463247985,
+        "driven": 344.01884887529263,
+        "events": 0,
+        "edgeAtEnd": 47,
+        "at": 345,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 74,
+    "length": 703.221061295721,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1031307235862866,
+        "driven": 701.5862463715474,
+        "events": 0,
+        "edgeAtEnd": 74,
+        "at": 704,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 75,
+    "length": 60.52629890702309,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1503154286610555,
+        "driven": 59.607557189730564,
+        "events": 0,
+        "edgeAtEnd": 75,
+        "at": 61,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 76,
+    "length": 369.3812500539246,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1546540010570525,
+        "driven": 368.4191152617639,
+        "events": 0,
+        "edgeAtEnd": 76,
+        "at": 370,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 77,
+    "length": 397.1122502662134,
+    "name": "Creekbank Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.098657686420882,
+        "driven": 396.30919099669046,
+        "events": 0,
+        "edgeAtEnd": 17,
+        "at": 398,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 78,
+    "length": 246.55757739476547,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.158863155957852,
+        "driven": 245.67044075521304,
+        "events": 0,
+        "edgeAtEnd": 141,
+        "at": 247,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 79,
+    "length": 389.10616287731335,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0923807455921977,
+        "driven": 388.21135310114335,
+        "events": 0,
+        "edgeAtEnd": 31,
+        "at": 390,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 80,
+    "length": 304.2880243034375,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.108435601420362,
+        "driven": 303.57486256724235,
+        "events": 0,
+        "edgeAtEnd": 166,
+        "at": 305,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 81,
+    "length": 424.69540204504995,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.161188163286805,
+        "driven": 424.220793748795,
+        "events": 0,
+        "edgeAtEnd": 81,
+        "at": 425,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 82,
+    "length": 110.9354182669271,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.182223543929825,
+        "driven": 110.0409248270802,
+        "events": 0,
+        "edgeAtEnd": 82,
+        "at": 111,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 83,
+    "length": 216.2517578925955,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0965517035253076,
+        "driven": 215.53697249926475,
+        "events": 0,
+        "edgeAtEnd": 165,
+        "at": 217,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 84,
+    "length": 351.83629733487186,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0892855007113362,
+        "driven": 350.21919068507646,
+        "events": 0,
+        "edgeAtEnd": 48,
+        "at": 352,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 85,
+    "length": 611.584474457724,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0540018399249433,
+        "driven": 611.7936066575013,
+        "events": 0,
+        "edgeAtEnd": 62,
+        "at": 612,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 86,
+    "length": 434.6696541306615,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0655423548546548,
+        "driven": 434.0329931074381,
+        "events": 0,
+        "edgeAtEnd": 153,
+        "at": 435,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 87,
+    "length": 622.3119284767469,
+    "name": "University Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.05666765346542,
+        "driven": 620.4353015844008,
+        "events": 0,
+        "edgeAtEnd": 18,
+        "at": 623,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 88,
+    "length": 393.66831493534306,
+    "name": "Gulmohar Gully",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.134410081081297,
+        "driven": 392.94330867217866,
+        "events": 0,
+        "edgeAtEnd": 143,
+        "at": 394,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 89,
+    "length": 452.05703033107847,
+    "name": "Gulmohar Gully",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.8368968758089033,
+        "driven": 451.2781910372006,
+        "events": 3,
+        "edgeAtEnd": 34,
+        "at": 453,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 90,
+    "length": 128.85999999999999,
+    "name": "Gulmohar Gully",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1528304651829573,
+        "driven": 128.03424491919043,
+        "events": 0,
+        "edgeAtEnd": 181,
+        "at": 129,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 91,
+    "length": 213.26999999999998,
+    "name": "Gulmohar Gully",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.097124848483577,
+        "driven": 212.47211344524993,
+        "events": 0,
+        "edgeAtEnd": 150,
+        "at": 214,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 92,
+    "length": 375.46045175699476,
+    "name": "Gulmohar Gully",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.099184975182323,
+        "driven": 374.3722381246421,
+        "events": 0,
+        "edgeAtEnd": 52,
+        "at": 376,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 93,
+    "length": 1131.5213800505592,
+    "name": "Hill View Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.8652798186928428,
+        "driven": 1131.8209762039326,
+        "events": 1,
+        "edgeAtEnd": 27,
+        "at": 1132,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 94,
+    "length": 1193.4123031702065,
+    "name": "Hill View Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.140195928376775,
+        "driven": 1192.6020251116975,
+        "events": 1,
+        "edgeAtEnd": 45,
+        "at": 1194,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 95,
+    "length": 1396.7741366164369,
+    "name": "Hill View Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1103171971197474,
+        "driven": 1395.2322282836635,
+        "events": 0,
+        "edgeAtEnd": 95,
+        "at": 1397,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 96,
+    "length": 388.4776379576767,
+    "name": "Hill View Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1068807619494483,
+        "driven": 388.4240144549033,
+        "events": 0,
+        "edgeAtEnd": 16,
+        "at": 389,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 97,
+    "length": 303.20026006228505,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.104218700475444,
+        "driven": 302.71269101348594,
+        "events": 0,
+        "edgeAtEnd": 97,
+        "at": 304,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 98,
+    "length": 513.0556567310149,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.08321767800875,
+        "driven": 512.808949699814,
+        "events": 0,
+        "edgeAtEnd": 37,
+        "at": 514,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 99,
+    "length": 232.92101360664344,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.145286566137866,
+        "driven": 231.60102080989103,
+        "events": 0,
+        "edgeAtEnd": 183,
+        "at": 233,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 100,
+    "length": 58.22638738805071,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.117741869375425,
+        "driven": 57.32933447169472,
+        "events": 0,
+        "edgeAtEnd": 100,
+        "at": 59,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 101,
+    "length": 563.402301928157,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0761932911752377,
+        "driven": 563.1593261450774,
+        "events": 0,
+        "edgeAtEnd": 55,
+        "at": 564,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 102,
+    "length": 701.6678630632844,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1045149774725576,
+        "driven": 700.7875806580242,
+        "events": 0,
+        "edgeAtEnd": 65,
+        "at": 702,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 103,
+    "length": 398.85874104730016,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.113024466243713,
+        "driven": 397.6528885176184,
+        "events": 0,
+        "edgeAtEnd": 156,
+        "at": 399,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 104,
+    "length": 362.1796297207861,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.069519039978836,
+        "driven": 362.1395394788841,
+        "events": 0,
+        "edgeAtEnd": 22,
+        "at": 363,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 105,
+    "length": 219.34271850608908,
+    "name": "Harbour Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1500021981656134,
+        "driven": 218.60145938485684,
+        "events": 0,
+        "edgeAtEnd": 105,
+        "at": 220,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 106,
+    "length": 433.03458078531685,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.084450119961643,
+        "driven": 432.1796721648346,
+        "events": 2,
+        "edgeAtEnd": 142,
+        "at": 434,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 107,
+    "length": 451.38063871835584,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0680926550125016,
+        "driven": 450.7016022351725,
+        "events": 0,
+        "edgeAtEnd": 32,
+        "at": 452,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 108,
+    "length": 194.8508490506812,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1560645210736387,
+        "driven": 194.1455596433651,
+        "events": 0,
+        "edgeAtEnd": 179,
+        "at": 195,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 109,
+    "length": 197.2316187445684,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.049041699746652,
+        "driven": 196.51257679497257,
+        "events": 0,
+        "edgeAtEnd": 148,
+        "at": 198,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 110,
+    "length": 432.2485802236271,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0621308432727488,
+        "driven": 431.0329846142547,
+        "events": 0,
+        "edgeAtEnd": 49,
+        "at": 433,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 111,
+    "length": 684.2236061349502,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9602090157795833,
+        "driven": 684.1880876340381,
+        "events": 1,
+        "edgeAtEnd": 63,
+        "at": 685,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 112,
+    "length": 440.5064795739329,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.087253368582907,
+        "driven": 440.0113680675584,
+        "events": 0,
+        "edgeAtEnd": 154,
+        "at": 441,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 113,
+    "length": 557.609246646299,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1139677809454205,
+        "driven": 555.6545098497171,
+        "events": 0,
+        "edgeAtEnd": 113,
+        "at": 558,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 114,
+    "length": 386.1835896417392,
+    "name": "Dock Gate Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1259366322157374,
+        "driven": 385.13453879897367,
+        "events": 0,
+        "edgeAtEnd": 114,
+        "at": 387,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 115,
+    "length": 717.1701179982304,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0629393678335366,
+        "driven": 716.8249860531732,
+        "events": 0,
+        "edgeAtEnd": 115,
+        "at": 718,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 116,
+    "length": 773.2641632808298,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0955266438722453,
+        "driven": 773.3270177515982,
+        "events": 0,
+        "edgeAtEnd": 41,
+        "at": 774,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 117,
+    "length": 1041.8615633911263,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.149122281260741,
+        "driven": 1040.2455444503832,
+        "events": 0,
+        "edgeAtEnd": 117,
+        "at": 1042,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 118,
+    "length": 711.1708056761055,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.118263630434417,
+        "driven": 711.2700304028356,
+        "events": 0,
+        "edgeAtEnd": 66,
+        "at": 712,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 119,
+    "length": 413.92892949410594,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.2262944024634153,
+        "driven": 412.9923747009205,
+        "events": 0,
+        "edgeAtEnd": 157,
+        "at": 414,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 120,
+    "length": 512.0397667509084,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.077767595297549,
+        "driven": 510.1544540102328,
+        "events": 0,
+        "edgeAtEnd": 24,
+        "at": 513,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 121,
+    "length": 451.9146128740367,
+    "name": "Mill Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.173544178487788,
+        "driven": 450.77504684215273,
+        "events": 0,
+        "edgeAtEnd": 121,
+        "at": 452,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 122,
+    "length": 960.7531326668691,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1258306454130995,
+        "driven": 959.1758866227077,
+        "events": 0,
+        "edgeAtEnd": 160,
+        "at": 961,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 123,
+    "length": 519.5993931125058,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.143338382943126,
+        "driven": 518.8946470301396,
+        "events": 1,
+        "edgeAtEnd": 123,
+        "at": 520,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 124,
+    "length": 824.2318725029256,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.062306787408086,
+        "driven": 824.3320916583463,
+        "events": 0,
+        "edgeAtEnd": 60,
+        "at": 825,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 125,
+    "length": 1067.7398582610178,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.150977924529408,
+        "driven": 1066.3711991823648,
+        "events": 0,
+        "edgeAtEnd": 67,
+        "at": 1068,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 126,
+    "length": 446.49948502063086,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.138823403958215,
+        "driven": 445.18329353606873,
+        "events": 0,
+        "edgeAtEnd": 158,
+        "at": 447,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 127,
+    "length": 317.75835549627857,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.152127684357657,
+        "driven": 317.0074312559148,
+        "events": 0,
+        "edgeAtEnd": 127,
+        "at": 318,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 128,
+    "length": 557.5544050366343,
+    "name": "Naral Boulevard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1543406230361586,
+        "driven": 557.3596909957769,
+        "events": 0,
+        "edgeAtEnd": 128,
+        "at": 558,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 129,
+    "length": 724.9856702848607,
+    "name": "Mill Flyover",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1819570239056456,
+        "driven": 724.2604735251866,
+        "events": 0,
+        "edgeAtEnd": 129,
+        "at": 725,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 130,
+    "length": 807.3205486889813,
+    "name": "Mill Flyover",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.110937602594319,
+        "driven": 807.2232141237133,
+        "events": 0,
+        "edgeAtEnd": 135,
+        "at": 808,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 131,
+    "length": 253.1141609845466,
+    "name": "Mill Flyover",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1107448466637395,
+        "driven": 252.26636803915534,
+        "events": 0,
+        "edgeAtEnd": 131,
+        "at": 254,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 132,
+    "length": 784.0731490094322,
+    "name": "Mill Flyover",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.751513532194446,
+        "driven": 783.271897614853,
+        "events": 1,
+        "edgeAtEnd": 136,
+        "at": 785,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 133,
+    "length": 1240.055654377916,
+    "name": "Mill Flyover",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0781829229009205,
+        "driven": 1240.2117039085038,
+        "events": 0,
+        "edgeAtEnd": 23,
+        "at": 1241,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 134,
+    "length": 536.8150832733174,
+    "name": "West slip",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9121345181219216,
+        "driven": 538.0680040563038,
+        "events": 0,
+        "edgeAtEnd": 40,
+        "at": 537,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 135,
+    "length": 507.5241032161396,
+    "name": "Market slip",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9310908949794752,
+        "driven": 509.1734685514072,
+        "events": 0,
+        "edgeAtEnd": 39,
+        "at": 508,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 136,
+    "length": 558.1533582435923,
+    "name": "Station slip",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9522913838020275,
+        "driven": 559.6727329824221,
+        "events": 0,
+        "edgeAtEnd": 136,
+        "at": 559,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 137,
+    "length": 625.7339373391002,
+    "name": "Depot slip",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9877094451879451,
+        "driven": 626.6385335973476,
+        "events": 0,
+        "edgeAtEnd": 58,
+        "at": 626,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 138,
+    "length": 1175.0448008576898,
+    "name": "Ridge Tunnel",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1755979769592546,
+        "driven": 1174.1319910718496,
+        "events": 0,
+        "edgeAtEnd": 46,
+        "at": 1176,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 139,
+    "length": 882.2462124758522,
+    "name": "Mangrove Way",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0700661455489517,
+        "driven": 882.9808264006252,
+        "events": 0,
+        "edgeAtEnd": 77,
+        "at": 883,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 140,
+    "length": 263.3002038057949,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1024510466332105,
+        "driven": 262.11590430957455,
+        "events": 0,
+        "edgeAtEnd": 168,
+        "at": 264,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 141,
+    "length": 449.03919391739396,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9600601505405333,
+        "driven": 447.07934560758997,
+        "events": 2,
+        "edgeAtEnd": 141,
+        "at": 450,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 142,
+    "length": 647.8412721075217,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.121131873229719,
+        "driven": 648.0971140847253,
+        "events": 0,
+        "edgeAtEnd": 142,
+        "at": 648,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 143,
+    "length": 357.7061813110187,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.157159478739764,
+        "driven": 357.9025327697081,
+        "events": 0,
+        "edgeAtEnd": 89,
+        "at": 358,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 144,
+    "length": 186.86342788280888,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.088512946896221,
+        "driven": 186.5168584730519,
+        "events": 0,
+        "edgeAtEnd": 170,
+        "at": 187,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 145,
+    "length": 239.21446592818612,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0646752689157153,
+        "driven": 238.90900911217645,
+        "events": 0,
+        "edgeAtEnd": 98,
+        "at": 240,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 146,
+    "length": 402.1836225759335,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9960641910764332,
+        "driven": 402.2810422287503,
+        "events": 0,
+        "edgeAtEnd": 172,
+        "at": 403,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 147,
+    "length": 421.17484530270843,
+    "name": "Koli Street",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.057770787351565,
+        "driven": 420.75364042143326,
+        "events": 0,
+        "edgeAtEnd": 147,
+        "at": 422,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 148,
+    "length": 439.96038117085044,
+    "name": "Clock Tower Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.102599569085759,
+        "driven": 439.03713190706907,
+        "events": 1,
+        "edgeAtEnd": 148,
+        "at": 439,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 149,
+    "length": 169.7870497511147,
+    "name": "Clock Tower Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.9631564332316405,
+        "driven": 169.36275645772216,
+        "events": 0,
+        "edgeAtEnd": 175,
+        "at": 170,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 150,
+    "length": 236.74389622543598,
+    "name": "Clock Tower Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1089073952678334,
+        "driven": 235.8754848810166,
+        "events": 0,
+        "edgeAtEnd": 92,
+        "at": 237,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 151,
+    "length": 251.90667440875413,
+    "name": "Clock Tower Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.2720707410641636,
+        "driven": 251.3252662582373,
+        "events": 1,
+        "edgeAtEnd": 178,
+        "at": 252,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 152,
+    "length": 254.06675382662723,
+    "name": "Clock Tower Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.051976924747933,
+        "driven": 253.3073482284345,
+        "events": 1,
+        "edgeAtEnd": 101,
+        "at": 255,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 153,
+    "length": 671.6197374624087,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0600421100068878,
+        "driven": 670.7410240042537,
+        "events": 0,
+        "edgeAtEnd": 153,
+        "at": 672,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 154,
+    "length": 386.6341528922965,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0678936661013196,
+        "driven": 386.75418149424115,
+        "events": 0,
+        "edgeAtEnd": 113,
+        "at": 387,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 155,
+    "length": 446.9224041245162,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.057968256392408,
+        "driven": 446.33015792862886,
+        "events": 1,
+        "edgeAtEnd": 163,
+        "at": 447,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 156,
+    "length": 548.80617595858,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.082022508377348,
+        "driven": 546.9041111133356,
+        "events": 2,
+        "edgeAtEnd": 104,
+        "at": 549,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 157,
+    "length": 876.2022586768404,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.007357765358388,
+        "driven": 876.8684346277465,
+        "events": 0,
+        "edgeAtEnd": 120,
+        "at": 877,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 158,
+    "length": 593.7027315089225,
+    "name": "East Rise Avenue",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.1130510437820567,
+        "driven": 591.8602907359817,
+        "events": 1,
+        "edgeAtEnd": 127,
+        "at": 594,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 159,
+    "length": 637.4212840863615,
+    "name": "Palm Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.095673750163092,
+        "driven": 637.3410945459307,
+        "events": 0,
+        "edgeAtEnd": 185,
+        "at": 638,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 160,
+    "length": 324.4865519860228,
+    "name": "Palm Road",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0748984453223107,
+        "driven": 323.94346713864485,
+        "events": 0,
+        "edgeAtEnd": 123,
+        "at": 325,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 161,
+    "length": 840.8225136745955,
+    "name": "Station Yard",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.783535187759625,
+        "driven": 840.3619171030415,
+        "events": 0,
+        "edgeAtEnd": 55,
+        "at": 840,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 162,
+    "length": 403.41106702717013,
+    "name": "Wharf Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0729576903494196,
+        "driven": 402.6491350883788,
+        "events": 0,
+        "edgeAtEnd": 155,
+        "at": 404,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 163,
+    "length": 497.6315368969448,
+    "name": "Wharf Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.098130310144713,
+        "driven": 497.08375852873786,
+        "events": 0,
+        "edgeAtEnd": 20,
+        "at": 498,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 164,
+    "length": 903.0574177845883,
+    "name": "Wharf Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 2.0400439344726293,
+        "driven": 903.611319773594,
+        "events": 1,
+        "edgeAtEnd": 22,
+        "at": 904,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 165,
+    "length": 793.570729467391,
+    "name": "Clinic Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.7618664707788871,
+        "driven": 793.0359743283218,
+        "events": 0,
+        "edgeAtEnd": 84,
+        "at": 794,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 166,
+    "length": 733.2637829124848,
+    "name": "Society Lane",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.711554292689485,
+        "driven": 732.8643576836839,
+        "events": 0,
+        "edgeAtEnd": 81,
+        "at": 734,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 167,
+    "length": 384.4395619600044,
+    "name": "Local 01",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.7618856383274182,
+        "driven": 383.75526393217996,
+        "events": 0,
+        "edgeAtEnd": 140,
+        "at": 385,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 168,
+    "length": 504.74950875057607,
+    "name": "Local 01",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.753714147373191,
+        "driven": 504.23872513013595,
+        "events": 0,
+        "edgeAtEnd": 30,
+        "at": 505,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 169,
+    "length": 349.50628034414484,
+    "name": "Local 02",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.2065975024256659,
+        "driven": 348.7556718815766,
+        "events": 0,
+        "edgeAtEnd": 169,
+        "at": 349,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 170,
+    "length": 471.59973408471944,
+    "name": "Local 02",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.179352460538772,
+        "driven": 471.03991214194474,
+        "events": 1,
+        "edgeAtEnd": 36,
+        "at": 471,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 171,
+    "length": 136.58009554836306,
+    "name": "Local 03",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.2169592380311676,
+        "driven": 135.8199590731645,
+        "events": 0,
+        "edgeAtEnd": 171,
+        "at": 136,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 172,
+    "length": 713.0293783186648,
+    "name": "Local 03",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 24.139443657381804,
+        "driven": 714.0768185745467,
+        "events": 17,
+        "edgeAtEnd": 172,
+        "at": 689,
+        "ok": false
+      },
+      {
+        "dir": -1,
+        "error": 0.9978070148027861,
+        "driven": 712.8844444778906,
+        "events": 0,
+        "edgeAtEnd": 172,
+        "at": 714,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 173,
+    "length": 136.09986700948684,
+    "name": "Local 04",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.0774416071774584,
+        "driven": 135.59169613753525,
+        "events": 0,
+        "edgeAtEnd": 180,
+        "at": 137,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 174,
+    "length": 229.60592139583326,
+    "name": "Local 04",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.275096145856164,
+        "driven": 228.74554342101948,
+        "events": 0,
+        "edgeAtEnd": 174,
+        "at": 229,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 175,
+    "length": 376.32262608033545,
+    "name": "Local 04",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.004997562787649,
+        "driven": 375.97884841263476,
+        "events": 1,
+        "edgeAtEnd": 51,
+        "at": 377,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 176,
+    "length": 167.13241277502095,
+    "name": "Local 05",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.0546583774547384,
+        "driven": 166.66525374272857,
+        "events": 0,
+        "edgeAtEnd": 182,
+        "at": 168,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 177,
+    "length": 173.40627122454364,
+    "name": "Local 05",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.1221902689260779,
+        "driven": 172.80282680660304,
+        "events": 0,
+        "edgeAtEnd": 177,
+        "at": 173,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 178,
+    "length": 419.01438595828404,
+    "name": "Local 05",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 0.9783881887990094,
+        "driven": 418.51690987426736,
+        "events": 0,
+        "edgeAtEnd": 53,
+        "at": 420,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 179,
+    "length": 433.97460063925405,
+    "name": "Local 06",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.4836899833416524,
+        "driven": 432.8465180334552,
+        "events": 0,
+        "edgeAtEnd": 179,
+        "at": 433,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 180,
+    "length": 164.96781330803185,
+    "name": "Local 06",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.4804988592723876,
+        "driven": 163.81227656118787,
+        "events": 0,
+        "edgeAtEnd": 180,
+        "at": 164,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 181,
+    "length": 251.32403187916591,
+    "name": "Local 06",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.0542705755784945,
+        "driven": 250.84823770273047,
+        "events": 0,
+        "edgeAtEnd": 91,
+        "at": 251,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 182,
+    "length": 240.43514260606747,
+    "name": "Local 06",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.1135540431939477,
+        "driven": 239.84274832795955,
+        "events": 0,
+        "edgeAtEnd": 182,
+        "at": 240,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 183,
+    "length": 241.01547377710006,
+    "name": "Local 06",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 0.9479826198361879,
+        "driven": 240.81653337763967,
+        "events": 1,
+        "edgeAtEnd": 100,
+        "at": 242,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 184,
+    "length": 823.2583815986536,
+    "name": "Local 07",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.7137507936421947,
+        "driven": 822.1882464145552,
+        "events": 0,
+        "edgeAtEnd": 159,
+        "at": 824,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 185,
+    "length": 592.6247889685343,
+    "name": "Local 07",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.665442653652456,
+        "driven": 592.0728479297625,
+        "events": 0,
+        "edgeAtEnd": 42,
+        "at": 593,
+        "ok": true
+      }
+    ],
+    "success": true
+  },
+  {
+    "edge": 186,
+    "length": 866.4476414837045,
+    "name": "Local 07",
+    "attempts": [
+      {
+        "dir": 1,
+        "error": 1.7334805133306013,
+        "driven": 866.1339050490992,
+        "events": 0,
+        "edgeAtEnd": 186,
+        "at": 867,
+        "ok": true
+      }
+    ],
+    "success": true
+  }
+]

@@ -390,7 +390,7 @@
       "path": "assets/plaster.jpg",
       "bytes": 174077,
       "sha256": "4bc87db02aaaf2e229fccb15e46f63571cd299149b828b4b446fb27e4c3ff205",
-      "rights": "Inherited game asset, see CREDITS.txt"
+      "rights": "Poly Haven Worn Plaster Wall • CC0, see CREDITS.txt"
     },
     {
       "path": "assets/roadway.jpg",
@@ -438,7 +438,7 @@
       "path": "blender/architecture/grain.jpg",
       "bytes": 26982,
       "sha256": "1f2a4aa2bc3f2f3c0129ea9397e654b4ffd8dae77fd4f69b63944f9eb2c45e7a",
-      "rights": "Original for Gulmohar Gully"
+      "rights": "Poly Haven Worn Plaster Wall • CC0, see CREDITS.txt"
     },
     {
       "path": "blender/curb/enamel.jpg",
@@ -453,10 +453,16 @@
       "rights": "Original for Gulmohar Gully"
     },
     {
+      "path": "public/city/occlusion.webp",
+      "bytes": 981566,
+      "sha256": "58fc77fb179a7e779ac347e0a61a4441bb56e324a1d806eafb86438e06ed36a4",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
       "path": "public/city/signs.webp",
       "bytes": 357492,
       "sha256": "d6335591b1a5a633727d68bd6f8ebc6c0b49b41938ffd127797ad3e9c16f8834",
-      "rights": "Original for Gulmohar Gully"
+      "rights": "Original lettering using Noto Sans Devanagari and DejaVu, see CREDITS.txt"
     }
   ],
   "production": [

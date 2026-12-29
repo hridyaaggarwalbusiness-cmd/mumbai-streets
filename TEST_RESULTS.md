@@ -41,7 +41,7 @@ Production Chromium reproduced the journey ledger and verified all 187 road segm
 
 ## Production acceptance
 
-The tested Vite bundle is index-BSGFuZIX.js. The same 250 files were served through the private preview and checked byte for byte against dist. This is a static hosting check. No Firebase deployment or change to main was made.
+The district renders, edge drives, time-lapses and performance sample used index-BSGFuZIX.js. The final index-CMQYdUAW.js also includes the CNG dashboard revision described below. The same 250 files were served through the private preview and checked byte for byte against dist. This is a static hosting check. No Firebase deployment or change to main was made.
 
 | Check | Result | Interpretation |
 |---|---|---|
@@ -57,6 +57,10 @@ The tested Vite bundle is index-BSGFuZIX.js. The same 250 files were served thro
 | Real page | Opened the game without test mode and selected Central Station | All 12 buttons were present. The chosen route read 2,832 m from spawn. A separate capture pass exercised all nine weather and camera pairs. |
 
 See the [trip ledger](docs/checks/journey-ledger.json), [shift totals](docs/checks/journeys.json), [edge log](docs/checks/coverage.json) and [road totals](docs/checks/road-coverage.json). No browser exception, failed HTTP response or console error was logged in these successful runs. Console warnings were not counted as errors. Automated physics ticks are faster than rendered play and cannot establish a real GPU frame rate.
+
+### Dashboard revision
+
+The final dashboard replaces an old single-street direction with a CNG waypoint action. The test clicked the dashboard button in a production Chromium context, selected Neem Colony from the spawn point and separately checked the shortest pump route from each of the 446 stops. All six pumps returned within the 5 m service threshold on their own bays. The test moved to each location directly. The independent 20-journey regression re-ran without changes to the ledger or the recorded driving results.
 
 ### Map review and evidence
 
@@ -77,6 +81,7 @@ python -m http.server 4179 --bind 127.0.0.1 --directory dist
 ```
 
 ```sh
+python tests/city_fuel.py
 python tests/city_rides.py
 python tests/city_rides.py --coverage
 python tests/city_rides.py --movie

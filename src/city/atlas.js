@@ -38,7 +38,7 @@ export function atlas(plan){
    path(c,e.points);c.strokeStyle=e.elevated?'#d6ab72':e.width<10?'#728783':'#a5b2a6';c.lineWidth=Math.max(6,e.width*.64);c.stroke();
  }
  let target=null,last,ride,trip,update;
- const api={get open(){return !dialog.hidden},get target(){return target},instruction:'Follow the gold route',toggle,draw};
+ const api={get open(){return !dialog.hidden},get target(){return target},instruction:'Follow the gold route',toggle,draw,select};
  mini.onclick=()=>toggle();
  function toggle(){dialog.hidden=!dialog.hidden;if(!dialog.hidden)paint(true);update?.()}
  function select(stop){

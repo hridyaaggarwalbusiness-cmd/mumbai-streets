@@ -102,11 +102,11 @@ function makeShiftUI(S){
     let head=row('<div>'+tag("Mumbai · Day "+d.day+" · Paused")+big(d.active?"Driver dashboard":"Shift closed")+'</div>'+button("tab","Close","Tab"));
     head+='<div class="stats line">'+stat("Earnings",cash(d.earnings))+stat("Profit",cash(d.profit))+stat("Savings",cash(d.savings))+stat("Rating","★ "+(+d.rating).toFixed(1))+'</div>';
     let shift=tag("Shift ledger")+pair("Rides · Distance",d.rides+" · "+metres(d.distance))+pair("Cash · UPI",cash(d.cash)+" · "+cash(d.upi))+pair("Tips · Bonuses",cash(d.tips)+" · "+cash(d.bonuses))+pair("Fuel used · Expenses",(+d.consumed).toFixed(2)+" L · "+cash(d.expenses));
-    shift+='<div class="line">'+row(tag("Fuel")+'<b>'+ (+d.fuel).toFixed(2)+' / '+d.capacity+' L</b>')+bar(d.fuel,d.capacity)+dim(safe(station.name)+" · "+metres(station.distance)+(station.distance>5?" · ₹25 delivery":" · At pump"))+row(button("fuel",cost?"Fill tank · "+cash(cost):"Tank full","",false,!cost||!d.active||(!free&&S.phase!=="ON_TRIP")),"fill")+'</div>';
+    shift+='<div class="line">'+row(tag("Fuel")+'<b>'+ (+d.fuel).toFixed(2)+' / '+d.capacity+' L</b>')+bar(d.fuel,d.capacity)+dim(safe(station.name)+" · "+metres(station.distance)+(station.distance>5?" · ₹25 delivery":" · At pump"))+row(button("fuel",cost?"Fill tank · "+cash(cost):"Tank full","",false,!cost||!d.active||(!free&&S.phase!=="ON_TRIP"))+(free&&station.distance>5?button("pump","Route to CNG"):""),"fill")+'</div>';
     let goals=row(tag("Daily challenges")+mint("Today ★ "+d.dailyRating.toFixed(1)))+d.goals.map(g=>row('<b>'+safe(g.label)+'</b>'+mint(g.done?"✓ "+cash(g.reward):g.progress+"/"+g.target+" · +"+cash(g.reward)))+bar(g.progress,g.target)).join("");
     goals+='<div class="line">'+tag("Career")+pair("Completed · Cancelled",d.completed+" · "+d.cancelled)+pair("Reputation · Best",d.reputation+" · "+cash(d.best))+'</div>';
     let foot=row(button("i","Riders "+(S.indicator?"on":"off"),"I")+button("m","Meter "+(S.showMeter?"on":"off"),"M")+button("export","Export")+button("import","Import","",false,!free)+button(d.active?"end":"start",d.active?"End shift":"Start shift","",true,!free),"line");
-    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Pump at depot or Sagar Kirana · Delivery elsewhere.":" · Finish this ride to change shifts or import."));
+    foot+=dim((S.money.persistent?"Autosaved locally":"Session only · Export to save")+(free?" · Green map dots mark CNG stations. Delivery costs ₹25 extra.":" · Finish this ride to change shifts or import."));
     return tile(head+'<div class="cols line"><div>'+shift+'</div><div>'+goals+'</div></div>'+foot+(S.notice?mint(safe(S.notice)):""),"sheet");
   }
   function rate(r){

@@ -77,8 +77,10 @@ function makeLedger(S) {
     let best = {distance:Infinity};
     for(const stop of S.route.stops){
       if(stop.category!=="fuel")continue;
-      const distance = Math.hypot(S.x-stop.x,S.z+stop.z);
-      if(distance<best.distance)best={name:stop.name,z:stop.z,distance};
+      // Rank by drivable distance so a river, railway or elevated crossing
+      // cannot make the wrong pump appear closer than the accessible one.
+      const distance = plan.route(contact,stop).length;
+      if(distance<best.distance)best={name:stop.name,z:stop.z,distance,stop};
     }
     return best;
   }

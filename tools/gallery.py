@@ -77,7 +77,7 @@ button.active{background:#ffbb56;color:#102323}label{display:inline-block;margin
 <section id="film"><h2>Two drives</h2><p>These silent time-lapses use sampled gameplay frames from an automated driver. They cannot demonstrate real-time frame rate.</p>
 <div class="pair"><figure><video controls preload="metadata" src="journey.mp4"></video><figcaption>Manik Tailors to Central Station · 20 captures</figcaption></figure>
 <figure><video controls preload="metadata" src="cross-city.mp4"></video><figcaption>North to south by Sea Link · 24 captures</figcaption></figure></div>
-<nav><a href="summary.json">20 paid rides</a><a href="coverage.json">Road-by-road results</a><a href="profile/cells-128.json">Renderer timings</a><a href="map-ui.png">Waypoint selection</a></nav>
+<nav><a href="summary.json">20 paid rides</a><a href="coverage.json">Road-by-road results</a><a href="profile/cells-128.json">Renderer timings</a><a href="map-ui.png">Waypoint selection</a><a href="fuel.png">CNG dashboard</a></nav>
 </section></main>
 <script>
 const areas=$data, get=id=>document.getElementById(id), area=get('area');

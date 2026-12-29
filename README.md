@@ -9,7 +9,7 @@ Use a desktop browser with WebGL 2 and hardware acceleration. On the hosted vers
 1. Tap **W** to pull forward about 18 m. Brake with **S** by the family at Manik Tailors. Release **S** when stopped to avoid reversing.
 2. Pull within about 2 m at less than 2 km/h. The first group wants Central Station, about 2.81 km away. Accept with **E**, decline with **Q** or press **N** to negotiate. Use **J** and **K** to change the offer, then **B** to submit.
 3. Use **3** to watch boarding. Wait for the door to clear. Switch to **2** to see the meter, mirror and wiper. Follow the gold route, then stop on the left beside the destination. Wait for payment and exit.
-4. Press **Tab** to review the shift, refuel or export a save. For free driving, open **G**, choose one of the 12 landmarks or click the map to select a nearby stop. Green dots mark CNG. The passenger route takes priority during a fare.
+4. Press **Tab** to review the shift, refuel or export a save. For free driving, open **G**, choose one of the 12 landmarks or click the map to select a nearby stop. Green dots mark CNG. Choose **Tab → Route to CNG** to find the nearest pump by road. The passenger route takes priority during a fare.
 
 ## Controls
 

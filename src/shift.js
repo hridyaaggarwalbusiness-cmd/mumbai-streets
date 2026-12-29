@@ -93,6 +93,15 @@ function makeShift() {
       keys={};
       return;
     }
+    if(key==="pump" && S.panel && S.phase==="AVAILABLE"){
+      const station=S.money.station();
+      if(!station.stop)return;
+      S.panel=false;
+      keys={};
+      gps.select(station.stop);
+      S.toast("Route to "+station.name,3);
+      return;
+    }
     if(key==="i"){S.indicator=!S.indicator;return;}
     if(key==="m"){S.showMeter=!S.showMeter;return;}
     if(["start","end","import","export","fuel","next"].includes(key)){

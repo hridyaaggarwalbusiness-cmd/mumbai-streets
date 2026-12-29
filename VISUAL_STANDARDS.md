@@ -1,0 +1,2 @@
+# Street and skyline
+See [original cameras](docs/before.jpg) and [approved geometry](docs/master-plan.png). Follow the supplied 12 visual panels in district ID order. Keep the map north up. The reference photography is art direction only. Validate with real cameras, overlays off and actual Three.js orthographic captures. Prioritize pavement scale, deep shop openings, asymmetric rooftops, mature tree crowns, warm concrete and glass, sensible road access and the correct location of water and rail. Maintain editable sources in Blender, metre scale, PBR and GLB in browser.

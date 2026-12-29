@@ -1,0 +1,7 @@
+# Gulmohar Gully city integration
+
+The map is north up. Use metres, +X east, +Y up, +Z south, origin at centre of 5000 m square. Road graphs and planning data use [x,z]. Game legacy z variable is -worldZ. Heading zero north, positive clockwise. Road samples carry {x,z,y} where y is road top. Graph edges {id,a,b,points,length,width,kind,name,oneway} connect node IDs, points in a to b order. Nodes {id,x,y,z,edges} list incident edge IDs. Driver forward (sin heading, -cos heading), right (cos heading, sin heading). Traffic keeps left.
+
+Use Three r152 and Vite. Production GLB at public/models/<category>/<id>.glb with corresponding editable sources in blender/<category>. Metres, Blender Z up, converted glTF Y up. Face Blender -Y (GLB +Z). Floor at 0. Footprint centred at origin except shop fronts which extend into +Y in Blender with sill at Y=0. Lower-case filenames. Use UVs, PBR, shared materials, optimized combined meshes, embedded textures or common atlases, avoid per-object draw calls. Aim for <15k tris/ordinary model, <80k landmark, <2k prop. Prefer a handful of primitives per object. Simplify distant geometry, cache and dispose on eviction. Budget 33 ms/frame at 30 FPS, 128/256 m cells under test. Keep Blender rendering to two threads total during concurrent tasks.
+
+District codes 1–12 in the order of the supplied reference panels. Core loop integration belongs to main coordinator. Test through HTTP on loopback, #still for deterministic ticks.

@@ -5,8 +5,29 @@
     "fileBytes": 43239700,
     "meshTriangles": 783005,
     "newPropDesigns": 90,
-    "newPropSites": 4108
+    "newPropSites": 4108,
+    "forecourtDesigns": 21,
+    "forecourtSites": 118,
+    "forecourtPedestrians": 44,
+    "forecourtVehicles": 4
   },
+  "siteData": [
+    {
+      "path": "public/models/light/sites.json",
+      "bytes": 234,
+      "sha256": "ed5f09a120af926e53a69d8b226328a6d840793b837da4de2a577a62904b8e30"
+    },
+    {
+      "path": "public/models/plazas/sites.json",
+      "bytes": 6379,
+      "sha256": "caa51c605602c5577f829af96fa93b524c229708a2063f94765125ff821a941b"
+    }
+  ],
+  "lightingTools": [
+    "tools/light/bake.py",
+    "tools/light/materials.py",
+    "tools/light/trace.cpp"
+  ],
   "plan": {
     "path": "CITY_PLAN.json",
     "bytes": 170930,
@@ -3065,28 +3086,175 @@
       "extensions": [
         "KHR_mesh_quantization"
       ],
-      "nodes": [
-        "florist",
-        "books",
-        "bloom",
-        "garden_seat",
-        "victoria_lamp",
-        "college_gate",
-        "iron_fence",
-        "college",
-        "port",
-        "depot",
-        "mill",
-        "jetty",
-        "taxi",
-        "bus_shelter",
-        "porter",
-        "bookings",
-        "quay_crane",
-        "freight",
-        "dock_check",
-        "mill_spools",
-        "catch"
+      "forecourt": [
+        {
+          "name": "florist",
+          "w": 2.803,
+          "d": 1.816,
+          "h": 3.023,
+          "tris": 3450,
+          "placements": 2
+        },
+        {
+          "name": "books",
+          "w": 2.803,
+          "d": 1.816,
+          "h": 3.023,
+          "tris": 2634,
+          "placements": 4
+        },
+        {
+          "name": "bloom",
+          "w": 3.35,
+          "d": 1.32,
+          "h": 0.94,
+          "tris": 2464,
+          "placements": 24
+        },
+        {
+          "name": "garden_seat",
+          "w": 2.06,
+          "d": 0.678,
+          "h": 1.001,
+          "tris": 548,
+          "placements": 26
+        },
+        {
+          "name": "victoria_lamp",
+          "w": 1.564,
+          "d": 0.504,
+          "h": 4.587,
+          "tris": 728,
+          "placements": 20
+        },
+        {
+          "name": "college_gate",
+          "w": 1.425,
+          "d": 1.425,
+          "h": 5.64,
+          "tris": 460,
+          "placements": 2
+        },
+        {
+          "name": "iron_fence",
+          "w": 4.0,
+          "d": 0.37,
+          "h": 1.954,
+          "tris": 652,
+          "placements": 1
+        },
+        {
+          "name": "college",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "port",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "depot",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "mill",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "jetty",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "taxi",
+          "w": 3.645,
+          "d": 0.265,
+          "h": 2.47,
+          "tris": 166,
+          "placements": 1
+        },
+        {
+          "name": "bus_shelter",
+          "w": 5.11,
+          "d": 2.21,
+          "h": 3.208,
+          "tris": 534,
+          "placements": 1
+        },
+        {
+          "name": "porter",
+          "w": 0.955,
+          "d": 1.697,
+          "h": 1.124,
+          "tris": 532,
+          "placements": 3
+        },
+        {
+          "name": "bookings",
+          "w": 3.73,
+          "d": 2.52,
+          "h": 3.297,
+          "tris": 818,
+          "placements": 1
+        },
+        {
+          "name": "quay_crane",
+          "w": 9.185,
+          "d": 4.24,
+          "h": 20.893,
+          "tris": 1928,
+          "placements": 2
+        },
+        {
+          "name": "freight",
+          "w": 6.423,
+          "d": 2.62,
+          "h": 5.027,
+          "tris": 1960,
+          "placements": 12
+        },
+        {
+          "name": "dock_check",
+          "w": 2.5,
+          "d": 2.796,
+          "h": 3.122,
+          "tris": 382,
+          "placements": 3
+        },
+        {
+          "name": "mill_spools",
+          "w": 3.288,
+          "d": 1.284,
+          "h": 3.044,
+          "tris": 1704,
+          "placements": 5
+        },
+        {
+          "name": "catch",
+          "w": 1.996,
+          "d": 1.41,
+          "h": 0.582,
+          "tris": 992,
+          "placements": 6
+        }
       ]
     },
     {

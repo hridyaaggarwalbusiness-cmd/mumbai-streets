@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 from math import dist
+from PIL import Image
 import json
 import hashlib
 
@@ -12,7 +13,7 @@ def read(path):
 
 registry = read('ASSET_REGISTRY.json')
 plan = read('CITY_PLAN.json')
-for item in [registry['plan'], *registry['production'], *registry['sources'], *registry['texturesAndBuffers']]:
+for item in [registry['plan'], *registry['production'], *registry['sources'], *registry['texturesAndBuffers'], *registry['siteData']]:
     path = ROOT / item['path']
     assert path.stat().st_size == item['bytes'], path
     assert hashlib.sha256(path.read_bytes()).hexdigest() == item['sha256'], path
@@ -38,6 +39,26 @@ assert fixtures == Counter({
     Path(model['path']).stem+'/'+piece['name']:piece['placements']
     for model in registry['production'] for piece in model.get('items',[])
 })
+plazas=Counter(row[0] for row in read('public/models/plazas/sites.json'))
+assert plazas.pop('person')==44
+assert plazas.pop('bus')==plazas.pop('truck')==2
+assert plazas==Counter({design['name']:design['placements'] for model in registry['production']
+                        for design in model.get('forecourt',[])})
+atlas=ROOT/'public/models/light'
+assert Image.open(atlas/'bounce.webp').size==(2048,2048)
+assert Image.open(atlas/'wear.webp').mode=='RGBA'
+for name in ['trim','paving','plaster','tar']:
+    for layer in ['n','r']:
+        assert Image.open(atlas/f'{name}-{layer}.webp').size==(512,512)
+probes=read('public/models/light/sites.json')
+assert len(probes)==12
+for i,(xy,landmark) in enumerate(zip(probes,plan['LANDMARKS']),1):
+    if i==5:
+        assert xy in plan['ROADS']['edges'][7]['points']
+    else:
+        assert xy==landmark['approach_xz_m']
+    with Image.open(atlas/f'probe-{i}.webp') as image:
+        assert image.size==(512,256) and image.getextrema()[0][1]>image.getextrema()[0][0]
 stops = read('public/city/stops.json')
 assert len(stops) == len({s['id'] for s in stops})
 assert len([s for s in stops if s['landmark']]) == len(plan['LANDMARKS']) == 12
@@ -54,4 +75,4 @@ for i, building in enumerate(plan['LANDMARKS'],1):
     report.append(dict(district=i,name=stop['name'],stops=sum(s['district']==i for s in stops),
                        edge=stop['edge'],approachErrorM=round(error,3),footprintOffsetM=round(delta,2)))
 print(json.dumps(dict(modelFiles=len(models),tiles=len(tiles),lots=len(lots),propSites=fixtures.total(),
-                      stops=len(stops),districts=report),indent=2))
+                      forecourtSites=plazas.total(),probes=len(probes),stops=len(stops),districts=report),indent=2))

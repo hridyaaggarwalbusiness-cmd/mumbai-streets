@@ -1,4 +1,48 @@
 # City checks
+
+## Live city upgrade · 3bbe282
+
+[Open the hosted game](https://mummbaistreets.web.app/) · [Production assets](docs/checks/city-upgrade/live.json) · [Approaches](docs/reviews/districts.jpg) · [Cameras](docs/reviews/weather.jpg)
+
+The release bundle is `index-01X6JbzE.js`. Two production builds were byte-identical. All 279 files (54,267,688 bytes before HTTP compression) matched the local staging server, then the Firebase HTTPS responses. The bare homepage also matched. Only Hosting was deployed. The source and test reports live on `dev/gulmohar-city`. Main and the backup retain the original street.
+
+### Gameplay and layout
+
+- The uploaded coordinate file matches the repository copy byte for byte. The 5 × 5 km planning square includes the bay, lake and creek. There are 187 two-way edges with 87.218 km of centerlines, 104 junctions with at least three approaches, 56 signal-controlled junctions and 446 routed destinations. The Node checks covered 174,533 contact samples, 892 lane offsets and 198,916 ordered stop pairs. The traffic checks include multiple simulation rates, Local 03, signal release, vehicle contact and the shared Station slip.
+- The [browser pilot](docs/checks/city-upgrade/coverage.json) drove 87.085 km across every individual road. It started at the forward end of each edge and passed all 187 on the first attempt. Contact events fell from 51 to four. West slip accounted for three and Local 04 for one. This test stages a separate start for every road.
+- All [20 paid rides](docs/checks/city-upgrade/journeys.json) reached their destinations without repositioning on a paid leg. The pilot staged pickups between jobs and drove 44.64 km with 37 passengers on the paid legs. Fifteen jobs crossed districts. Two contacts and 18 clean trips compare with 30 and six previously. Traffic timing affects which passengers are available, so the two sets of rides differ. The [ledger](docs/checks/city-upgrade/summary.json) shows ₹1,392 cash, ₹1,678 UPI, ₹120 bonuses, ₹246 expenses and ₹3,444 closing savings including the initial ₹500. The ₹72 in tips is included in payments. Average rating was 4.15. The account survived reload.
+- The same test reversed across a streaming boundary, crossed a deck and the road beneath it at 19 m and 2 m, drove through a narrow gully, switched cameras and modes, paused and used the map. Two routes between common ends used the Sea Link and the coastal roads. A separate dashboard check on 06e8508 verified nearest-pump routing from all 446 locations to six CNG stops.
+- The final browser loaded the normal page and selected Central Station at 2,832 m. All nine camera and weather captures passed. The citywide and twelve district north-up captures came from the playable renderer. Overlays use the supplied road, shoreline, rail and anchor coordinates. No browser errors or failed resource requests were recorded in those passes. The footprint adjustments for three landmarks are listed in [the geography audit](docs/checks/geography.json).
+- The two silent time-lapses in the evidence archive were captured with the 06e8508 traffic and lighting build before final entrance changes. One follows a 5.51 km drive across the city with a reverse manoeuvre and one contact. The other shows an opening fare to Central Station through drop-off and exit. They hold sampled browser frames and cannot demonstrate frame rate.
+
+The [optical pass check](docs/checks/city-upgrade/optics.json) read back four actual frames. Inland High stayed dry with both captures off. Sea Link Low captured only water. Wet coast Medium captured both planes. Inland rainy Cinema captured the road alone. All four had the assigned district probe and light field loaded and a healthy WebGL context.
+
+### Streaming and follow-up assessment
+
+The [delayed-loading test](docs/checks/city-upgrade/stream.json) held four architecture requests, rendered 1,517 fallback instances, then restored 20 visible building-wall meshes with no pending model requests. The first version of this check counted a locally generated open court as a downloaded building. The revised test measures the actual imported wall material. The subsequent simulation advanced 54,000 steps over 30 game minutes. It sampled the renderer and forced garbage collection every five minutes. It covered 14.75 km across 49 road IDs with one contact. After 30 seconds without reaching another waypoint between Crescent Drive and Local 02, the test driver skipped 15 waypoints once. No paid fare used this recovery. Collected JavaScript heap readings ranged from 30.88 to 34.95 MiB, ending at 34.41 MiB. This excludes GPU memory and continuous rendering.
+
+An independent reviewer scored the integrated build **6/10** using all 12 views, the map, weather captures, performance measurements and driving records. The reviewer did not personally drive. They flagged uniform path geometry, the bright market slab, unstructured station passengers, repeated Neem Colony props, a tree intersecting a promenade lamp, identical plaza ornaments, freight in rows, distant depot activity, repeated excavators and abrupt creek slopes. The following pass added differentiated paving and path widths, market steps, queue spacing, lamp clearance checks, altered freight placement, campus and depot buses and loading trucks. The final screenshots reflect these edits. No higher score has been assigned. See [remaining issues](KNOWN_ISSUES.md) and [measured timing](PERFORMANCE_BUDGET.md).
+
+### Reproduction
+
+With a production server running on port 4173 and the Python packages in `tests/requirements.txt` installed, run the following from the project root. Chromium and FFmpeg must be available for browser tests and time-lapses.
+
+```sh
+npm test
+python tests/city_assets.py
+node blender/plazas/smoke.mjs
+python tests/city_views.py --url http://127.0.0.1:4173/ --maps --look --only 0,1,2,3,4,5,6,7,8,9,10,11,12 --width 960
+python tests/city_cameras.py --url http://127.0.0.1:4173/
+python tests/city_optics.py --url http://127.0.0.1:4173/
+python tests/city_fuel.py --url http://127.0.0.1:4173/
+python tests/city_rides.py --url http://127.0.0.1:4173/
+python tests/city_rides.py --url http://127.0.0.1:4173/ --coverage
+python tests/city_performance.py --url http://127.0.0.1:4173/ --mode stream --cells 128 --width 480 --minutes 30
+python tests/city_performance.py --url http://127.0.0.1:4173/ --cells 128 --frames 5 --warmup 1
+```
+
+## Earlier build history
+
 Baseline nine screenshots at 960 × 540 via the original #still interface. See docs/before.jpg. Weather 7 through 9 by row and camera 1 through 3 by column. The browser environment blocks file URLs so the unchanged game was served on loopback.
 
 First integration passed node tests/network.mjs for 174,533 half-metre contact probes, both lane offsets of all 446 stops and 198,916 ordered stop pairs including self routes. Maximum road grade 8.94%. This is a geometric and routing check. Three camera captures on Local 01, Neem Colony, showed excessive distance simplification, uneven shadows and some repetitive frontages.
@@ -41,7 +85,7 @@ Production Chromium reproduced the journey ledger and verified all 187 road segm
 
 ## Production acceptance
 
-The district renders, edge drives, time-lapses and performance sample used index-BSGFuZIX.js. The final index-CMQYdUAW.js also includes the CNG dashboard revision described below. The same 250 files were served through the private preview and checked byte for byte against dist. This is a static hosting check. No Firebase deployment or change to main was made.
+The district renders, edge drives, time-lapses and performance sample used index-BSGFuZIX.js. The final index-CMQYdUAW.js also includes the CNG dashboard revision described below. The same 250 files were served through the private preview and checked byte for byte against dist. This is a static hosting check. That older local check preceded Firebase deployment. Main stayed unchanged.
 
 | Check | Result | Interpretation |
 |---|---|---|

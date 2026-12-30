@@ -4,6 +4,8 @@ Drive a Mumbai auto through a connected coastal city. The 5 × 5 km planning are
 
 ## Play
 
+[Play Gulmohar Gully on Firebase](https://mummbaistreets.web.app/) · [District views](docs/reviews/districts.jpg) · [Camera and weather comparison](docs/reviews/weather.jpg)
+
 Use a desktop browser with WebGL 2 and hardware acceleration. On the hosted version, wait for the Neem Colony street to appear. An empty auto starts on duty with ₹500 and a three-litre tank on a new save. Traffic keeps left.
 
 1. Tap **W** to pull forward about 18 m. Brake with **S** by the family at Manik Tailors. Release **S** when stopped to avoid reversing.

@@ -12,6 +12,7 @@ plan=read('CITY_PLAN.json')
 sources=files('blender/**/*.blend')
 modelList=[]
 fixtures=Counter(a[0] for a in read('public/city/furniture.json'))
+plazaSites=Counter(a[0] for a in read('public/models/plazas/sites.json'))
 placements=Counter()
 for tile in files('public/city/*_*.json'):
  for row in json.loads(tile.read_text()):placements[row[6]]+=1
@@ -39,6 +40,12 @@ for p in files('public/models/**/*.glb'):
    obj['placements']=fixtures[folder+'/'+obj['name']]
    assert obj['placements']>0 and any(n.get('name')==obj['name'] for n in doc['nodes'])
   assert sum(o['tris'] for o in item['items'])==item['triangles']
+ elif folder=='plazas':
+  item['forecourt']=read('public/models/plazas/index.json')
+  for design in item['forecourt']:
+   design['placements']=plazaSites[design['name']]
+   assert design['placements']>0 and any(n.get('name')==design['name'] for n in doc['nodes'])
+  assert sum(o['tris'] for o in item['forecourt'])==item['triangles']
  elif len(meshes)>1:item['nodes']=[n.get('name') for n in doc['nodes']]
  modelList.append(item)
 assert set(path(p) for p in sources)==set(m['source'] for m in modelList)
@@ -51,6 +58,9 @@ def license(p):
  if p.stem in ('leaf','timber','gulmohar','asphaltNormal','roadway'):return 'CC0 sources, see CREDITS.txt'
  return 'Inherited game asset, see CREDITS.txt'
 total=dict(glb=len(modelList),editableBlends=len(sources),fileBytes=sum(o['bytes'] for o in modelList),meshTriangles=sum(o['triangles'] for o in modelList),newPropDesigns=len(fixtures),newPropSites=sum(fixtures.values()))
-db=dict(summary=total,plan=dict(**size(root/'CITY_PLAN.json'),name=plan['CITY_PLAN']['name']),rights='Original models and procedural art made for this project. No third-party licence granted here. Component and inherited asset notices in CREDITS.txt.',optimization='Triangle counts sum unique GLB meshes before reuse. They are not per-frame statistics. Quantized models list extensions per file. Runtime uses distance culling, shared materials, batched prop instances and baked facade and canopy atlases.',sources=[size(p) for p in sources],generators=[path(p) for p in files('blender/**/*.py')],texturesAndBuffers=[dict(**size(p),rights=license(p)) for p in textures],production=modelList)
+total.update(forecourtDesigns=len(plazaSites)-3,forecourtSites=sum(plazaSites.values())-plazaSites['person']-plazaSites['bus']-plazaSites['truck'],
+             forecourtPedestrians=plazaSites['person'],forecourtVehicles=plazaSites['bus']+plazaSites['truck'])
+metadata=[size(root/f'public/models/{kit}/sites.json') for kit in ['light','plazas']]
+db=dict(summary=total,siteData=metadata,lightingTools=[path(p) for p in files('tools/light/*') if p.suffix in ('.py','.cpp')],plan=dict(**size(root/'CITY_PLAN.json'),name=plan['CITY_PLAN']['name']),rights='Original models and procedural art made for this project. No third-party licence granted here. Component and inherited asset notices in CREDITS.txt.',optimization='Triangle counts sum unique GLB meshes before reuse. They are not per-frame statistics. Quantized models list extensions per file. Runtime uses distance culling, shared materials, batched prop instances and baked facade and canopy atlases.',sources=[size(p) for p in sources],generators=[path(p) for p in files('blender/**/*.py')],texturesAndBuffers=[dict(**size(p),rights=license(p)) for p in textures],production=modelList)
 (root/'ASSET_REGISTRY.json').write_text(json.dumps(db,ensure_ascii=False,indent=2)+'\n')
 print(total)

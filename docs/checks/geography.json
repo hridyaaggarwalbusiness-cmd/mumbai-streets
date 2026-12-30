@@ -3,6 +3,8 @@
   "tiles": 105,
   "lots": 16273,
   "propSites": 4108,
+  "forecourtSites": 118,
+  "probes": 12,
   "stops": 446,
   "districts": [
     {

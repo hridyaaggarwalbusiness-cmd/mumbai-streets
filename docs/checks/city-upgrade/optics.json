@@ -1,0 +1,133 @@
+[
+  {
+    "quality": 2,
+    "edge": 168,
+    "weather": 7,
+    "road": 0,
+    "sea": 0,
+    "district": 3,
+    "lighting": {
+      "probe": 3,
+      "bounce": true,
+      "loaded": [
+        "haze",
+        "bounce",
+        "tar-n",
+        "tar-r",
+        "paving-c",
+        "paving-n",
+        "paving-r",
+        "wear",
+        "trim-c",
+        "trim-n",
+        "trim-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-c",
+        "probe-3"
+      ]
+    },
+    "healthy": true
+  },
+  {
+    "quality": 0,
+    "edge": 15,
+    "weather": 7,
+    "road": 0,
+    "sea": 1,
+    "district": 5,
+    "lighting": {
+      "probe": 5,
+      "bounce": true,
+      "loaded": [
+        "haze",
+        "bounce",
+        "tar-n",
+        "tar-r",
+        "paving-c",
+        "paving-n",
+        "paving-r",
+        "wear",
+        "trim-c",
+        "trim-n",
+        "trim-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-c",
+        "probe-3",
+        "probe-5"
+      ]
+    },
+    "healthy": true
+  },
+  {
+    "quality": 1,
+    "edge": 7,
+    "weather": 9,
+    "road": 1,
+    "sea": 1,
+    "district": 5,
+    "lighting": {
+      "probe": 5,
+      "bounce": true,
+      "loaded": [
+        "haze",
+        "bounce",
+        "tar-n",
+        "tar-r",
+        "paving-c",
+        "paving-n",
+        "paving-r",
+        "wear",
+        "trim-c",
+        "trim-n",
+        "trim-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-c",
+        "probe-3",
+        "probe-5"
+      ]
+    },
+    "healthy": true
+  },
+  {
+    "quality": 3,
+    "edge": 168,
+    "weather": 9,
+    "road": 1,
+    "sea": 0,
+    "district": 3,
+    "lighting": {
+      "probe": 3,
+      "bounce": true,
+      "loaded": [
+        "haze",
+        "bounce",
+        "tar-n",
+        "tar-r",
+        "paving-c",
+        "paving-n",
+        "paving-r",
+        "wear",
+        "trim-c",
+        "trim-n",
+        "trim-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-n",
+        "plaster-r",
+        "plaster-c",
+        "probe-3",
+        "probe-5"
+      ]
+    },
+    "healthy": true
+  }
+]

@@ -2,7 +2,29 @@
 
 The goal is 33.3 ms per frame on an ordinary laptop and 16.7 ms on capable hardware. A representative GPU was unavailable. On the shared CPU renderer, this build is too slow for real-time driving. The laptop targets remain unverified.
 
-## Production sample
+## Hosted graphics and traffic build · 3bbe282
+
+[Full samples](docs/checks/city-upgrade/performance.json) · [Streaming](docs/checks/city-upgrade/stream.json) · [Reflection checks](docs/checks/city-upgrade/optics.json)
+
+Chromium 156.0.8078.79 used ANGLE SwiftShader, a CPU renderer. The machine has no available graphics device. The six cases used 640 × 360, Chase, clear weather, 128 m cells, a 1/30 s simulation step and a synchronous pixel readback. For each case, one warmup was followed by five timed frames. No other browser tests were active during this run. This short, stationary sample captures costs across presets and locations. It cannot verify sustained driving on a laptop.
+
+The setup took 10.06 s with 19.47 MB of response bodies on local HTTP. The first fenced frame finished at 30.11 s. The final bundle contains 279 files and 54,267,688 bytes. On the same test protocol the previous recorded build reached 0.78 FPS. The current build reached **0.82 FPS** over 30 measured frames, with 1,218.6 ms mean, 1,113.1 ms median and 2,691.4 ms worst. Software rendering remains below real-time speed. Increased material and reflection costs and variable CPU contention make it unsafe to infer an FPS gain from mesh reductions.
+
+Mean main-view calls went from 272.7 to 250.5, and triangles from 293,770 to 243,840. That is 8.1% fewer calls and 17.0% fewer triangles. Time includes all passes. The counts exclude mirrors, shadow maps and the postprocess. Separately the 960 × 540 opening chase capture after loading local assets went from 377 calls and 392,882 triangles to 314 calls and 301,437 triangles.
+
+| District | Quality | Mean ms | FPS | Calls | Triangles | JS heap MiB |
+|---|---|---:|---:|---:|---:|---:|
+| Neem Colony | Low | 1363.3 | 0.73 | 222 | 181,072 | 101.0 |
+| Neem Colony | Medium | 1337.3 | 0.75 | 292 | 273,922 | 111.6 |
+| Crescent Drive | Low | 844.3 | 1.18 | 161 | 168,438 | 113.7 |
+| Crescent Drive | Medium | 1195.6 | 0.84 | 199 | 214,567 | 110.6 |
+| Gulmohar Market | Low | 1021.5 | 0.98 | 276 | 275,863 | 124.0 |
+| Gulmohar Market | Medium | 1549.6 | 0.65 | 353 | 349,181 | 120.9 |
+
+The measured hardware targets remain open. On a laptop with hardware acceleration, repeat with `--hardware --cells 128 --warmup 10 --frames 100`, verify the browser renderer, and test the wet coast in the driver view before setting a frame-rate expectation. Use F2 to monitor frame history and L to select a lower preset.
+
+## Previous production sample
+
 
 Chromium 156.0.8078.79, ANGLE SwiftShader Vulkan software rendering, WebGL 2, 640 × 360, clear daytime chase view. [Recorded measurements](docs/checks/release-browser.json) for index-BSGFuZIX.js. The dynamic clock was stopped. Each timed draw advanced the simulation by 1/30 s, rendered the scene and read one WebGL pixel synchronously. The main-view counts exclude additional passes, although the timings include them. Each sample discarded one warmup and measured five frames. The reported 1% low with this sample size is simply the rate of the slowest frame, with high uncertainty.
 

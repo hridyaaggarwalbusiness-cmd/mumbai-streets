@@ -9,7 +9,7 @@ For a changed landmark, frame the bay, the gate and a side street. Look for leve
 
 For geography, compare the same orthographic colour buffer with the coordinates overlaid. Cyan follows the water edge, gold the road centrelines, magenta the railway and white rings the anchors. Edge 7 is the actual promenade view. The district's assigned passenger stop is inland on edge 169. The imagery guides building form, vegetation and atmosphere. The supplied JSON controls all access points.
 
-Use the later [twelve approaches](docs/reviews/districts.jpg), [weather checks](docs/reviews/cameras.jpg) and [distant ground before and after the occlusion pass](docs/reviews/ground.jpg) for the next regression review.
+Use the later [twelve approaches](docs/reviews/districts.jpg), [weather checks](docs/reviews/weather.jpg) and [distant ground before and after the occlusion pass](docs/reviews/ground.jpg) for the next regression review.
 
 ## Lighting and arrival checks
 

@@ -2,12 +2,8 @@
 function makeWeather() {
   const rain = makeRain(), umbrellas = makeUmbrellas();
   const mode = sky.material.uniforms.mode, beam = { value: new V() };
-  const asphalt = road.materials[0], reflected = camera.clone();
-  const puddles = new T.WebGLRenderTarget(448,252,{type:hdr});
-  // Allocate the mirror before driving so the first rainy frame can reuse it.
-  renderer.setRenderTarget(puddles);
-  renderer.setRenderTarget(null);
-  const mirrorMatrix = new T.Matrix4(), direction = new V();
+  const asphalt=road.materials[0],puddles=api.planar(hdr);
+  const up=new V(),point=new V();
   const button = el("weather");
   button.onclick = () => set(mode.value===9 ? 7 : mode.value+1);
   const headlamp = mat(0xffeedd, .3, 0, {emissive:0xffcf81, emissiveIntensity:4});
@@ -44,7 +40,7 @@ function makeWeather() {
         }
       `;
       if(m===asphalt) {
-        Object.assign(shader.uniforms,{puddleMap:{value:puddles.texture},reflectVP:{value:mirrorMatrix}});
+        Object.assign(shader.uniforms,{puddleMap:{value:puddles.texture},reflectVP:{value:puddles.vp}});
         shader.fragmentShader="uniform sampler2D puddleMap;uniform mat4 reflectVP;\n"+shader.fragmentShader;
         light+=`
           if(weather==9.) {
@@ -64,7 +60,9 @@ function makeWeather() {
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
             float cab=1.-smoothstep(.85,2.1,length(street.xz-beam.xy));
-            outgoingLight=outgoingLight*(.38-.22*wet)+light*(.026+.18*wet+.17*cab);
+            float schlick=.024+.976*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
+            float rim=smoothstep(0.,.045,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)))*step(.01,q.w);
+            outgoingLight=outgoingLight*(.38-.22*wet)+light*rim*(.018+.117*wet+.15*cab+.15*schlick*wet);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;
@@ -182,47 +180,11 @@ function makeWeather() {
     umbrellas(value===9);
     rain(value===9&&!plan.covered(contact),driver);
   }
-  // World coordinates reproject correctly while the camera moves between
-  // captures. Keep full-rate reflections for Cinema and sharp turns.
-  // Modify the reflection camera's near plane to coincide with the deck.
-  // This clips ground below the road even on double-sided materials.
-  const deck=new T.Plane(),clipPlane=new T.Vector4(),corner=new T.Vector4(),up=new V();
-  let lastView=0, lastTime=-1, lastHeading=0, lastZ=0;
-  function reflect(driver) {
-    if(mode.value!==9) { lastView=0; return; }
-    if(!cinema && !still && view===lastView && time>=lastTime &&
-       time-lastTime<1/30 && Math.abs(heading-lastHeading)<.018 && Math.abs(z-lastZ)<.42)return;
-    lastView=view;
-    lastTime=time;
-    lastHeading=heading;
-    lastZ=z;
-    // Mirror the eye and viewing direction at the current road height.
-    reflected.position.copy(camera.position);
-    reflected.position.y=2*contact.y-camera.position.y;
-    camera.getWorldDirection(direction);
-    direction.y*=-1;
-    reflected.lookAt(direction.add(reflected.position));
-    reflected.projectionMatrix.copy(camera.projectionMatrix);
-    reflected.updateMatrixWorld();
+  function reflect(){
+    if(mode.value!==9)return;
     up.set(-Math.sin(contact.heading)*contact.grade,1,Math.cos(contact.heading)*contact.grade).normalize();
-    deck.setFromNormalAndCoplanarPoint(up,hero.position).applyMatrix4(reflected.matrixWorldInverse);
-    clipPlane.set(deck.normal.x,deck.normal.y,deck.normal.z,deck.constant-.019);
-    const projection=reflected.projectionMatrix.elements;
-    corner.set((Math.sign(clipPlane.x)+projection[8])/projection[0],(Math.sign(clipPlane.y)+projection[9])/projection[5],-1,(1+projection[10])/projection[14]);
-    clipPlane.multiplyScalar(2/clipPlane.dot(corner));
-    projection[2]=clipPlane.x;projection[6]=clipPlane.y;projection[10]=clipPlane.z+1;projection[14]=clipPlane.w;
-    reflected.projectionMatrixInverse.copy(reflected.projectionMatrix).invert();
-    mirrorMatrix.multiplyMatrices(reflected.projectionMatrix,reflected.matrixWorldInverse);
-    asphalt.visible=cockpitRoot.visible=false;
-    const updateShadows=renderer.shadowMap.autoUpdate;
-    renderer.shadowMap.autoUpdate=false;
-    renderer.setRenderTarget(puddles);
-    try{renderer.render(scene,reflected)}
-    finally{
-      asphalt.visible=true;
-      cockpitRoot.visible=driver;
-      renderer.shadowMap.autoUpdate=updateShadows;
-    }
+    point.set(x,contact.y,-z);
+    puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot],quality,time,view,still||cinema);
   }
-  return {draw, reflect, set};
+  return {draw, reflect, set, get captures(){return puddles.captures}};
 }

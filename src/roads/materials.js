@@ -1,3 +1,4 @@
+import {sheet,pbr} from '../city/surfaces'
 import * as T from 'three';
 
 export function random(seed){
@@ -27,40 +28,12 @@ function surface(image) {
   },T.MirroredRepeatWrapping);
 }
 
-function paving() {
-  return canvas(512,512,(c,w,h)=>{
-    const rand=random(6427);
-    c.fillStyle='#766659';
-    c.fillRect(0,0,w,h);
-    for(let row=0;row<16;row++){
-      for(let col=-1;col<8;col++){
-        const shade=151+rand()*32-((row%8===0||row%8===7)?18:0);
-        const x=col*64+(row%2)*32,y=row*32;
-        c.fillStyle='rgb('+shade+','+(shade-9)+','+(shade-15)+')';
-        c.fillRect(x+.9,y+.8,62.3,30.4);
-        c.fillStyle='#fceedd5f';
-        c.fillRect(x+.9,y+.8,62.3,1.3);
-        c.fillStyle='#3c2d282b';
-        c.fillRect(x+60,y+1,3,30.4);
-      }
-    }
-    for(let i=0;i<38000;i++){
-      c.fillStyle=i%2?'#21151021':'#fbf1e523';
-      c.fillRect(rand()*w,rand()*h,2.3*rand(),2.3*rand());
-    }
-  });
-}
-
 export function roadMaterials(IMG) {
-  const normalMap=new T.Texture(IMG.asphaltNormal);
-  normalMap.wrapS=normalMap.wrapT=T.RepeatWrapping;
-  normalMap.repeat.set(2,4);
-  normalMap.needsUpdate=true;
   const matte=options=>new T.MeshStandardMaterial({
     vertexColors:true,roughness:.89,...options
   });
-  const road=matte({map:surface(IMG.roadway),normalMap,normalScale:new T.Vector2(.31,.31)});
-  const tile=matte({map:paving()});
+  const road=matte({map:surface(IMG.roadway),...pbr("tar",.53,2,4)});
+  const tile=matte({map:sheet("paving-c",true),...pbr("paving",.62)});
   const stone=matte({side:T.DoubleSide,roughness:.83});
   // Polygon offset is needed under the shallow grazing angles of driver view.
   const paint=matte({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});

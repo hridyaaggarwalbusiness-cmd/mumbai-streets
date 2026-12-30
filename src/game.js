@@ -62,7 +62,7 @@ function resize() {
   }
   rt.setSize(width, height);
   uniforms.stepUV.value.set(1 / width, 1 / height);
-  uniforms.hi.value = +cinema;
+  uniforms.hi.value = +cinema;uniforms.preset.value=quality;
   el("mode").innerText = cinema ? "CINEMA" : ["PLAY · LOW","PLAY","PLAY · HIGH"][quality];
   let size = cinema ? 3072 : [512,1280,2048][quality];
   if (sun.shadow.mapSize.x !== size) {
@@ -138,6 +138,7 @@ glass.addEventListener('pointermove',e=>{
 });
 glass.addEventListener('lostpointercapture',()=>{drag=null});
 glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
+let shadowTime=-1,shadowMode,shadowView;
 function draw() {
   const pos={...contact,x,z:-z,heading};
   const trip=gps.draw(pos,shift,()=>dirty=true);
@@ -146,8 +147,10 @@ function draw() {
   const side=view===3,driver=view===2,mode=sky.material.uniforms.mode.value;
   sideSign=shift.ride||shift.candidate?-1:atLeft()?1:-1;
   population.draw(contact,pos,time,mode,quality,side?sideSign:0);
+  lighting.update(pos,mode);
   road.update(x,-z,mode,time,quality);
   town.update(pos,mode,time,quality);
+  plazas.update(pos,mode,time,quality);
   terrainView.update(pos,mode,time,quality);rail.update(pos,mode,time,quality);
   let bob = Math.sin(z * 2.4) * 0.008 + Math.sin(z * 0.93) * 0.008;
   for (let wheel of wheels) wheel.rotation.x = -travelling / 0.23;
@@ -188,12 +191,19 @@ function draw() {
       camera.lookAt(follow(0,1.58+tilt*arm,0));
     }
   }
-  sun.target.position.copy(follow(0,3,7));
+  const aim=follow(0,3,7);
+  const refresh=still||cinema||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
+    time-shadowTime>=1/[15,24,45][quality]||sun.target.position.distanceToSquared(aim)>.13;
+  if(refresh){
+    sun.target.position.copy(aim);
+    shadowTime=time;shadowMode=mode;shadowView=view;
+  }
   sun.position.copy(sun.target.position).addScaledVector(sunDir, 56);
   sky.position.copy(camera.position);
+  camera.updateMatrixWorld();
   const a = sunDir.clone().multiplyScalar(85).add(camera.position).project(camera);
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
-  renderer.shadowMap.autoUpdate = true;
+  renderer.shadowMap.autoUpdate = refresh;
   weather.draw(driver);
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
@@ -216,7 +226,8 @@ function draw() {
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
-  weather.reflect(driver);
+  terrainView.reflect(renderer,camera,cockpitRoot,mode,quality,time,still||cinema);
+  weather.reflect();
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   stats={...renderer.info.render,...renderer.info.memory,...town.stats,roads:road.stats,heap:performance.memory?.usedJSHeapSize};
@@ -382,13 +393,13 @@ road.update(x,-z,7,time,quality);
 await town.start(initial);
 el("load").style.display="none";
 if(still){
-  window.G={update,draw,shift,renderer,plan,scene,town,road,rail,terrainView,population,gps,
+  window.G={update,draw,shift,renderer,plan,scene,town,road,rail,terrainView,population,gps,lighting,plazas,weather,
    get stats(){return stats},
    get state(){return {x,z:-z,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready]);},
+   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();},
    look(angle,tilt){orbit={angle,tilt}},
    shot(i=1,w=7){view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){
@@ -404,6 +415,7 @@ if(still){
      const cab=cockpitRoot.visible;cockpitRoot.visible=false;
      rail.update({x:px,z:pz},7,time,quality,true);
      const before=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;
+     plazas.update({x:px,z:pz},7,time,quality);
      terrainView.update({x:px,z:pz},7,time,quality,true);
      road.overview(true);await town.overview(px,pz,size);
      renderer.setRenderTarget(null);renderer.render(scene,eye);

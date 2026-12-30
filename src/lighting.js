@@ -32,19 +32,25 @@ sun.shadow.bias = -0.000095;
 sun.shadow.normalBias = 0.018;
 scene.background = new T.Color(0xf6dabc);
 scene.fog = new T.FogExp2(0xf4dfc4, 0.0024);
+const humidity=new T.TextureLoader().load('./models/light/haze.webp');
+humidity.wrapS=humidity.wrapT=T.RepeatWrapping;
 const sky = new T.Mesh(
   new T.SphereGeometry(2000, 32, 20),
   new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { s: { value: sunDir }, mode: {value:7} },
+    uniforms: { humidity: {value:humidity},s: { value: sunDir }, mode: {value:7} },
     vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;
+    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;uniform sampler2D humidity;
 void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
-vec3 c=mix(vec3(1.,.71,.47),vec3(.16,.41,.68),smoothstep(0.,.68,h));
+vec3 c=mix(vec3(.87,.77,.66),vec3(.11,.32,.63),smoothstep(0.,.48,h));
+float humid=texture2D(humidity,r.xz*.087/(.085+h)).r;
+float cloud=smoothstep(.48,.79,humid)*smoothstep(.005,.17,h);
+c=mix(c,mix(vec3(.51,.58,.65),vec3(1.22,1.05,.92),humid),cloud*.78);
 c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
 if(mode==8.) {
   c=mix(vec3(.66,.73,.79),vec3(.38,.48,.62),smoothstep(.03,.52,h));
+  c*=1.+.18*cloud;
   c+=vec3(.46,.37,.26)*(.52*(1.-smoothstep(.006,.023,d))+.81*exp(-13.*d));
 }
 if(mode==9.) c=mix(vec3(.024,.038,.066),vec3(.003,.006,.018),smoothstep(0.,.6,h));
@@ -55,7 +61,8 @@ gl_FragColor=vec4(c,1.);
 );
 sky.frustumCulled = false;
 scene.add(sky);
-const env = tex(1024, 512, (c) => {
+const env = tex(512, 256, (c) => {
+  c.scale(.5,.5);
   let grad = c.createLinearGradient(0, 0, 0, 512);
   for (let [n, col] of [
     [0, "#83abce"],
@@ -98,6 +105,8 @@ const uniforms = {
   zMap: { value: rt.depthTexture },
   stepUV: { value: new T.Vector2() },
   hi: { value: 1 },
+  season:sky.material.uniforms.mode,
+  preset:{value:1},
   flare: { value: new V() },
 };
 flat.add(
@@ -110,7 +119,7 @@ flat.add(
 varying vec2 v;
 uniform sampler2D pic,zMap;
 uniform vec2 stepUV;
-uniform float hi,lens;
+uniform float hi,lens,season,preset;
 uniform vec3 flare;
 float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99996905);}
 float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -138,11 +147,40 @@ void main(){
  c=soft/17.;c*=1.-min(.56,occ*.064)*(1.-smoothstep(14.,42.,d));
  c+=glow;
  }
+ if(hi<.5&&preset>.5){
+   // Restrict edge smoothing to high contrast edges. Preserve small lettering.
+   vec2 k=stepUV*.72;
+   vec3 east=texture2D(pic,v+vec2(k.x,0.)).rgb,west=texture2D(pic,v-vec2(k.x,0.)).rgb;
+   vec3 north=texture2D(pic,v+vec2(0.,k.y)).rgb,south=texture2D(pic,v-vec2(0.,k.y)).rgb;
+   vec3 luma=vec3(.2126,.7152,.0722);
+   float gx=abs(dot(east-west,luma)),gy=abs(dot(north-south,luma));
+   float edge=smoothstep(.046,.24,(gx+gy)/(.28+dot(c,luma)));
+   vec3 filtered=mix(north+south,east+west,gx/(gx+gy+.0001))*.5;
+   c=mix(c,filtered,edge*.22);
+   if(preset>1.5&&d<36.){
+     vec2 stepAO=stepUV*clamp(.165/(d*stepUV.y),2.,20.);
+     float contact=0.;
+     for(int i=0;i<6;i++){
+       float phi=float(i)*2.4+n*2.;
+       vec2 offset=vec2(cos(phi),sin(phi))*stepAO*(.34+.13*float(i));
+       float dz=d-depth(v+offset);
+       contact+=smoothstep(.01,.06,dz)*(1.-smoothstep(.16,.49,dz));
+     }
+     c*=1.-.064*contact*(1.-smoothstep(12.,36.,d));
+   }
+ }
+ // Marine aerosol scatters short wavelengths into distant shaded facades.
+ if(season<7.5){
+   float veil=smoothstep(24.,310.,d)*(1.-smoothstep(320.,900.,d));
+   c=mix(c,vec3(.53,.65,.78),veil*.29);
+   vec3 shadowTone=vec3(.94,.984,1.057);
+   c*=mix(shadowTone,vec3(1.028,1.,.962),smoothstep(.09,.86,dot(c,vec3(.21,.72,.07))));
+ }
  vec2 delta=(v-flare.xy)*vec2(stepUV.y/stepUV.x,1.);
  c+=vec3(1.,.51,.18)*flare.z*.136*exp(-4.8*length(delta));
  c*=1.02-.42*dot(v-.5,v-.5);
- c=film(max(vec3(0.),c*.80));
- c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,0.95);
+ c=film(max(vec3(0.),c*.76));
+ c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,0.99);
  c+=vec3(.002,.004,.008)*(1.-c);
  gl_FragColor=vec4(c,1.);
  #include <encodings_fragment>

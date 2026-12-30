@@ -75,3 +75,10 @@ CC0 plaster asset credited above. Noto Sans Devanagari (SIL OFL) and DejaVu
 fonts were used to rasterize signage. No font binaries are distributed.
 The GLB loader and instancing use Three.js r152 under the MIT terms above.
 See ASSET_REGISTRY.json for source mappings and measured production assets.
+
+Lighting and street detail
+Original procedural surface maps, profile strips, wear decals, haze, district
+panoramas and indirect illumination were generated with tools/light. The
+lighting bake uses the game's compiled terrain, planting and architecture.
+Forecourt meshes and plate artwork are original Blender work for this city.
+Signs use Noto Sans Devanagari Bold and DejaVu Sans Bold as credited above.

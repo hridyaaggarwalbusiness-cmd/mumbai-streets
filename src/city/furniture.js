@@ -34,7 +34,7 @@ export function furniture(scene){
      asset.traverse(o=>{
        if(!o.isMesh)return;
        const mesh=new T.InstancedMesh(o.geometry,o.material,items.length);
-       mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;
+       mesh.name=name;mesh.count=0;mesh.visible=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
        mesh.castShadow=mesh.receiveShadow=true;
        meshes.push({mesh,bind:o.matrixWorld.clone()});scene.add(mesh);
      });
@@ -84,6 +84,7 @@ export function furniture(scene){
    for(const meshes of pools.values())for(const {mesh} of meshes){
      mesh.visible=mesh.count>0;
      if(!mesh.visible)continue;
+     mesh.computeBoundingSphere();mesh.instanceMatrix.updateRange.count=mesh.count*16;
      mesh.instanceMatrix.needsUpdate=true;mesh.material.envMapIntensity=mode===9?.12:mode===8?.42:.82;
    }
  }

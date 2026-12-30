@@ -1,0 +1,100 @@
+import * as T from 'three';
+
+const maps=new Map(),jobs=new Set(),loader=new T.TextureLoader();
+const panorama={value:null},day={value:1},bounce={value:null};
+let probe=-1,request=-1;
+export function sheet(name,color=false,rx=1,ry=1){
+ const key=[name,rx,ry].join('/');
+ if(maps.has(key))return maps.get(key);
+ let done;
+ const task=new Promise(r=>done=r);
+ jobs.add(task);
+ const tex=loader.load('./models/light/'+name+'.webp',()=>{jobs.delete(task);done(tex)},undefined,()=>{
+   jobs.delete(task);console.warn('Texture unavailable',name);done(null);
+ });
+ tex.name=name;tex.userData.shared=true;tex.userData.loaded=task;
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(rx,ry);
+ if(color)tex.colorSpace=T.SRGBColorSpace;
+ tex.anisotropy=color?4:2;
+ maps.set(key,tex);
+ return tex;
+}
+export function pbr(name,strength,rx=1,ry=1){
+ return {normalMap:sheet(name+'-n',false,rx,ry),normalScale:new T.Vector2(strength,strength),
+         roughnessMap:sheet(name+'-r',false,rx,ry)};
+}
+export function lighting(plan){
+ let previous;
+ function update(pos,mode){
+   day.value=mode===9?.087:mode===8?.64:1;
+   if(previous&&Math.hypot(previous.x-pos.x,previous.z-pos.z)<18)return;
+   previous={x:pos.x,z:pos.z};
+   const id=plan.district(pos.x,pos.z).id;
+   if(request===id)return;
+   request=id;
+   const tex=sheet('probe-'+id,true);
+   tex.wrapT=T.ClampToEdgeWrapping;
+   tex.userData.loaded.then(t=>{if(t&&request===id){panorama.value=t;probe=id}});
+ }
+ bounce.value=sheet('bounce');
+ bounce.value.flipY=false;
+ bounce.value.wrapS=bounce.value.wrapT=T.ClampToEdgeWrapping;
+ return {update,async ready(){await Promise.all(jobs)},get stats(){
+  return {probe,bounce:!!bounce.value.image,loaded:[...maps.values()].filter(t=>t.image).map(t=>t.name)}
+ }};
+}
+// Linear irradiance from the offline cosine-weighted hemisphere integration.
+// Bounce is stored at street height. Reduce its influence above the first floors.
+export function indirect(s,point='groundPoint'){
+ Object.assign(s.uniforms,{cityBounce:bounce,cityDay:day});
+ s.fragmentShader='uniform sampler2D cityBounce; uniform float cityDay;\n'+s.fragmentShader.replace(
+   '#include <aomap_fragment>',`
+   #include <aomap_fragment>
+   vec3 energy=texture2D(cityBounce,${point}.xz/5120.+.5).rgb;
+   float low=1.-smoothstep(2.4,14.,${point}.y);
+   reflectedLight.indirectDiffuse*=1.-low*.17;
+   reflectedLight.indirectDiffuse+=diffuseColor.rgb*energy*cityDay*low*.58;
+   `);
+}
+export function reflective(s){
+ Object.assign(s.uniforms,{cityProbe:panorama,cityDay:day});
+ s.fragmentShader='uniform sampler2D cityProbe; uniform float cityDay;\n'+s.fragmentShader.replace('#include <output_fragment>',`
+    vec3 eyeVector=normalize(vViewPosition);
+    vec3 localRay=inverseTransformDirection(reflect(-eyeVector,normal),viewMatrix);
+    vec2 probeUV=vec2(atan(localRay.z,localRay.x)*.15915494,asin(clamp(localRay.y,-1.,1.))*.31830989)+.5;
+    float edgeReflect=.06+.94*pow(1.-clamp(dot(normal,eyeVector),0.,1.),5.);
+    vec3 reflectedCity=texture2D(cityProbe,probeUV,1.3).rgb;
+    outgoingLight=mix(outgoingLight,reflectedCity*cityDay,.16+.61*edgeReflect);
+    #include <output_fragment>
+ `);
+}
+export function dressModel(o){
+ const m=o.material;
+ if(m.userData.finished)return;
+ m.userData.finished=true;
+ if(m.name==='Smoked glass'||m.name==='Glass'){
+   m.onBeforeCompile=reflective;
+   return;
+ }
+ const shop=m.name==='Weathered';
+ if(!shop&&m.name!=='Mineral wash')return;
+ const k=shop?3.8:1.45;
+ Object.assign(m,pbr('plaster',shop?.25:.49,k,k));
+ if(!shop){
+   m.map?.dispose();
+   m.map=sheet('plaster-c',true,k,k);
+ }
+ m.onBeforeCompile=s=>{
+   s.vertexShader='varying vec3 facadePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+     #include <project_vertex>
+     facadePoint=(modelMatrix*vec4(transformed,1.)).xyz;
+   `);
+   s.fragmentShader='varying vec3 facadePoint;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     // Damp plinth, dust and slight limewash variation between properties.
+     float foot=1.-smoothstep(2.13,2.96+.14*sin(facadePoint.x*3.+facadePoint.z),facadePoint.y);
+     diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.56,.47),foot);
+   `);
+   indirect(s,'facadePoint');
+ };
+}

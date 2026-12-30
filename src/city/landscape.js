@@ -20,10 +20,37 @@ export function landscape(scene,api,IMG){
  ground(terrain.green,0x79a449,1.91);
  const sea=new T.Mesh(new T.PlaneGeometry(15000,15000),new T.MeshStandardMaterial({color:0x386577,roughness:.29,metalness:.28}));
  sea.rotation.x=-Math.PI/2;base.add(sea);
- const clock={value:0};
+ const clock={value:0},tide=api.planar(),active={value:0};
+ const origin=new T.Vector3(),up=new T.Vector3(0,1,0),look=new T.Vector3();
+ // Sample the actual bank contours, including the creek, harbour and lake.
+ const bank=[];
+ for(const poly of source.TERRAIN.water)for(const ring of [poly.outer,...poly.holes]){
+   for(let i=0;i<ring.length;i++){
+     const [x,z]=ring[i],[a,b]=ring[(i+1)%ring.length];
+     const n=Math.ceil(Math.hypot(x-a,z-b)/24);
+     for(let j=0;j<n;j++)bank.push([x+(a-x)*j/n,z+(b-z)*j/n]);
+   }
+ }
+ let coastX=Infinity,coastZ=Infinity,nearby=[];
+ function reflect(renderer,camera,cab,mode,q,time,force){
+   active.value=0;
+   const {x,z}=camera.position;
+   if((x-coastX)**2+(z-coastZ)**2>400){
+     coastX=x;coastZ=z;
+     nearby=bank.filter(([a,b])=>(a-x)**2+(b-z)**2<360**2);
+   }
+   sea.visible=nearby.length>0||plan.edges[current[0].edge]?.kind==='sea';
+   if(!sea.visible)return;
+   camera.getWorldDirection(look);
+   const reach=mode===8?100:[130,175,214,285][q];
+   if(plan.edges[current[0].edge]?.kind!=='sea'&&!nearby.some(([a,b])=>
+       (a-x)**2+(b-z)**2<reach*reach&&(a-x)*look.x+(b-z)*look.z>-10))return;
+   tide.capture(renderer,scene,camera,up,origin,[sea,cab],q,time,mode,force);
+   active.value=1;
+ }
  sea.material.onBeforeCompile=s=>{
-   s.uniforms.waves=clock;
-   s.fragmentShader='uniform float waves;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
+   Object.assign(s.uniforms,{waves:clock,useTide:active,tideVP:{value:tide.vp},tideMap:{value:tide.texture}});
+   s.fragmentShader='uniform float waves,useTide;uniform mat4 tideVP;uniform sampler2D tideMap;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
      vec3 world=(vec4(vViewPosition,0.)*viewMatrix).xyz;
      vec2 p=cameraPosition.xz-world.xz;
      float ripple=sin(1.57*p.x+1.1*p.y+waves)+.4*sin(3.*p.y+sin(6.*p.x)+2.*waves)+.2*sin(12.*p.y+2.*waves);
@@ -31,6 +58,16 @@ export function landscape(scene,api,IMG){
      float falloff=1.-.82*smoothstep(55.,465.,length(vViewPosition));
      normal=normalize(normal+mat3(viewMatrix)*vec3(.09*ripple,0.,.105*glint)*falloff);
      diffuseColor.rgb*=1.+.15*falloff*glint;
+   `).replace('#include <output_fragment>',`
+     if(useTide>.5){
+       vec4 q=tideVP*vec4(p.x,0.,p.y,1.);
+       vec2 uv=q.xy/q.w*.5+.5+vec2(glint*.006,ripple*.014)*falloff;
+       float edge=smoothstep(0.,.06,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)))*step(.01,q.w);
+       float f=.02+.98*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
+       vec3 shore=texture2D(tideMap,uv).rgb;
+       outgoingLight=mix(outgoingLight,shore,edge*(.11+.65*f)*falloff);
+     }
+     #include <output_fragment>
    `)
  };
  let coast,current;
@@ -43,7 +80,8 @@ export function landscape(scene,api,IMG){
    [coast]=await Promise.all([shoreline(base,field,clock),lightField()]);
    if(current)coast.update(...current);
  });
- return {ready,groundLight,update(pos,mode,time,q,over=false){
+ return {ready,groundLight,reflect,get stats(){return {captures:tide.captures,active:active.value}},update(pos,mode,time,q,over=false){
+   if(over){sea.visible=true;active.value=0}
    setSun(mode);clock.value=time;current=[pos,mode,q,over];coast?.update(...current);
  }}
 }

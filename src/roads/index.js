@@ -1,3 +1,4 @@
+import {sheet} from '../city/surfaces';
 import * as THREE from 'three';
 import {alignRoads,offset} from './alignment.js';
 import {roadMaterials,lightCycle} from './materials.js';
@@ -22,6 +23,9 @@ export function createRoads(scene,plan,IMG) {
   const mats=roadMaterials(IMG);
   const {sign,material}=signAtlas(plan);
   mats.push(material);
+  mats.push(new THREE.MeshBasicMaterial({map:sheet('wear',true),vertexColors:true,
+    side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+    polygonOffsetUnits:-1,forceSinglePass:true}));
   const base=new Map(),detail=new Map(),props=[];
   const tileAt=(p,landmark=false)=>{
     const cell=square(base,p,256);

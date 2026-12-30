@@ -1,3 +1,5 @@
+import {detailing} from './trim'
+import {dressModel} from './surfaces'
 import {furniture} from './furniture'
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -46,7 +48,7 @@ function release(group){
  const buffers=new Set(),mats=new Set(),textures=new Set();
  group.traverse(o=>{if(o.isMesh){buffers.add(o.geometry);mats.add(o.material)}});
  for(const g of buffers)g.dispose();
- for(const m of mats){for(const t of Object.values(m))if(t?.isTexture)textures.add(t);m.dispose()}
+ for(const m of mats){for(const t of Object.values(m))if(t?.isTexture&&!t.userData.shared)textures.add(t);m.dispose()}
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
 export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
@@ -74,6 +76,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    return jobs.sort((a,b)=>a.dist-b.dist)
  }
  const root=new T.Group();scene.add(root);
+ const moldings=detailing(root);
  function build(rows,key){
    const groups=new Map();
    for(const row of rows){
@@ -114,7 +117,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  function request(key){
    if(!files.has(key)||models.has(key)||loading.has(key))return;
    loading.set(key,loader.loadAsync('./models/'+key+'.glb').then(({scene})=>{
-     scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.userData.env=o.material.envMapIntensity;
+     scene.traverse(o=>{if(o.isMesh){dressModel(o);o.castShadow=o.receiveShadow=true;o.material.userData.env=o.material.envMapIntensity;
        if(o.material.name==='Glass'){o.material.opacity=.095;o.material.transparent=true;o.material.depthWrite=false;o.material.side=T.FrontSide;o.castShadow=false}
     }});
      models.set(key,{scene,last:performance.now()});
@@ -257,13 +260,36 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    root.add(g);near.set(l,g);
    l.cell.low.setMatrixAt(l.index,zero);l.cell.low.instanceMatrix.needsUpdate=true;
  }
- const verts=[];
+ // Keep close balcony and awning silhouettes. Away from the auto a
+ // single instanced building envelope casts the block's shadow instead.
+ const hulls=new T.InstancedMesh(shell,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),512);
+ hulls.name='Block shadow casters';hulls.castShadow=true;hulls.count=0;
+ hulls.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(hulls);
+ function shadowTier(l,d,q){
+   const g=near.get(l);if(!g||l.id==='court')return;
+   const coarse=!l.landmark&&d>[13,18,27,55][q]&&hulls.count<512;
+   if(coarse)hulls.setMatrixAt(hulls.count++,l.matrix);
+   if(g.userData.coarse===coarse)return;
+   g.userData.coarse=coarse;
+   g.traverse(o=>{
+     if(!o.isMesh)return;
+     o.userData.caster??=o.castShadow;
+     o.castShadow=!coarse&&o.userData.caster;
+   });
+ }
+ const verts=[],patches=new Map(),stops=api.plan.edges.map(()=>[]);
+ for(const t of api.plan.stops)stops[t.edge].push(t.s);
+ const grove=(x,z)=>Math.floor(x/96)*1000+Math.floor(z/96);
  for(const e of api.plan.edges){
    if(e.elevated||e.kind==='tunnel'||e.width<6)continue;
    for(let i=0,s=20;s<e.length-15;i++,s+=e.kind==='coast'?16:19+4*Math.sin(s)){
-     if(api.plan.stops.some(t=>t.edge===e.id&&Math.abs(t.s-s)<5))continue;
+     if(stops[e.id].some(t=>Math.abs(t-s)<5))continue;
      const p=api.plan.sample(e.id,s,1,(i%2?1:-1)*(e.width/2+(e.width<8?.82:1.17)));
-     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p))verts.push(p)
+     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p)){
+       const k=grove(p.x,p.z);
+       if(!patches.has(k))patches.set(k,[]);
+       patches.get(k).push(verts.length);verts.push(p)
+     }
    }
  }
  const templates=[];
@@ -272,7 +298,9 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  }
  function greens(pos,r){
    for(const [i,o] of vegetation)if(distance(pos,verts[i])>r+10){root.remove(o);vegetation.delete(i)}
-   for(const [i,p]of verts.entries())if(distance(p,pos)<r&&!vegetation.has(i)){
+   const k=grove(pos.x,pos.z);
+   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const i of patches.get(k+1000*dx+dz)||[]){
+     const p=verts[i];if(vegetation.has(i)||distance(p,pos)>=r)continue;
      const o=templates[i%10].clone();o.position.set(p.x,p.y,p.z);o.rotation.y=i*2.39;root.add(o);vegetation.set(i,o);
    }
  }
@@ -285,10 +313,10 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    if(!force&&last&&distance(last,pos)<2&&last.mode===mode&&last.q===q&&now-last.at<500&&changed===models.size)return;
    last={...pos,mode,q,at:now};changed=models.size;
    const predict=offset(pos,0,75);
-   const keep=tileJobs(pos,radius+360);
+   const keep=new Set(tileJobs(pos,radius+360).map(t=>t.key));
    for(const {key} of tileJobs(predict,radius+85))load(key);
-   for(const k of tiles.keys())if(!keep.some(t=>t.key===k))unload(k);
-   const want=[],active=new Set();let visible=0;
+   for(const k of tiles.keys())if(!keep.has(k))unload(k);
+   const want=[],active=new Set(),mid=[];let visible=0;
    for(const c of cells.values()){
      const d=distance(c,pos);
      c.low.visible=d<radius+cellSize*.72;
@@ -296,20 +324,30 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      visible++;
      if(d>cellSize*.72+380)continue;
      for(const l of c.lots){
-       const d=distance(l,pos),range=l.landmark?310:[38,66,93,148][q];
+       const d=distance(l,pos),range=l.landmark?310:[34,55,90,148][q];
+       if(d<[75,115,145,199][q])mid.push([l,d]);
        if(d<range+18)want.push({d,l,range})
      }
    }
+   hulls.count=0;
    want.sort((a,b)=>a.d-b.d);
    for(const {l,d,range} of want){
      const k='architecture/'+l.id;
-     const full=d<[24,37,52,70][q];
+     const full=d<[21,31,48,70][q];
      if(l.id!=='court'&&loading.size<5)request(k);
      if(full||l.landmark||l.id==='court')for(const [name] of stock(l))if(loading.size<5)request('architecture/'+name);
      if(l.shops&&full)for(const n of l.shops)if(loading.size<5)request('shops/'+api.shops[n]);
-     if(d<range){active.add(l);detail(l,full)}
+     if(d<range){active.add(l);detail(l,full);shadowTier(l,d,q)}
    }
    for(const l of near.keys())if(!active.has(l))drop(l);
+   hulls.visible=hulls.count>0;
+   if(hulls.visible){
+     hulls.computeBoundingSphere();
+     hulls.instanceMatrix.updateRange.count=hulls.count*16;hulls.instanceMatrix.needsUpdate=true;
+   }
+   moldings.reset();
+   for(const [l,d] of mid)moldings.enrich(l,near.has(l),d);
+   moldings.finish();
    const used=new Set([...near.values()].flatMap(o=>o.userData.refs));
    for(const [key,m] of models){
      if(used.has(key))m.last=now;

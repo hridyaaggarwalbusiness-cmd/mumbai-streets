@@ -159,6 +159,15 @@ export function maintenance(tile,road,s,index){
         offset(p,dx+.08,.009,(i+1)*.32),offset(p,dx+.055,.009,(i+1)*.32),0x423c39);
     }
   }
+  // Project scuffs onto the local ribbon, including its grade and curvature.
+  // One transparent batch per nearby detail cell, four stains in the atlas.
+  const cell=(index+road.edge.id)%4;
+  const centre=cell===1?x*.77:side*w*(.27+.29*rand());
+  const width=Math.min((cell===1?.2:.46)*w,cell===3?1.66:1.16);
+  const len=cell===3?2.54:1.16;
+  const A=road.at(s-len),B=road.at(s+len),L=centre-width*.5,R=centre+width*.5;
+  tile.get(10).quad(offset(A,L,.006),offset(A,R,.006),offset(B,R,.006),offset(B,L,.006),
+    0xffffff,(cell%2)*.5+.01,cell<2?.51:.01,.48,.48);
   // Small dry leaves against the gutter.
   for(let i=0;i<14;i++){
     const a=side*(w-.07-.37*rand()**2),z=rand()*7-3.5;

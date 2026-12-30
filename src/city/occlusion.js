@@ -1,3 +1,4 @@
+import {indirect} from './surfaces'
 import * as T from 'three';
 
 // A shared light field extends the short live shadow pass past the first block.
@@ -30,6 +31,7 @@ export function groundLight(shader,green=false){
       diffuseColor.rgb*=1.-atGrade*min(vec3(.82),occ.r*vec3(.65,.62,.57)+shade*vec3(.55,.49,.41));
       ${green?'diffuseColor.rgb*=mix(vec3(1.),vec3(.48,.9,.34),occ.b);':''}
     `);
+  indirect(shader);
 }
 export function shadeSurface(material,green=false){
   material.onBeforeCompile=shader=>groundLight(shader,green);

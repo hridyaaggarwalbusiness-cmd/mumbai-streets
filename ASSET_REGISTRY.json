@@ -1,9 +1,9 @@
 {
   "summary": {
-    "glb": 116,
-    "editableBlends": 61,
-    "fileBytes": 45150912,
-    "meshTriangles": 762223,
+    "glb": 117,
+    "editableBlends": 62,
+    "fileBytes": 47171696,
+    "meshTriangles": 783005,
     "newPropDesigns": 90,
     "newPropSites": 4108
   },
@@ -160,6 +160,11 @@
       "path": "blender/infrastructure/civil.blend",
       "bytes": 154828,
       "sha256": "73048a78c56753a14b38d4ff29bc7e6e0fe44858aa66829c03eb36d427d5bf0d"
+    },
+    {
+      "path": "blender/plazas/plazas.blend",
+      "bytes": 681962,
+      "sha256": "cc1ba8de907c1f870c885764bde71336488351f24a0cbe4bdeea87c34ec175ba"
     },
     {
       "path": "blender/rail/suburban.blend",
@@ -341,6 +346,10 @@
     "blender/curb/models.py",
     "blender/furniture.py",
     "blender/infrastructure/civil.py",
+    "blender/plazas/build.py",
+    "blender/plazas/models.py",
+    "blender/plazas/paint.py",
+    "blender/plazas/place.py",
     "blender/rail/build.py",
     "blender/rail/suburban.py",
     "blender/shops/check.py",
@@ -429,6 +438,162 @@
       "rights": "Original for Gulmohar Gully"
     },
     {
+      "path": "public/models/light/bounce.webp",
+      "bytes": 358104,
+      "sha256": "32b356cc5cf8b34a9fbbec6e4028e7262aeca893d948159a585974f0f6dd0a33",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/haze.webp",
+      "bytes": 26014,
+      "sha256": "45ce758778acc24d8fa926c9130a6e22ca62a486a4a563b761bbcc88122afb0d",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/paving-c.webp",
+      "bytes": 70168,
+      "sha256": "b816b8a5e1da373e955ca2c294c9c4618c0cd1c8a3cc036b1d13b2cdf5b9b82c",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/paving-n.webp",
+      "bytes": 125502,
+      "sha256": "0c94a67e0395e117c29ebf96800b36f9405e07f3b886e1cc3d1f0a25833c2ea2",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/paving-r.webp",
+      "bytes": 65336,
+      "sha256": "2793ec1ec171aa23542676694d8de121743a2420d0e2062ee0b14bf1b675d29d",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/plaster-c.webp",
+      "bytes": 34238,
+      "sha256": "7b7044de71f4635e043da13db1e2f05ff66c7b98a4ee57411971bd746aa4e998",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/plaster-n.webp",
+      "bytes": 108926,
+      "sha256": "d466c122cae20a6f1e6f58888e5c9ad5a624f16df58ea68c22b9696188b7e1c3",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/plaster-r.webp",
+      "bytes": 62182,
+      "sha256": "622fb65b81aa8bce794ec161d7e2e9591cce780caec5edbed04a56fdaa5ee4fb",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-1.webp",
+      "bytes": 10004,
+      "sha256": "fca0642555a439426e4f75e40ed96d52664400ef5ccb11ea3aa1c3b1ef822db3",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-10.webp",
+      "bytes": 7748,
+      "sha256": "7d1afe86495a7a6c1306b963d56b6c90779c2761ea276fee1ca32791348d7a14",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-11.webp",
+      "bytes": 14380,
+      "sha256": "03d5fcca3c6d0798f7cffbead82f31b112b4d6ec859892aefac229d8060593a3",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-12.webp",
+      "bytes": 4862,
+      "sha256": "441e345ff0dd7f76cc3b6159fa0f474e5f49efd2b73307603bbfd51ff55d3405",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-2.webp",
+      "bytes": 7184,
+      "sha256": "84a8a9660b35c25d8290a8b5e2c4395a5c03070cc994dd8179fa44c39a3542e0",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-3.webp",
+      "bytes": 9518,
+      "sha256": "e45d80dac24a8abc8dd07b2f63b2a014e41b57186ceed50f4e41831c7d55d404",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-4.webp",
+      "bytes": 7874,
+      "sha256": "8933ec4c83dac92de22018db181feb342db82bc23b2ffdf2caeae5cf693a577f",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-5.webp",
+      "bytes": 8144,
+      "sha256": "99d4249781da608f499b86c594cd66993c832f429c961614d36e57d358d728d2",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-6.webp",
+      "bytes": 5466,
+      "sha256": "201392bbe98b6ef70a0aa736f56b548e3fa81d25aed99378110630895ff6fa1a",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-7.webp",
+      "bytes": 7490,
+      "sha256": "f60069351f9c93f2b371d6f9c6fb2fb3824cf3decca2fa627e2238f52a3c0b4d",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-8.webp",
+      "bytes": 5340,
+      "sha256": "caf8c0028b63616cfc30eab581fd5601cc76589c701ea59dc01261194932e8fb",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/probe-9.webp",
+      "bytes": 8260,
+      "sha256": "c86f6954f0ff173ca9c820fb991902efe88cdbe1859c5503cc2c538b4c3644a5",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/tar-n.webp",
+      "bytes": 137210,
+      "sha256": "c38604fd87323720e2e357050239e88dddc3e471865241f922a52af2442b9e81",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/tar-r.webp",
+      "bytes": 72220,
+      "sha256": "af1306f42a3644cc505713fc75422cfdf9ca37d48dd3b495ac78288784d1e973",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/trim-c.webp",
+      "bytes": 5520,
+      "sha256": "87a857f07c41c8f13fde368aa62a4146f6356a1f080b8d2ae5fb6954374938a0",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/trim-n.webp",
+      "bytes": 68550,
+      "sha256": "c791f9c4638584750eff2e11bd5c10d76309e6fc05487433d6e7af724eab900e",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/trim-r.webp",
+      "bytes": 10436,
+      "sha256": "f8f88645b74df8dfbb46552f7c68a0fa48aa2cd45eb79252c23193e1a008945d",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/wear.webp",
+      "bytes": 23476,
+      "sha256": "2d733348f4dd6acca6f8f7d8012a03ac69a4cb985f26e31be46c1137084e73b8",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
       "path": "public/models/shops/fronts.jpg",
       "bytes": 1011455,
       "sha256": "56b3819e7ab3feb913cb3ae8875f8dee53f6e499ea625f6178ca7c7c2f561634",
@@ -444,6 +609,12 @@
       "path": "blender/curb/enamel.jpg",
       "bytes": 328741,
       "sha256": "ca3a4c6cc6779a17a0185fd37152958c1cf6723d4d348f12997764e6a3044379",
+      "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "blender/plazas/plates.jpg",
+      "bytes": 340254,
+      "sha256": "cf4149ff987da737654ac9fc9660801f87cbdbbb5418c8484244f994bf410a34",
       "rights": "Original for Gulmohar Gully"
     },
     {
@@ -2873,6 +3044,41 @@
         "heritage",
         "power",
         "bench"
+      ]
+    },
+    {
+      "path": "public/models/plazas/plazas.glb",
+      "bytes": 2020784,
+      "sha256": "61b6394f00f08dcac92616762571d04ef5f04b06c188a0645c74b43d4bd833f1",
+      "source": "blender/plazas/plazas.blend",
+      "meshes": 21,
+      "triangles": 20782,
+      "primitives": 21,
+      "materials": 1,
+      "embeddedImages": 1,
+      "extensions": [],
+      "nodes": [
+        "florist",
+        "books",
+        "bloom",
+        "garden_seat",
+        "victoria_lamp",
+        "college_gate",
+        "iron_fence",
+        "college",
+        "port",
+        "depot",
+        "mill",
+        "jetty",
+        "taxi",
+        "bus_shelter",
+        "porter",
+        "bookings",
+        "quay_crane",
+        "freight",
+        "dock_check",
+        "mill_spools",
+        "catch"
       ]
     },
     {

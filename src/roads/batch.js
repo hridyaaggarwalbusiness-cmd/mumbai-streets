@@ -17,7 +17,7 @@ class Batch{
     this.pos.push(p.x,p.y,p.z);
     this.tint.push(c.r,c.g,c.b);
     if(this.id===0)this.uv.push((p.x+.27*p.z)/11,(p.z-.27*p.x)/22);
-    else if(this.id===1||this.id===9)this.uv.push(u,v);
+    else if(this.id===1||this.id===9||this.id===10)this.uv.push(u,v);
     return n;
   }
   triangle(a,b,c,col){

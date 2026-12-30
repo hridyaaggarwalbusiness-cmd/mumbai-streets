@@ -1,3 +1,6 @@
+import {plazas} from './city/plazas'
+import {planar} from './city/planar'
+import {lighting} from './city/surfaces'
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {launch} from 'virtual:driver'
@@ -16,7 +19,7 @@ function fail(e){
 window.onerror=(m,f,l,c,e)=>fail(e||m);
 const IMG={},BIN={};
 async function start(){
-  const urls=import.meta.glob(['../assets/*','!../assets/boards.jpg'],{eager:true,query:'?url',import:'default'});
+  const urls=import.meta.glob(['../assets/*','!../assets/boards.jpg','!../assets/asphaltNormal.jpg'],{eager:true,query:'?url',import:'default'});
   let done=0;
   const read=async name=>{
     const res=await fetch('./city/'+name+'.json');
@@ -32,6 +35,6 @@ async function start(){
   }));
   const [stops,terrain,tiles,shops]=await base;
   const plan=network(data,stops);
-  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
+  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{lighting,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
 }
 start().catch(fail)

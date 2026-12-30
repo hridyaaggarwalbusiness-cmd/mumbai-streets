@@ -30,7 +30,7 @@ export function fixtures(root,items){
       mesh.name=o.name;
       mesh.count=0;
       mesh.castShadow=mesh.receiveShadow=true;
-      mesh.frustumCulled=false;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       for(const r of records){
         const {p,y,yaw,scale}=r;
         r.matrix=new T.Matrix4().makeRotationY(yaw-Math.atan2(p.nz,p.nx));
@@ -46,13 +46,17 @@ export function fixtures(root,items){
     current=[x,z,mode,quality,overview];
     glow.value=mode===7?0:mode===8?1.36:4.25;
     for(const {mesh,records} of batches){
-      const range=(mode===8?115:[140,205,260,355][quality])*(mesh.name==='pier'?3.6:1);
+      const range=mesh.name==='pier'?[480,735,930,1270][quality]:
+        mode===8?91:[84,134,207,317][quality];
       let n=0;
       for(const {p,matrix} of records){
         if(overview?mesh.name==='pier':(p.x-x)**2+(p.z-z)**2<range*range)mesh.setMatrixAt(n++,matrix);
       }
-      mesh.instanceMatrix.needsUpdate=true;
       mesh.count=n;mesh.visible=n>0;
+      if(!n)continue;
+      mesh.computeBoundingSphere();
+      mesh.instanceMatrix.updateRange.count=n*16;
+      mesh.instanceMatrix.needsUpdate=true;
       mesh.material.envMapIntensity=mode===9?.16:mode===8?.42:.76;
     }
   }

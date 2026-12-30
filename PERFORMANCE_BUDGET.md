@@ -2,6 +2,23 @@
 
 The goal is 33.3 ms per frame on an ordinary laptop and 16.7 ms on capable hardware. A representative GPU was unavailable. On the shared CPU renderer, this build is too slow for real-time driving. The laptop targets remain unverified.
 
+## Cinematic edition · 89969f3
+
+[Raw samples](docs/checks/cinema/performance.json) · [Optics](docs/checks/cinema/optics.json) · [Cinema frames](docs/checks/cinema/film.json)
+
+The software-rendered run averaged **0.41 FPS**, compared with 0.82 FPS in the previous recorded run. Both runs used Chromium and SwiftShader, 640 × 360, chase view, clear weather, 128 m cells and a synchronous pixel readback. Each of the three locations was sampled on Low and Medium with one warmup and five timed frames. These are separate runs on shared CPU infrastructure. The difference includes host variability and extra rendering work. It does not predict hardware GPU frame rates.
+
+Mean main-view calls increased from 250.5 to 253.5 and triangles from 243,840 to 278,049. Counts exclude the additional rendering passes. Frame time includes them. On local HTTP this session reached game setup in 15.85 s and finished the first synchronous frame at 51.52 s. The distribution contains 295 files totalling 61.58 MB. Initial response bodies accounted for 24.63 MB.
+
+| Location | Quality | Mean frame time | Main draws | Main triangles |
+|---|---|---:|---:|---:|
+| Neem Colony | Low | 2,754 ms | 223 | 209,242 |
+| Neem Colony | Medium | 2,011 ms | 297 | 312,382 |
+| Crescent Drive | Low | 1,219 ms | 162 | 196,608 |
+| Crescent Drive | Medium | 2,375 ms | 204 | 251,427 |
+| Gulmohar Market | Low | 2,004 ms | 277 | 304,033 |
+| Gulmohar Market | Medium | 4,279 ms | 358 | 394,603 |
+
 ## Hosted graphics and traffic build · 3bbe282
 
 [Full samples](docs/checks/city-upgrade/performance.json) · [Streaming](docs/checks/city-upgrade/stream.json) · [Reflection checks](docs/checks/city-upgrade/optics.json)

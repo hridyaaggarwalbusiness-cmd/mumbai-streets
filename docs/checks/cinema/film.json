@@ -1,0 +1,66 @@
+{
+  "monsoon": {
+    "batches": {
+      "Local detail / bougainvillea": 12,
+      "Local detail / toran": 7,
+      "Local detail / festoons": 5,
+      "Local detail / meter": 10
+    },
+    "tris": 62572,
+    "coated": 7,
+    "half": true,
+    "exposure": 1.15625,
+    "visibleSun": 0,
+    "calls": 511,
+    "triangles": 685572,
+    "healthy": true
+  },
+  "morning": {
+    "batches": {
+      "Local detail / bougainvillea": 12,
+      "Local detail / toran": 7,
+      "Local detail / festoons": 5,
+      "Local detail / meter": 10
+    },
+    "tris": 62572,
+    "coated": 7,
+    "half": true,
+    "exposure": 1.3515625,
+    "visibleSun": 0,
+    "calls": 333,
+    "triangles": 501757,
+    "healthy": true
+  },
+  "taxi": {
+    "batches": {
+      "Local detail / bougainvillea": 12,
+      "Local detail / toran": 7,
+      "Local detail / festoons": 5,
+      "Local detail / meter": 10
+    },
+    "tris": 62572,
+    "coated": 7,
+    "half": true,
+    "exposure": 1.1982421875,
+    "visibleSun": 0,
+    "calls": 394,
+    "triangles": 608107,
+    "healthy": true
+  },
+  "gully": {
+    "batches": {
+      "Local detail / bougainvillea": 12,
+      "Local detail / toran": 7,
+      "Local detail / festoons": 5,
+      "Local detail / meter": 10
+    },
+    "tris": 62572,
+    "coated": 7,
+    "half": true,
+    "exposure": 1.3359375,
+    "visibleSun": 0,
+    "calls": 558,
+    "triangles": 730618,
+    "healthy": true
+  }
+}

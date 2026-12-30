@@ -1,5 +1,19 @@
 # City checks
 
+## Cinematic edition · 89969f3
+
+[Hosted build](https://mummbaistreets.web.app/) · [Live file checks](docs/checks/cinema/live.json) · [Close-ups](docs/reviews/cinema.jpg) · [All cameras](docs/reviews/cinema-weather.jpg)
+
+Firebase Hosting serves `index-BZXOjzRR.js`. The local staging server and all 295 production responses matched the 61,575,340-byte distribution. The deployment was limited to Hosting. The approved coordinate data is unchanged.
+
+- **Driving**. The [browser pilot](docs/checks/cinema/summary.json) finished 20 paid trips with 37 passengers. It drove 44.64 km including 15 trips across districts. It recorded two traffic contacts, no cancellations and no recoveries. The 446-stop CNG test passed at all six pumps.
+- **Cameras**. Normal startup, the Central Station waypoint, pause and all nine camera and weather combinations passed with no recorded browser or download errors.
+- **Lighting**. The [optics check](docs/checks/cinema/optics.json) exercised all four quality settings, the inland street, Sea Link and wet coastline. Every view loaded the five scan sets and sky, selected its district probe and passed the WebGL error check.
+- **Cinema**. The [four 1280 × 720 captures](docs/checks/cinema/film.json) checked the HDR exposure buffer, sky occlusion in fog and rain, seven clear-coated groups and the four local ornament batches. The player assembly includes 62,572 triangles, including the driver and interior. This count is independent of the rest of the city.
+- **Source assets**. The Blender reimport retained all four meshes and vertex colours. The registry audit covers 118 GLBs, 63 Blender files and the packed surface maps. The network and traffic suites passed.
+
+See [rendering notes](docs/film.md) for the test commands and [performance](PERFORMANCE_BUDGET.md) for the measurement limits.
+
 ## Live city upgrade · 3bbe282
 
 [Open the hosted game](https://mummbaistreets.web.app/) · [Production assets](docs/checks/city-upgrade/live.json) · [Approaches](docs/reviews/districts.jpg) · [Cameras](docs/reviews/weather.jpg)

@@ -17,11 +17,11 @@ globalThis.fetch=async r=>{
  return new Response(await readFile('public'+new URL(path,root).pathname))
 }
 const scene=new T.Scene()
-const district=plazas(scene,null,p=>{const actor=new T.Group();p.add(actor);return actor})
+const district=plazas(scene,null,p=>{const actor=new T.Group();p.add(actor);return actor},[new T.Group(),new T.Group()])
 district.update({x:-126,z:-29},7,0,2)
 await district.ready
 const rows=JSON.parse(await readFile('public/models/plazas/sites.json'))
-const types=new Set(rows.map(r=>r[0]));types.delete('person')
+const types=new Set(rows.map(r=>r[0]));types.delete('person');types.delete('truck');types.delete('bus')
 const visible=new Set()
 const pose=new T.Matrix4()
 assert(scene.children.some(o=>o.name==='Forecourt / florist'&&o.visible))

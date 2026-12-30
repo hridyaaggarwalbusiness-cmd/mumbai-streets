@@ -29,8 +29,9 @@ for m,name in zip(plan['LANDMARKS'],districts):
  bed=sh.union_all([line,court]).difference(roads).difference(water).difference(rail)
  for i in index.query(bed):
   if lots[i][6]!=name:bed=bed.difference(index.geometries[i].buffer(.15))
- path=bed.intersection(axis.buffer(2.15,cap_style=2))
+ half=dict(station=2.8,market=1.7,naral=2.5,creek=1.35,campus=1.85,depot=2.55,mill=2.3,wharf=2.65).get(name,2.15)
+ path=bed.intersection(axis.buffer(half,cap_style=2))
  depot=name in ['depot','wharf','rise','mill','station']
- result.append(dict(id=m['id'],name=name,hard=depot,path=faces(path),outer=faces(bed.difference(path)),axis=list(axis.coords)))
+ result.append(dict(id=m['id'],name=name,half=half,hard=depot,path=faces(path),outer=faces(bed.difference(path)),axis=list(axis.coords)))
 (base/'frontage.json').write_text(json.dumps(result,separators=(',',':')))
 print('Pedestrian areas',len(result),'triangles',sum(len(a['path'])+len(a['outer']) for a in result))

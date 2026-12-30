@@ -135,21 +135,29 @@ def stream(browser, cell):
     print('ready', data['loadMs'], t.evaluate('delayedModels.length'), flush=True)
     data['fallback'] = t.evaluate("""()=>{
       const ms=drawTimed();
+      // Open courts are built locally. Count actual architecture shells,
+      // since a court can legitimately be detailed while GLBs are held.
+      window.loadedWalls=()=>{
+        let count=0;
+        G.scene.traverseVisible(o=>{if(o.isMesh&&o.material?.name==='Mineral wash')count++});
+        return count;
+      };
       let proxyCount=0;
       G.scene.traverseVisible(o=>{
         if(o.isInstancedMesh && o.geometry.attributes.facadeId)proxyCount+=o.count;
       });
-      return {ms,proxyCount,stats:G.stats,elapsedMs:performance.now()};
+      return {ms,proxyCount,walls:loadedWalls(),stats:G.stats,elapsedMs:performance.now()};
     }""")
     data['delayed'] = t.evaluate('delayedModels')
     save(data, 'stream')
     print('held', len(data['delayed']), data['fallback']['proxyCount'], flush=True)
     t.evaluate('resumeModels()')
     t.evaluate('G.ready()')
-    data['restored'] = t.evaluate('()=>({ms:drawTimed(),stats:G.stats,elapsedMs:performance.now()})')
+    data['restored'] = t.evaluate('()=>({ms:drawTimed(),walls:loadedWalls(),stats:G.stats,elapsedMs:performance.now()})')
     save(data, 'stream')
     assert data['delayed'] and data['fallback']['proxyCount']>0
-    assert not data['fallback']['stats']['detailed'] and data['restored']['stats']['detailed']>0
+    assert data['fallback']['walls']==0 and data['restored']['walls']>0
+    assert data['restored']['stats']['pending']==0
     data['pilot'] = args.pilot.name
     t.evaluate(args.pilot.read_text())
     cdp = t.context.new_cdp_session(t)
@@ -185,7 +193,8 @@ def stream(browser, cell):
           const pos=G.state;
           edges.add(pos.edge);
           G.road.update(pos.x,pos.z,7,pos.time,1);
-          for(const part of [G.town,G.terrainView,G.rail])part.update(pos,7,pos.time,1);
+          G.lighting.update(pos,7);
+          for(const part of [G.town,G.terrainView,G.rail,G.plazas])part.update(pos,7,pos.time,1);
           if(steps%900<n)await G.ready();
           else if(steps%300<n)await new Promise(resolve=>setTimeout(resolve,0));
         }

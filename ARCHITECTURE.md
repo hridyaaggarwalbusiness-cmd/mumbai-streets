@@ -46,3 +46,34 @@ npm run build
 ```
 
 Browser test commands are in [TEST_RESULTS.md](TEST_RESULTS.md). The rail, shop, coast, architecture and civil kits use different pivots, so retain the local transforms and mesh names when editing.
+
+## Street lighting and materials
+
+The offline lighting stage in `tools/light` rasterizes the compiled lots, roads and planting into a 3,072 × 3,072 height field over 5,120 m. A cosine-weighted 32-ray hemisphere integrates skylight and one diffuse bounce with sun visibility at street level. The filtered 2,048 × 2,048 light field is sampled in world space on paved surfaces and lower façades. Ambient occlusion and canopy masks come from `tools/occlusion.py`. High and Cinema add depth-based contact shading. The direct sun and nearby moving shadows run in the browser.
+
+Twelve equirectangular probes use the same field. The seafront probe sits beside the promenade. A generation check prevents late arrivals from replacing the active district. Glass uses incidence-dependent Fresnel weighting. Both live mirrors use `src/city/planar.js`, with a clipped reflected camera and a world-to-clip matrix. The sea uses a horizontal plane, and rain uses the tangent at the current road contact, including the slope. The road and the water have separate render targets. Distance to shore, orientation, movement, preset and time determine when to recapture. The postprocess applies aerial haze, a warm highlight and cool shadow balance, and a fitted filmic curve before sRGB output.
+
+`src/city/surfaces.js` owns a shared texture cache. Asphalt, pavers, cast trim and limewash use tangent-space normals and roughness maps. The four trim bands wrap around instanced geometry. Cracks, patches and tyre marks use a four-cell decal sheet. Near buildings use Blender meshes, intermediate façades add galleries and cornices, and distant shells use a baked atlas. Shadows use low-cost block envelopes outside the near tier. Batches for trees, urban fixtures, castings and plaza furniture upload the current instance range. The foliage tier uses cutout sprays on Blender branches and an atlas for distant canopies. Static road fixtures reserve space around poles before generating street trees.
+
+## Rebuilding the new assets
+
+All required baked outputs are committed. After changing the input city or its assets, use Blender 4.3.2, Python with NumPy, Pillow and Shapely 2.1 or later, and a C++17 compiler. See [plaza sources](blender/plazas/README.md) for authoring and reimport. From the project root run the following after the original architecture and planting exports.
+
+```sh
+python tools/frontage.py
+python blender/plazas/place.py
+python tools/pack_props.py
+python tools/light/materials.py
+python tools/light/bake.py
+python tools/registry.py
+python tests/city_assets.py
+node blender/plazas/smoke.mjs
+npm test
+npm run build
+```
+
+The prop packer preserves image data, node names, indices and world dimensions. It quantizes compatible attributes before shipping. It keeps positions in metres for meshes whose shaders or assembly logic read local positions directly. The kit loader composes node scale for the other assets. Repeating the packing step on a packed kit is safe. The five libraries together shrink by 3,931,996 bytes.
+
+## Vehicle priority
+
+A shared approach cache uses the built road cross-sections, traffic lights and stop lines. Vehicles follow the lane around curves, reserve a junction before turning, hold behind a queue and yield to approaching or stationary autos. An opposing vehicle on the common section of Station slip holds incoming traffic outside the deck. Steering and collision detection still run during pilot drives. See `tests/traffic.mjs` for isolated checks at several time steps.

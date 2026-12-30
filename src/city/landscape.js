@@ -13,14 +13,14 @@ export function landscape(scene,api,IMG){
    geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
    geo.setAttribute('uv',new T.Float32BufferAttribute(tris.flat().map(x=>x/17),2));
    geo.computeVertexNormals();
-   const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,color:c,side:T.DoubleSide}));shadeSurface(mesh.material,y===1.87);base.add(mesh);mesh.receiveShadow=true;
+   const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({map:soil,color:c,side:T.DoubleSide}));shadeSurface(mesh.material,y===1.87);base.add(mesh);mesh.receiveShadow=true;mesh.renderOrder=y>1.9?3:4;
    return mesh;
  }
  // Keep the shoulder uneven in colour without projecting an aerial image.
  const land=ground(terrain.land,0x888273,1.87);
  ground(terrain.green,0x79a449,1.91);
  const sea=new T.Mesh(new T.PlaneGeometry(15000,15000),new T.MeshStandardMaterial({color:0x1c4956,roughness:.33,metalness:.16,envMapIntensity:.52}));
- sea.rotation.x=-Math.PI/2;base.add(sea);
+ sea.renderOrder=5;sea.rotation.x=-Math.PI/2;base.add(sea);
  const clock={value:0},tide=api.planar(),active={value:0};
  const origin=new T.Vector3(),up=new T.Vector3(0,1,0),look=new T.Vector3();
  // Sample the actual bank contours, including the creek, harbour and lake.

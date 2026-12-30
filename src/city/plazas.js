@@ -3,7 +3,8 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // Geometry and checked positions are compiled by blender/plazas. The
 // pedestrian route through each apron and its bollards stay clear.
-export function plazas(scene,api,person){
+export function plazas(scene,api,person,routes){
+ const fleet=[];
  const path='./models/plazas/',batches=[],fixtures=[],queue=[],crowd=[];
  let here,last,loaded=false;
  const addBatch=(label,geometry,material,size)=>{
@@ -18,6 +19,11 @@ export function plazas(scene,api,person){
  function init(rows,library){
    const grouped=new Map();
    for(const [name,x,z,angle] of rows){
+     if(name==='bus'||name==='truck'){
+       const vehicle=routes[name==='bus'?0:1].clone();
+       vehicle.position.set(x,1.993,z);vehicle.rotation.y=angle;vehicle.visible=false;
+       fleet.push(vehicle);scene.add(vehicle);continue;
+     }
      if(name==='person'){queue.push({x,z,angle,slot:queue.length%10});continue}
      if(!grouped.has(name))grouped.set(name,[]);
      grouped.get(name).push({x,z,angle});
@@ -54,6 +60,10 @@ export function plazas(scene,api,person){
    if(last&&q===last.q&&mode===last.mode&&Math.hypot(pos.x-last.x,pos.z-last.z)<3)return;
    last={x:pos.x,z:pos.z,mode,q};
    const range=mode===8?50:[57,83,107,143][q];
+   for(const vehicle of fleet){
+     const {x,z}=vehicle.position;
+     vehicle.visible=(x-pos.x)**2+(z-pos.z)**2<(range*1.55)**2;
+   }
    for(const batch of batches)batch.count=0;
    for(const item of fixtures){
      const {batch,x,z,pose,factor,contact}=item;

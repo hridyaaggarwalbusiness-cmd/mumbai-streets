@@ -51,7 +51,7 @@ function release(group){
  for(const m of mats){for(const t of Object.values(m))if(t?.isTexture&&!t.userData.shared)textures.add(t);m.dispose()}
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
-export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
+export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  const streetKit=furniture(scene);
  const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
@@ -91,7 +91,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      const geometry=shell.clone();
      geometry.setAttribute('facadeId',new T.InstancedBufferAttribute(Float32Array.from(lots,l=>facadeIndex(l.id)),1));
      const low=new T.InstancedMesh(geometry,walls,lots.length);
-     low.receiveShadow=true;low.castShadow=true;
+     low.receiveShadow=true;low.castShadow=true;low.renderOrder=1;
      const cell={lots,low,x:(ix+.5)*cellSize,z:(iz+.5)*cellSize};
      low.visible=false;
      lots.forEach((l,i)=>{
@@ -137,7 +137,11 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
  function part(id,parent,x=0,y=0,z=0){
    const item=models.get(id);if(!item)return;
    item.last=performance.now();
-   const o=item.scene.clone();o.position.set(x,y,z);parent.add(o);return o
+   const o=item.scene.clone();o.position.set(x,y,z);
+   // The rigid GLB piece is never animated. Its enclosing lot still moves
+   // independently of the immutable local transforms in the model.
+   o.traverse(n=>{n.updateMatrix();n.matrixAutoUpdate=false});
+   parent.add(o);return o
  }
  
  const plaque=new Map();
@@ -211,6 +215,11 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      }
    }
    const base=new T.Mesh(trim,baseMat);base.scale.set(l.w+.27,.38,l.d+.42);base.position.y=-.168;g.add(base);
+   if(l.id==='market'){
+     const steps=new T.Mesh(trim,baseMat);steps.scale.set(l.w+.1,.19,.53);
+     steps.position.set(0,-.193,l.d/2+.44);g.add(steps);
+     shadow(g,0,l.d/2-1.05,l.w,2.35);
+   }
    for(const [id,x,z] of props){
      const key='architecture/'+id,o=part(key,g,x,0,z);
      if(!o)continue;
@@ -223,7 +232,9 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      for(let j=0;j<3;j++){
        const cab=stand.clone();cab.position.set(-5+j*3.3,0,23+j*.42);cab.rotation.y=2.7;g.add(cab);
      }
-     for(let j=0;j<11;j++)person(g,-12+j*1.3,.01,14+(j*3.33)%4,j%2?3.14:-.3,j+17);
+     // Taxi rank waits face the cabs. Arrivals walk out to meet them.
+     for(let j=0;j<7;j++)person(g,-5.2+.23*Math.sin(7*j),.01,20-j*1.06,.23*Math.cos(j),j+17);
+     for(let j=0;j<4;j++)person(g,-11+j*.96,.01,14+(j*3.33)%4,1.14+.14*j,j+24);
    }
    const gates={wharf:'IRON WHARF   /   FREIGHT GATE',campus:'GULMOHAR COLLEGE   •   LAKE CAMPUS',depot:'MUNICIPAL BUS DEPOT',mill:'GULMOHAR MILL   •   GOODS IN',rise:'EAST RISE   •   SITE OFFICE',society:'NEEM COLONY   /   RESIDENTS',market:'GULMOHAR MARKET   •   CLOTH HALL',creek:'KOLI   •   FISH LANDING'};
    if(gates[l.id])nameboard(g,l.id,3.86,l.d/2+.03,Math.min(11,l.w*.57),.88,gates[l.id]);
@@ -232,7 +243,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      const o=bus.clone();o.position.set(x,0,z);o.rotation.y=3.09;g.add(o)
    }
    if(l.id==='society')for(let j=0;j<4;j++){
-     const o=park.variants[j%3].clone();o.position.set(-6-[0,1.39,3,4.26][j],.03,12.86+.19*Math.sin(j*4));o.rotation.y=[.54,.14,.61,.31][j];g.add(o)
+     const o=park.variants[(j+1)%3].clone();o.position.set(-6-[0,1.44,3.21,4.55][j],.03,12.86+.34*Math.sin(j*4));o.rotation.y=[.54,.08,-.26,.35][j];g.add(o)
    }
    if(l.id==='station')nameboard(g,l.id,5.5,9.04,13,1,'CENTRAL   /   SUBURBAN RAIL');
    if(l.id==='cng')nameboard(g,l.id,4.9,5.75,16.8,.68,'GULMOHAR       •       C N G       •       PETROL');
@@ -285,7 +296,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    for(let i=0,s=20;s<e.length-15;i++,s+=e.kind==='coast'?16:19+4*Math.sin(s)){
      if(stops[e.id].some(t=>Math.abs(t-s)<5))continue;
      const p=api.plan.sample(e.id,s,1,(i%2?1:-1)*(e.width/2+(e.width<8?.82:1.17)));
-     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p)){
+     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p)&&road.treeSpace(p)){
        const k=grove(p.x,p.z);
        if(!patches.has(k))patches.set(k,[]);
        patches.get(k).push(verts.length);verts.push(p)
@@ -324,7 +335,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
      visible++;
      if(d>cellSize*.72+380)continue;
      for(const l of c.lots){
-       const d=distance(l,pos),range=l.landmark?310:[34,55,90,148][q];
+       const d=distance(l,pos),range=l.landmark?310:[28,49,90,148][q];
        if(d<[75,115,145,199][q])mid.push([l,d]);
        if(d<range+18)want.push({d,l,range})
      }
@@ -333,7 +344,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus){
    want.sort((a,b)=>a.d-b.d);
    for(const {l,d,range} of want){
      const k='architecture/'+l.id;
-     const full=d<[21,31,48,70][q];
+     const full=d<[18,29,48,70][q];
      if(l.id!=='court'&&loading.size<5)request(k);
      if(full||l.landmark||l.id==='court')for(const [name] of stock(l))if(loading.size<5)request('architecture/'+name);
      if(l.shops&&full)for(const n of l.shops)if(loading.size<5)request('shops/'+api.shops[n]);

@@ -12,6 +12,13 @@ const scene = new T.Scene(),
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.outputColorSpace = T.SRGBColorSpace;
+// Draw in depth bands, preserving material order inside each. This lets the
+// GPU reject occluded fragments before shading distant streets and the sky.
+// z is projected depth. The bands correspond to about 8, 24 and 70 metres
+// at the driver's near plane. Transparent objects retain Three's own order.
+function band(z){return z<.984?0:z<.9946?1:z<.9982?2:3}
+renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||
+  band(a.z)-band(b.z)||a.material.id-b.material.id||a.z-b.z||a.id-b.id);
 const hemi = new T.HemisphereLight(0xfff5eb, 0xcdae91, 1.04);
 hemi.color.set(0xc2d6ec);
 scene.add(hemi);
@@ -59,6 +66,7 @@ gl_FragColor=vec4(c,1.);
   }),
 );
 sky.frustumCulled = false;
+sky.renderOrder=6;
 scene.add(sky);
 const env = tex(512, 256, (c) => {
   c.scale(.5,.5);

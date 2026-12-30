@@ -64,7 +64,7 @@ function resize() {
   uniforms.stepUV.value.set(1 / width, 1 / height);
   uniforms.hi.value = +cinema;uniforms.preset.value=quality;
   el("mode").innerText = cinema ? "CINEMA" : ["PLAY · LOW","PLAY","PLAY · HIGH"][quality];
-  let size = cinema ? 3072 : [512,1280,2048][quality];
+  let size = cinema ? 3072 : [512,1024,2048][quality];
   if (sun.shadow.mapSize.x !== size) {
     sun.shadow.mapSize.set(size, size);
     sun.shadow.map?.dispose();
@@ -192,8 +192,8 @@ function draw() {
     }
   }
   const aim=follow(0,3,7);
-  const refresh=still||cinema||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
-    time-shadowTime>=1/[15,24,45][quality]||sun.target.position.distanceToSquared(aim)>.13;
+  const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
+    time-shadowTime>=1/[15,24,45][quality]-.0001||sun.target.position.distanceToSquared(aim)>.13;
   if(refresh){
     sun.target.position.copy(aim);
     shadowTime=time;shadowMode=mode;shadowView=view;
@@ -399,9 +399,9 @@ if(still){
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();},
+   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
    look(angle,tilt){orbit={angle,tilt}},
-   shot(i=1,w=7){view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
+   shot(i=1,w=7){shadowTime=-1;view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){
      const eye=new T.OrthographicCamera(-size/2,size/2,size/2,-size/2,.1,6000);
      eye.position.set(px,3500,pz);eye.up.set(0,0,-1);eye.lookAt(px,0,pz);

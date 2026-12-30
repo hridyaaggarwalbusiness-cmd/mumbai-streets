@@ -102,6 +102,21 @@ export function createRoads(scene,plan,IMG) {
     cell.group.visible=false;
   }
   const hardware=fixtures(root,props);
+  const bays=new Map(),bin=(x,z)=>Math.floor(x/16)*1000+Math.floor(z/16);
+  for(const {p} of props){
+    const k=bin(p.x,p.z);
+    if(!bays.has(k))bays.set(k,[]);
+    bays.get(k).push(p);
+  }
+  function treeSpace(p){
+    const k=bin(p.x,p.z);
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+      for(const t of bays.get(k+dx*1000+dz)||[]){
+        if((t.x-p.x)**2+(t.z-p.z)**2<3.1**2)return false;
+      }
+    }
+    return true;
+  }
   let overviewMode=false,lastX=Infinity,lastZ=Infinity,quality=-1,weather=-1,pending=[],active=[];
   const visible=(x,z,c,r)=>(c.x-x)**2+(c.z-z)**2<r*r;
   function rebuild(x,z){
@@ -160,7 +175,7 @@ export function createRoads(scene,plan,IMG) {
       m.dispose();
     }
   }
-  return {update,overview,dispose,materials:mats,ready:hardware.ready,
+  return {update,overview,dispose,treeSpace,materials:mats,ready:hardware.ready,
     get stats(){return {base:base.size,cached:active.length,visible:active.filter(c=>c.group.visible).length,fixtures:props.length};}
   };
 }

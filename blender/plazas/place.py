@@ -1,7 +1,7 @@
 """Compile landmark forecourts. Run with Shapely 2 after frontage generation."""
 from collections import Counter
 from math import sin,cos,hypot,atan2,pi
-import json,struct
+import json,struct,math
 from pathlib import Path
 import shapely as sh
 
@@ -15,7 +15,7 @@ def box(x,z,a,w,d):
 def dimensions(kit):
     return {v['name']:(v['w'],v['d']) for v in read(root/'models'/kit/'index.json')}
 dims=dimensions('plazas')
-dims['person']=(.64,.64)
+dims.update(person=(.64,.64),bus=(3.4,11.2),truck=(3.4,8.6))
 facilities={k:dimensions(k) for k in ['workshop','curb']}
 keep=[]
 lots={}
@@ -120,19 +120,24 @@ for site in read(city/'frontage.json'):
         put('books',-5.6,length-26,pi/2,6)
         put('porter',5,length-24,0,4)
         for i in range(5):
-            put('person',-4.15,length-17-i*1.4,1.1*i,2)
+            put('person',-4.15+.18*(i%2),length-17-i*1.4,3+.16*(i%3),2)
         for step in (29,35,43,56):
             put('garden_seat',5,length-step,-pi/2,4)
             put('bloom',5,length-step-3.2,-pi/2,4)
     if name=='wharf':
         for s,t in [(-1,34),(1,81)]:
             put('quay_crane',s*6.2,length-t,-s*pi/2,13)
-        for step in range(21,114,8):
-            put('freight',(-1 if step%3 else 1)*6.25,length-step,pi/2,4)
+        for k,step in enumerate([22,28,38,44,53,59,76,89,96,102,112]):
+            put('freight',(-1 if k%4<2 else 1)*(6.1+.49*(k%3)),length-step,pi/2+.13*math.sin(k),4)
     if name=='mill':
         for step in (18,23,34,44,59):
-            put('mill_spools',-5.5,length-step,pi/2,3)
-            put('freight',6.2,length-step-8,-pi/2,4)
+            put('mill_spools',-5.1-.47*(step%4),length-step,pi/2+.23*math.sin(step),3)
+            put('freight',5.5+.62*(step%4),length-step-8,-pi/2+.12*math.cos(step),4)
+    if name in ('campus','depot','mill','wharf'):
+        # Reuse live traffic templates at the kerb end of long driveways.
+        for j in [24,37,48,63]:
+            if any(put('bus' if name in ('campus','depot') else 'truck',i,length-j,pi+.035,8)
+                for i in (8.15,-8.15,6.9,-6.9)): break
     if name=='creek':
         gate('jetty')
         for s in [-1,1]:

@@ -362,7 +362,7 @@ export function commuters(plan, cars, peds, birds, cow, green) {
         if (!u.committed && room < 14) {
           const red = a.marked && !green(a.entry, time);
           const clear = canEnter(u, player, p);
-          if (!clear || red) gap = Math.min(gap, Math.max(0, room));
+          if (!clear || red) gap = Math.max(0, room);
           else if (room < 0.5 + (u.speed * u.speed) / 10) {
             u.committed = true;
             junctions.set(a.node.id, u);

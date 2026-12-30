@@ -1,3 +1,4 @@
+import {sheet} from './surfaces'
 import {groundLight,lightField,setSun,shadeSurface} from './occlusion'
 import {approaches} from './approaches'
 import * as T from 'three'
@@ -18,7 +19,7 @@ export function landscape(scene,api,IMG){
  // Keep the shoulder uneven in colour without projecting an aerial image.
  const land=ground(terrain.land,0x888273,1.87);
  ground(terrain.green,0x79a449,1.91);
- const sea=new T.Mesh(new T.PlaneGeometry(15000,15000),new T.MeshStandardMaterial({color:0x386577,roughness:.29,metalness:.28}));
+ const sea=new T.Mesh(new T.PlaneGeometry(15000,15000),new T.MeshStandardMaterial({color:0x1c4956,roughness:.33,metalness:.16,envMapIntensity:.52}));
  sea.rotation.x=-Math.PI/2;base.add(sea);
  const clock={value:0},tide=api.planar(),active={value:0};
  const origin=new T.Vector3(),up=new T.Vector3(0,1,0),look=new T.Vector3();
@@ -49,13 +50,16 @@ export function landscape(scene,api,IMG){
    active.value=1;
  }
  sea.material.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{waves:clock,useTide:active,tideVP:{value:tide.vp},tideMap:{value:tide.texture}});
-   s.fragmentShader='uniform float waves,useTide;uniform mat4 tideVP;uniform sampler2D tideMap;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
+   Object.assign(s.uniforms,{windField:{value:sheet("haze")},waves:clock,useTide:active,tideVP:{value:tide.vp},tideMap:{value:tide.texture}});
+   s.fragmentShader='uniform float waves,useTide;uniform mat4 tideVP;uniform sampler2D tideMap,windField;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
      vec3 world=(vec4(vViewPosition,0.)*viewMatrix).xyz;
      vec2 p=cameraPosition.xz-world.xz;
-     float ripple=sin(1.57*p.x+1.1*p.y+waves)+.4*sin(3.*p.y+sin(6.*p.x)+2.*waves)+.2*sin(12.*p.y+2.*waves);
-     float glint=sin(4.*p.x+ripple+waves);
-     float falloff=1.-.82*smoothstep(55.,465.,length(vViewPosition));
+     vec2 wind=vec2(.006,.011)*waves;
+     float crest=texture2D(windField,p*.021+wind).r;
+     float chop=texture2D(windField,p.yx*.057-wind).r;
+     float falloff=1.-.92*smoothstep(34.,330.,length(vViewPosition));
+     float ripple=2.9*(crest-.5)+.55*sin(.47*p.x+1.57*p.y+3.*chop+waves)*falloff;
+     float glint=3.1*(chop-.5)+.42*sin(2.*p.x+4.*crest+waves)*falloff;
      normal=normalize(normal+mat3(viewMatrix)*vec3(.09*ripple,0.,.105*glint)*falloff);
      diffuseColor.rgb*=1.+.15*falloff*glint;
    `).replace('#include <output_fragment>',`
@@ -64,7 +68,7 @@ export function landscape(scene,api,IMG){
        vec2 uv=q.xy/q.w*.5+.5+vec2(glint*.006,ripple*.014)*falloff;
        float edge=smoothstep(0.,.06,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)))*step(.01,q.w);
        float f=.02+.98*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
-       vec3 shore=texture2D(tideMap,uv).rgb;
+       vec3 shore=texture2D(tideMap,uv).rgb*vec3(.58,.74,.8);
        outgoingLight=mix(outgoingLight,shore,edge*(.11+.65*f)*falloff);
      }
      #include <output_fragment>

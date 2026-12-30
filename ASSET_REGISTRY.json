@@ -2,7 +2,7 @@
   "summary": {
     "glb": 117,
     "editableBlends": 62,
-    "fileBytes": 47171696,
+    "fileBytes": 43239700,
     "meshTriangles": 783005,
     "newPropDesigns": 90,
     "newPropSites": 4108
@@ -2179,15 +2179,17 @@
     },
     {
       "path": "public/models/coast/coast.glb",
-      "bytes": 1857300,
-      "sha256": "ba8db089ba0b963ba5393f91548373b6c122f04d922924ca3079551e6dff5774",
+      "bytes": 1350092,
+      "sha256": "5c03e2333bd3b82d0ef91367a2e36eebd06555661809e28a3c4b1beffacd9e7d",
       "source": "blender/coast/coast.blend",
       "meshes": 13,
       "triangles": 21328,
       "primitives": 13,
       "materials": 1,
       "embeddedImages": 1,
-      "extensions": [],
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
       "nodes": [
         "coconut0",
         "coconut1",
@@ -2206,15 +2208,17 @@
     },
     {
       "path": "public/models/curb/curb.glb",
-      "bytes": 3261248,
-      "sha256": "7445a3b3c8e24ec6118fc009f93987e86c5eea59775381f828913d888621cda2",
+      "bytes": 2199488,
+      "sha256": "13fceb52cd95e1a73f53b8923955fd1112ba8e58d77bd7916835e68f3cb6fd17",
       "source": "blender/curb/curb.blend",
       "meshes": 45,
       "triangles": 37411,
       "primitives": 45,
       "materials": 1,
       "embeddedImages": 1,
-      "extensions": [],
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
       "items": [
         {
           "name": "chai_tapri",
@@ -3029,15 +3033,17 @@
     },
     {
       "path": "public/models/infrastructure/civil.glb",
-      "bytes": 304584,
-      "sha256": "c30886b86d1b65018f9f9536da2721090e47bbd02d54342776765aba38363ac4",
+      "bytes": 228392,
+      "sha256": "3c9d067cd88c53a161c465bfc40c689b908de51ad801cdc6012ee077306f6f5e",
       "source": "blender/infrastructure/civil.blend",
       "meshes": 5,
       "triangles": 3524,
       "primitives": 5,
       "materials": 1,
       "embeddedImages": 1,
-      "extensions": [],
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
       "nodes": [
         "pier",
         "lamp",
@@ -3048,15 +3054,17 @@
     },
     {
       "path": "public/models/plazas/plazas.glb",
-      "bytes": 2020784,
-      "sha256": "61b6394f00f08dcac92616762571d04ef5f04b06c188a0645c74b43d4bd833f1",
+      "bytes": 1406240,
+      "sha256": "37f30a8323ed4f9b205159ce9e0a5779e1951bad0d43113aad64c60d46724f37",
       "source": "blender/plazas/plazas.blend",
       "meshes": 21,
       "triangles": 20782,
       "primitives": 21,
       "materials": 1,
       "embeddedImages": 1,
-      "extensions": [],
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
       "nodes": [
         "florist",
         "books",
@@ -3633,15 +3641,17 @@
     },
     {
       "path": "public/models/workshop/workshop.glb",
-      "bytes": 4615408,
-      "sha256": "78b463774d94116442d455584a1d0afb3ce592aa1f9e8f0399621c0c734c6e1c",
+      "bytes": 2943116,
+      "sha256": "696c0c312355715c28a2740f839bdc391f90f2d2fe90467fb44f1c209c6757b7",
       "source": "blender/workshop/workshop.blend",
       "meshes": 45,
       "triangles": 58996,
       "primitives": 45,
       "materials": 1,
       "embeddedImages": 1,
-      "extensions": [],
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
       "items": [
         {
           "name": "power_loom",

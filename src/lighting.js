@@ -32,8 +32,7 @@ sun.shadow.bias = -0.000095;
 sun.shadow.normalBias = 0.018;
 scene.background = new T.Color(0xf6dabc);
 scene.fog = new T.FogExp2(0xf4dfc4, 0.0024);
-const humidity=new T.TextureLoader().load('./models/light/haze.webp');
-humidity.wrapS=humidity.wrapT=T.RepeatWrapping;
+const humidity=api.sheet("haze");
 const sky = new T.Mesh(
   new T.SphereGeometry(2000, 32, 20),
   new T.ShaderMaterial({

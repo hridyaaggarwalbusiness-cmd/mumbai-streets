@@ -93,3 +93,8 @@ Leather White • Rob Tuytel • https://polyhaven.com/a/leather_white
 Kloofendal 38d Partly Cloudy (Pure Sky) • Greg Zaal and Jarod Guest • https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
 Base colours rebalanced for the game palette. OpenGL normal and packed ambient
 occlusion/roughness maps prepared for WebGL. HDR sky stored in log space.
+
+Gokuldham Society
+Architectural reference HTML and surveyed walking layout supplied by the player. Original generated Blender assets and baked textures for this game.
+Basis Universal runtime decoder from Three.js r152, Binomial LLC, Apache 2.0. See public/society/textures/basis/LICENSE.
+Meshoptimizer decoder via Three.js, Arseny Kapoulkine, MIT.

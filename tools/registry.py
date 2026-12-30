@@ -9,7 +9,7 @@ def size(p):return dict(path=path(p),bytes=p.stat().st_size,sha256=hashlib.sha25
 def files(pattern):return sorted(root.glob(pattern))
 arch=read('blender/architecture/manifest.json')
 plan=read('CITY_PLAN.json')
-sources=files('blender/**/*.blend')
+sources=[p for p in files('blender/**/*.blend') if 'society' not in p.parts] # Society uses a separate streaming manifest.
 modelList=[]
 fixtures=Counter(a[0] for a in read('public/city/furniture.json'))
 plazaSites=Counter(a[0] for a in read('public/models/plazas/sites.json'))

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/network.mjs"
+    "test": "node tests/network.mjs && node tests/traffic.mjs"
   },
   "dependencies": {
     "three": "^0.152.2"

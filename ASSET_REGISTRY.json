@@ -1,9 +1,9 @@
 {
   "summary": {
-    "glb": 117,
-    "editableBlends": 62,
-    "fileBytes": 43239700,
-    "meshTriangles": 783005,
+    "glb": 118,
+    "editableBlends": 63,
+    "fileBytes": 43624440,
+    "meshTriangles": 786887,
     "newPropDesigns": 90,
     "newPropSites": 4108,
     "forecourtDesigns": 21,
@@ -177,6 +177,11 @@
       "path": "blender/curb/curb.blend",
       "bytes": 899761,
       "sha256": "cdddb25fc8719343124697ee19b713ed08cf52fabc4e47720112afaa125eadce"
+    },
+    {
+      "path": "blender/finery/finery.blend",
+      "bytes": 176356,
+      "sha256": "d14052e60c0d1b6f9d4ab08ff0eefa3de1a8a1475282d36d851bb8bf3d485215"
     },
     {
       "path": "blender/infrastructure/civil.blend",
@@ -366,6 +371,7 @@
     "blender/coast/terrain.py",
     "blender/curb/enamel.py",
     "blender/curb/models.py",
+    "blender/finery/build.py",
     "blender/furniture.py",
     "blender/infrastructure/civil.py",
     "blender/plazas/build.py",
@@ -3147,6 +3153,24 @@
           "tris": 1928,
           "placements": 54
         }
+      ]
+    },
+    {
+      "path": "public/models/finery/finery.glb",
+      "bytes": 384740,
+      "sha256": "70f34c225ad0bf8c58fde23da6a3005d006212b02ca988f6194bc36cbe0a8b04",
+      "source": "blender/finery/finery.blend",
+      "meshes": 4,
+      "triangles": 3882,
+      "primitives": 4,
+      "materials": 1,
+      "embeddedImages": 0,
+      "extensions": [],
+      "nodes": [
+        "bougainvillea",
+        "toran",
+        "festoons",
+        "meter"
       ]
     },
     {

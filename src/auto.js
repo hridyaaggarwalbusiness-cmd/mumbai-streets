@@ -1,9 +1,11 @@
 function auto(p, root) {
   const PI = Math.PI,
-    vinyl = mat(0x202128, 0.64),
+    vinyl = mat(0x312f31,.97,.02,api.scan("hide",.54,3,2)),
     seam = mat(0x373639, 0.65),
-    paint = mat(0x1b2023, 0.29, 0.31),
-    yellow = mat(0xe59d27, 0.47, 0.26),
+    paint = new T.MeshPhysicalMaterial({color:0x191e20,roughness:.32,metalness:.26,
+      clearcoat:.84,clearcoatRoughness:.17}),
+    yellow = new T.MeshPhysicalMaterial({color:0xf3ab27,roughness:.39,metalness:.18,
+      clearcoat:.69,clearcoatRoughness:.24}),
     rubber = mat(0x151618, 0.89),
     black = mat(0x0c0e12, 0.66),
     chrome = mat(0xced0ca, 0.29, 0.74),
@@ -23,23 +25,49 @@ function auto(p, root) {
       idx = [],
       uv = [],
       n;
-    rows.forEach(([y, w, z, a, r], i) => {
-      let row = [];
-      if (mode != "middle") {
-        row.push([-w, a]);
-        for (let j = 0; j <= 10; j++) {
-          let b = (j * PI) / 20;
-          row.push([-w + r * (1 - Math.cos(b)), z - r * (1 - Math.sin(b))]);
+    // Cut the fabric into narrow gores, keeping the corners and window
+    // jambs common to all adjoining profiles. Tension gathers at the snaps.
+    const cloth=m===tar;
+    const sections=[];
+    for(let i=0;i<rows.length-1;i++){
+      const a=rows[i],b=rows[i+1];
+      const count=cloth?Math.max(2,Math.ceil((b[0]-a[0])/.049)):1;
+      for(let j=0;j<count;j++)sections.push(a.map((x,k)=>T.MathUtils.lerp(x,b[k],j/count)));
+    }
+    sections.push(rows.at(-1));
+    sections.forEach(([y, w, z, a, r], i) => {
+      const row=[],corners=cloth?15:12;
+      function half(hand){
+        const points=[];
+        const steps=cloth?Math.ceil((rows[0][2]-rows[0][3])/.05):1;
+        for(let j=0;j<steps;j++){
+          const t=j/steps;
+          const at=a+(z-r-a)*t;
+          let gather=0;
+          if(cloth){
+            const pull=Math.exp(-Math.abs(y-.89)*6.)*Math.min(1,(y-.865)*16);
+            const wave=TAU*(at-.232)/.198;
+            gather=Math.sin(PI*t)*(.007*Math.sin(12*at+6*y)+.004*Math.sin(31*at-3*y)
+              -.015*pull*Math.cos(wave+2*y-1.8)+.004*Math.sin(9*y+21*at));
+          }
+          points.push([hand*(w+gather),at]);
         }
-      } else row.push([-w + r, z]);
-      let split = row.length;
-      if (mode != "middle") {
-        for (let j = 10; j >= 0; j--) {
-          let b = (j * PI) / 20;
-          row.push([w - r * (1 - Math.cos(b)), z - r * (1 - Math.sin(b))]);
+        for(let j=0;j<=corners;j++){
+          const b=j*PI/(2*corners);
+          points.push([hand*(w-r*(1-Math.cos(b))),z-r*(1-Math.sin(b))]);
         }
-        row.push([w, a]);
-      } else row.push([w - r, z]);
+        return points;
+      }
+      row.push(...half(-1));
+      const split=row.length;
+      if(cloth&&mode!=="sides"){
+        for(let j=1;j<24;j++){
+          const x=(w-r)*(j/12-1);
+          const flex=.0035*Math.sin(21*x+4*y)*Math.sin(PI*j/24);
+          row.push([x,z+flex*(y>1.58?1:.37)]);
+        }
+      }
+      row.push(...half(1).reverse());
       n = row.length;
       row.forEach(([x, s], j) => {
         v.push(x, y, s);
@@ -97,36 +125,16 @@ function auto(p, root) {
   });
   wear.wrapS = wear.wrapT = T.RepeatWrapping;
   paint.map = yellow.map = wear;
-  chrome.color.setHex(0x918d80);
-  chrome.roughness = 0.4;
+  chrome.color.setHex(0xcac5b8);
+  chrome.roughness = .23;
   let tar = double(vinyl),
     dy = double(yellow),
     dp = double(paint);
-  let folds = tex(512, 512, (c) => {
-    let r = rng(2587),
-      data = c.createImageData(512, 512);
-    for (let j = 0; j < 512; j++)
-      for (let i = 0; i < 512; i++) {
-        let X = (i * 2 * PI) / 512,
-          Y = (j * 2 * PI) / 512,
-          k = (i + j * 512) * 4;
-        let v =
-          207 +
-          11 * Math.sin(X * 6 + Math.sin(Y * 4) + Y * 3) * Math.sin(Y * 2 - X * 2) +
-          9 * (r() - 0.5) +
-          7 * Math.sin(X * 3 + Math.sin(Y * 2 + X * 2) - Y * 4) +
-          4 * Math.sin(X * 12 + Y * 3 + Math.cos(X * 8 - Y * 2));
-        data.data[k] = data.data[k + 1] = data.data[k + 2] = v;
-        data.data[k + 3] = 255;
-      }
-    c.putImageData(data, 0, 0);
-  });
-  folds.wrapS = folds.wrapT = T.RepeatWrapping;
-  tar.bumpMap = folds;
-  tar.bumpScale = 0.016;
-  tar.map = folds;
-  tar.color.setHex(0x292a2e);
-  tar.roughness = 0.79;
+  tar.color.setHex(0x353538);
+  tar.normalScale.set(.81,.81);
+  tar.roughness=1;
+  tar.userData.fabric=true;
+  paint.userData.enamel=dp.userData.enamel=yellow.userData.enamel=dy.userData.enamel=true;
 
   box(p, black, 0, 0.254, 0.08, 1.07, 0.142, 1.86);
   round(p, paint, 0, 0.335, 0.086, 1.196, 0.127, 1.938, 0.044);
@@ -151,7 +159,7 @@ function auto(p, root) {
   round(p, vinyl, 0, 1.004, 1.06, 1.139, 0.455, 0.135, 0.064).rotation.x = 0.19;
   for (let x of [-0.28, 0.28]) round(p, seam, x, 0.84, 0.708, 0.504, 0.015, 0.451, 0.008);
   skin(p, tar, [
-    [0.866, 0.625, 1.288, 0.17, 0.17],
+    [0.865, 0.642, 1.307, 0.17, 0.17],
     [0.98, 0.636, 1.304, 0.17, 0.175],
     [1.213, 0.634, 1.3, 0.17, 0.174],
     [1.264, 0.633, 1.297, 0.17, 0.173],
@@ -207,8 +215,31 @@ function auto(p, root) {
     [1.845, 0.401, 1.025, -0.759, 0.14],
     [1.855, 0.19, 0.94, -0.681, 0.09],
   ]);
-  round(p, vinyl, 0, 1.759, 0.137, 1.167, 0.162, 1.925, 0.08);
-  box(p, vinyl, 0, 1.848, 0.127, 0.38, 0.014, 1.626);
+  // Taut rain hood spanning the roof bows. A continuous curved crown
+  // overlaps the rolled canvas skirts, with two raised stitched welts.
+  function hood(u,t){
+    const shoulder=u*u;
+    const x=.594*u, z=.132+(.977-.053*shoulder)*t;
+    const ribs=.006*Math.cos((z+.1)*12.1)*(1-shoulder);
+    const y=1.884-.034*shoulder-.057*shoulder*shoulder-.042*t**8+ribs
+        -.012*Math.sin(16*x+z)*Math.sin(3*z)*(1-shoulder);
+    return [x,y,z];
+  }
+  const crown=new T.PlaneGeometry(1,1,36,44);
+  const {position,uv:hoodUV}=crown.attributes;
+  for(let i=0;i<hoodUV.count;i++){
+    const u=2*hoodUV.getX(i)-1,t=1-2*hoodUV.getY(i);
+    position.setXYZ(i,...hood(u,t));
+    hoodUV.setXY(i,.5+.57*u,.5-.91*t);
+  }
+  crown.computeVertexNormals();
+  mesh(p,crown,tar);
+  for(const s of [-1,1]){
+    const line=Array.from({length:16},(_,i)=>hood(.64*s,2*i/15-1));
+    pipe(p,seam,.006,...line);
+    pipe(p,seam,.007,[s*.648,1.688,-.91],[s*.666,1.686,-.12],
+      [s*.665,1.699,.93],[s*.623,1.7,1.154],[s*.47,1.7,1.239],[0,1.7,1.24]);
+  }
   let nose = group(p);
   nose.rotation.y = PI;
   skin(nose, dp, [
@@ -259,7 +290,25 @@ function auto(p, root) {
   round(nose, chrome, 0, 0.715, 1.187, 0.266, 0.22, 0.065, 0.032);
   ball(nose, ivory, 0, 0.716, 1.215, 0.117, 0.093, 0.041);
   round(nose, black, 0, 0.605, 1.023, 0.223, 0.12, 0.513, 0.054);
-  round(nose, paint, 0, 0.51, 1.047, 0.203, 0.158, 0.568, 0.076);
+  // Pressed front mudguard, rolled edges and a shallow transverse crown.
+  const guard=new T.PlaneGeometry(1,1,14,28);
+  function mudguard(u,t){
+    const a=t*(1.24-.16*u*u);
+    const radius=.284-.054*u**4;
+    return [.104*u,.23+radius*Math.cos(a),1.029+radius*Math.sin(a)];
+  }
+  for(let i=0;i<guard.attributes.uv.count;i++){
+    const {uv,position}=guard.attributes;
+    position.setXYZ(i,...mudguard(2*uv.getX(i)-1,1-2*uv.getY(i)));
+  }
+  guard.computeVertexNormals();
+  mesh(nose,guard,dp);
+  for(const hand of [-1,1]){
+    const line=Array.from({length:12},(_,i)=>mudguard(.92*hand,i/5.5-1));
+    pipe(nose,chrome,.005,...line);
+    const ridge=Array.from({length:8},(_,i)=>mudguard(.57*hand,i/3.5-1));
+    pipe(nose,paint,.006,...ridge);
+  }
   round(nose, black, 0, 0.933, 1.218, 0.376, 0.096, 0.021, 0.009);
   plane(
     nose,
@@ -305,11 +354,11 @@ function auto(p, root) {
       p,
       black,
       0.012,
-      a(0.643, 0.87, 0.177),
+      a(0.648, 0.87, 0.177),
       a(0.65, 0.87, 1.073),
       a(0.606, 0.87, 1.232),
-      a(0.455, 0.87, 1.299),
-      a(0, 0.87, 1.299),
+      a(0.455, 0.87, 1.312),
+      a(0, 0.87, 1.312),
     );
     rod(p, chrome, a(0.59, 0.949, -0.749), a(0.751, 1.24, -0.842), 0.012);
     let mir = group(p, ...a(0.754, 1.3, -0.842));
@@ -341,34 +390,36 @@ function auto(p, root) {
         [0.154, 0.059],
         [0.119, 0.043],
       ].map((x) => new T.Vector2(...x)),
-      40,
+      64,
     );
     mesh(parts, geo, rubber, x, 0.23, z).rotation.z = PI / 2;
-    let sign = x >= 0 ? 1 : -1;
-    function axle(m, r, l, dx, y = 0.23, zz = z, n = 32) {
-      cyl(parts, m, x + dx * sign, y, zz, r, l, n).rotation.z = PI / 2;
-    }
-    axle(gun, 0.13, 0.102, 0);
-    axle(black, 0.109, 0.017, 0.051);
-    axle(chrome, 0.091, 0.018, 0.062);
-    axle(gun, 0.043, 0.026, 0.077);
-    axle(paint, 0.03, 0.026, 0.089);
-    for (let i = 0; i < 8; i++) {
-      let th = (i * PI) / 4;
-      axle(black, 0.013, 0.005, 0.072, 0.23 + 0.074 * Math.sin(th), z + 0.074 * Math.cos(th), 8);
-      if (i % 2)
-        axle(chrome, 0.009, 0.019, 0.078, 0.23 + 0.052 * Math.sin(th), z + 0.052 * Math.cos(th), 6);
-    }
-    for (let j = 0; j < 2; j++) {
-      let r = j ? 0.166 : 0.124;
-      mesh(
-        parts,
-        new T.TorusGeometry(r, j ? 0.0025 : 0.007, 5, 36),
-        j ? black : chrome,
-        x + sign * (j ? 0.059 : 0.052),
-        0.23,
-        z,
-      ).rotation.y = PI / 2;
+    cyl(parts,gun,x,.23,z,.13,.102,32).rotation.z=PI/2;
+    // Both faces of the steerable front wheel are exposed.
+    for(const sign of x===0?[-1,1]:[Math.sign(x)]){
+      function axle(m, r, l, dx, y = 0.23, zz = z, n = 32) {
+        cyl(parts, m, x + dx * sign, y, zz, r, l, n).rotation.z = PI / 2;
+      }
+      axle(black, 0.109, 0.017, 0.051);
+      axle(chrome, 0.091, 0.018, 0.062);
+      axle(gun, 0.043, 0.026, 0.077);
+      axle(paint, 0.03, 0.026, 0.089);
+      for (let i = 0; i < 8; i++) {
+        let th = (i * PI) / 4;
+        axle(black, 0.013, 0.005, 0.072, 0.23 + 0.074 * Math.sin(th), z + 0.074 * Math.cos(th), 8);
+        if (i % 2)
+          axle(chrome, 0.009, 0.019, 0.078, 0.23 + 0.052 * Math.sin(th), z + 0.052 * Math.cos(th), 6);
+      }
+      for (let j = 0; j < 2; j++) {
+        let r = j ? 0.166 : 0.124;
+        mesh(
+          parts,
+          new T.TorusGeometry(r, j ? 0.0025 : 0.007, 5, 36),
+          j ? black : chrome,
+          x + sign * (j ? 0.059 : 0.052),
+          0.23,
+          z,
+        ).rotation.y = PI / 2;
+      }
     }
     for (let j = -1; j <= 1; j++)
       mesh(
@@ -379,6 +430,15 @@ function auto(p, root) {
         0.23,
         z,
       ).rotation.y = PI / 2;
+    // Each paired tread is part of the rotating wheel, batched by finish.
+    for(let j=0;j<34;j++){
+      const th=j*TAU/34;
+      for(const side of [-1,1]){
+        const pad=box(parts,rubber,x+side*.022,.23+.229*Math.cos(th),
+          z+.229*Math.sin(th),.043,.006,.016);
+        pad.rotation.set(th,.32*side,.095*side);
+      }
+    }
     bake(parts);
   }
   wheel(0, -1.029);
@@ -414,6 +474,12 @@ function auto(p, root) {
       for (let i = 1; i <= 4; i++)
         box(lamp, c, 0, y + h * (i / 5 - 0.5), 0.069, 0.069, 0.005, 0.002);
     }
+    for(const y of [-.071,.049]){
+      rod(lamp,chrome,[-.051,y,.067],[.051,y,.067],.003,8);
+    }
+    for(const dx of [-.045,.045]){
+      cyl(lamp,gun,dx,.001,.069,.0035,.006,6).rotation.x=PI/2;
+    }
     box(p, red, ...a(0.328, 0.739, 1.325), 0.144, 0.022, 0.006);
     box(p, chrome, ...a(0.336, 0.427, 1.324), 0.052, 0.025, 0.018);
     pipe(
@@ -429,7 +495,7 @@ function auto(p, root) {
     for (let i = 0; i < 6; i++) {
       let y = 0.716 - 0.038 * i;
       box(p, black, ...a(0.246, y, 1.323), 0.177, 0.024, 0.012);
-      box(p, seam, ...a(0.246, y + 0.008, 1.33), 0.177, 0.006, 0.017).rotation.x = 0.3;
+      box(p, gun, ...a(0.246, y + 0.008, 1.332), 0.177, 0.008, 0.023).rotation.x = 0.45;
     }
     pipe(
       p,
@@ -555,6 +621,54 @@ function auto(p, root) {
       0.241,
       0.149,
     ).rotation.y = (s * PI) / 2;
+  }
+  // Recessed lamp rim, weatherstrip and two-piece window gasket.
+  const bezel=mesh(nose,new T.TorusGeometry(.112,.008,8,48),chrome,0,.716,1.241);
+  bezel.scale.y=.81;
+  for(const [w,h,r,t,z,m] of [[.732,.274,.072,.011,.006,rubber],[.687,.24,.059,.004,.012,gun]]){
+    const path=new T.CatmullRomCurve3(outline(w,h,r).getSpacedPoints(58).slice(0,-1)
+      .map(pt=>new V(pt.x,pt.y,z)),true);
+    mesh(win,new T.TubeGeometry(path,72,t,7,true),m);
+  }
+  for(const s of [-1,1]){
+    const a=(x,y,z)=>[s*x,y,z];
+    // The two tie-downs wrap the rear corner and terminate just
+    // above the yellow waist rail. Rivets have a countersunk centre.
+    pipe(p,seam,.008,a(.471,.88,1.298),a(.475,1.09,1.305),
+      a(.47,1.265,1.296),a(.47,1.55,1.257),a(.47,1.65,1.23));
+    for(const x of [.32,.522]){
+      const tab=group(p,...a(x,.932,x>.4?1.289:1.301));
+      tab.rotation.set(.15,s*(x>.4?.31:0),0);
+      round(tab,black,0,0,0,.042,.119,.014,.006);
+      for(const i of [-1,1])box(tab,seam,.015*i,0,.009,.003,.10,.003);
+      cyl(tab,chrome,0,-.033,.009,.0115,.006,12).rotation.x=PI/2;
+      cyl(tab,gun,0,-.033,.0125,.005,.002,10).rotation.x=PI/2;
+      box(tab,gun,0,.022,.009,.046,.009,.009);
+    }
+    pipe(p,gun,.006,a(0,.799,1.329),a(.44,.799,1.329),a(.581,.799,1.293),
+      a(.649,.799,1.17),a(.649,.799,.69),a(.649,.799,.187));
+    pipe(p,chrome,.011,a(.148,.387,1.323),a(.29,.387,1.323),
+      a(.37,.39,1.324),a(.386,.47,1.329),a(.386,.691,1.329),
+      a(.368,.743,1.332));
+    box(p,paint,...a(.348,.607,1.328),.013,.245,.011);
+    for(const y of [.428,.692]){
+      cyl(p,chrome,...a(.352,y,1.341),.008,.011,8).rotation.x=PI/2;
+    }
+    for(const z of [.27,.64,.97]){
+      const tab=group(p,...a(.64,1.607,z));
+      round(tab,rubber,0,0,0,.039,.103,.042,.009);
+      box(tab,gun,s*.021,-.021,0,.006,.015,.047);
+      cyl(tab,chrome,s*.022,.006,0,.009,.01,10).rotation.z=PI/2;
+    }
+    for(let i=0;i<8;i++){
+      box(p,gun,...a(.576,.262,-.402+i*.076),.145,.006,.009);
+    }
+    for(const y of [.491,.631]){
+      cyl(p,gun,...a(.112,y,1.352),.0065,.007,6).rotation.x=PI/2;
+    }
+    for(const dx of [-.043,0,.043]){
+      box(p,black,...a(.595+dx,.169,1.213),.009,.09,.009);
+    }
   }
   // Seat and manual controls
   box(p, paint, 0, 0.488, -0.109, 0.67, 0.22, 0.382);

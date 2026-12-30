@@ -18,6 +18,7 @@ function makeWeather() {
     if([0x380400,0x3b0601].includes(m.emissive.getHex())) tails.push(m);
     // Local illumination along the two lines of shopfronts. No camera fill light.
     m.onBeforeCompile = shader => {
+      if(m.userData.enamel||m.userData.fabric)api.coachwork(shader,m.userData.fabric);
       Object.assign(shader.uniforms, {weather:mode, beam});
       if(m===asphalt){
         terrainView.groundLight(shader);
@@ -64,6 +65,13 @@ function makeWeather() {
             float ground=1.-smoothstep(1.,3.35,length(street.xz-beam.xy));
             wet=mix(wet,max(wet,.59),ground);
             uv+=wave*vec2(.069,.26)*(1.-.8*wet)*(1.-.68*ground);
+            // Tail-lamp spill lies in road space and stays under the
+            // lamps when the camera orbits or the vehicle changes lanes.
+            vec2 axis=vec2(sin(beam.z),-cos(beam.z));
+            float along=-dot(p-beam.xy,axis);
+            float across=abs(dot(p-beam.xy,vec2(-axis.y,axis.x)));
+            vec2 lampUV=vec2((across-.49)*4.2,(along-1.7)*1.54);
+            vec3 redSpill=vec3(.41,.016,.005)*exp(-dot(lampUV,lampUV));
             vec3 light=texture2D(puddleMap,uv).rgb;
             light+=texture2D(puddleMap,uv+vec2(.001,.009)).rgb;
             light+=texture2D(puddleMap,uv-vec2(.001,.009)).rgb;
@@ -71,6 +79,7 @@ function makeWeather() {
             float schlick=.024+.976*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
             float rim=smoothstep(0.,.045,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)))*step(.01,q.w);
             outgoingLight=outgoingLight*(.38-.22*wet)+light*rim*(.018+.117*wet+.15*cab+.15*schlick*wet);
+            outgoingLight+=redSpill*(.19+.81*wet);
           }
           if(weather>7.) {
             vec2 rel=street.xz-beam.xy;
@@ -98,7 +107,7 @@ function makeWeather() {
       `);
       shader.fragmentShader=shader.fragmentShader.replace("#include <output_fragment>",light+"\n#include <output_fragment>");
     };
-    m.customProgramCacheKey=()=>m===asphalt?"pavement":m===rocketSkin?"people":m.userData.windows?"windows":"market";
+    m.customProgramCacheKey=()=>m===asphalt?"pavement":m.userData.enamel?"enamel":m.userData.fabric?"fabric":m===rocketSkin?"people":m.userData.windows?"windows":"market";
   }
   // Light footprints follow the actual lamp positions on approaching traffic.
   const headlightMap = tex(96,192,c=>{
@@ -169,7 +178,7 @@ function makeWeather() {
     sun.intensity=fog?.48:night?.24:2.9;
     for(const m of materials)m.envMapIntensity=night?.048:fog?.44:1;
     for(const m of lamps)m.emissiveIntensity=value===7?1:32;
-    for(const m of tails)m.emissiveIntensity=value===7?1:value===8?43:28;
+    for(const m of tails)m.emissiveIntensity=value===7?1:value===8?43:47;
     
   }
   function draw(driver) {

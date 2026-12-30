@@ -133,10 +133,19 @@ glass.addEventListener('pointerdown',e=>{
 });
 glass.addEventListener('pointermove',e=>{
   if(!drag)return;
-  orbit={angle:drag.angle+(e.clientX-drag.x)*.008,tilt:clamp(drag.tilt+(e.clientY-drag.y)*.006,-.09,.68)};
+  orbit={radius:orbit?.radius,angle:drag.angle+(e.clientX-drag.x)*.008,tilt:clamp(drag.tilt+(e.clientY-drag.y)*.006,-.09,.68)};
   dirty=true;
 });
 glass.addEventListener('lostpointercapture',()=>{drag=null});
+// Dolly around the parked auto. Driving and double-click both restore chase.
+glass.addEventListener('wheel',e=>{
+  if(view!==1||gps.open||shift.panel||Math.abs(v)>1)return;
+  e.preventDefault();
+  const amount=clamp(e.deltaY*(e.deltaMode?14:1),-160,160);
+  const radius=clamp((orbit?.radius??5.4)*Math.exp(.0016*amount),2.48,5.4);
+  orbit={angle:orbit?.angle??-.08,tilt:orbit?.tilt??0,radius};
+  dirty=true;
+},{passive:false});
 glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
 let shadowTime=-1,shadowMode,shadowView;
 function draw() {
@@ -185,10 +194,11 @@ function draw() {
     camera.position.copy(follow(.4,2.45+bob*.4,-5.6));
     camera.lookAt(follow(0,1.23,3.2));
     if(orbit){
-      const {angle,tilt}=orbit;
-      const arm=Math.min(5.4,(plan.edges[contact.edge].width/2+1)/Math.max(.1,Math.abs(Math.sin(angle))));
-      camera.position.copy(follow(-arm*Math.sin(angle),2.2+tilt*arm,-arm*Math.cos(angle)));
-      camera.lookAt(follow(0,1.58+tilt*arm,0));
+      const {angle,tilt,radius=5.4}=orbit;
+      const arm=Math.min(radius,(plan.edges[contact.edge].width/2+1)/Math.max(.1,Math.abs(Math.sin(angle))));
+      const centre=1.58-.212*(5.4-radius)+tilt*arm;
+      camera.position.copy(follow(-arm*Math.sin(angle),Math.max(.32,centre+.115*radius),-arm*Math.cos(angle)));
+      camera.lookAt(follow(0,centre,0));
     }
   }
   const aim=follow(0,3,7);
@@ -242,6 +252,7 @@ function draw() {
       'L quality   U adaptive   F2 close'
     ].join('\n');
   }
+  lab.update(time,mode,view,quality,still);
   renderer.setRenderTarget(null);
   renderer.render(flat, quadCam);
   if (rec?.state === "recording" && filmCtx)
@@ -393,14 +404,14 @@ road.update(x,-z,7,time,quality);
 await town.start(initial);
 el("load").style.display="none";
 if(still){
-  window.G={update,draw,shift,renderer,plan,scene,town,road,rail,terrainView,population,gps,lighting,plazas,weather,
+  window.G={update,draw,shift,lab,hero,renderer,plan,scene,town,road,rail,terrainView,population,gps,lighting,plazas,weather,
    get stats(){return stats},
    get state(){return {x,z:-z,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
    async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
-   look(angle,tilt){orbit={angle,tilt}},
+   look(angle,tilt,radius){orbit={angle,tilt,radius}},
    shot(i=1,w=7){shadowTime=-1;view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){
      const eye=new T.OrthographicCamera(-size/2,size/2,size/2,-size/2,.1,6000);

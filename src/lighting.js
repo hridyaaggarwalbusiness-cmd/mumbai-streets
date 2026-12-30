@@ -125,6 +125,7 @@ const uniforms = {
   preset:{value:1},
   flare: { value: new V() },
 };
+const lab=api.filmLab(renderer,rt,hdr,quadCam,uniforms);
 flat.add(
   new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -133,17 +134,44 @@ flat.add(
       vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `
 varying vec2 v;
-uniform sampler2D pic,zMap;
+uniform sampler2D pic,zMap,reading,halation;
 uniform vec2 stepUV;
 uniform float hi,lens,season,preset;
 uniform vec3 flare;
 float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99996905);}
 float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
-vec3 film(vec3 v){return clamp((v*(2.51*v+.03))/(v*(2.43*v+.59)+.14),0.,1.);}
+const vec3 REC709=vec3(.2126,.7152,.0722);
+vec3 develop(vec3 rgb){
+ // Split tone before the shoulder, so lamps and white signs fade to neutral.
+ float y=dot(rgb,REC709);
+ float lift=1.-smoothstep(.025,.22,y);
+ float gain=smoothstep(.20,1.36,y);
+ vec3 shade=vec3(.81,1.01,1.14),key=vec3(1.14,1.012,.854);
+ float saturation=.967;
+ if(season==8.){
+   shade=vec3(.89,1.015,1.098); key=vec3(1.018,1.,.977);
+   saturation=.84;
+ }else if(season==9.){
+   shade=vec3(.83,1.018,1.16); key=vec3(1.115,1.,.878);
+   saturation=.99;
+ }else{
+   // Hold yellows in foliage back without shifting skin or traffic reds.
+   float leaf=smoothstep(.01,.19,min(rgb.g-rgb.b,rgb.g-rgb.r*.91));
+   rgb*=mix(vec3(1.),vec3(.86,.91,.98),leaf*.74);
+ }
+ rgb*=mix(vec3(1.),shade,lift)*mix(vec3(1.),key,gain);
+ rgb=mix(vec3(dot(rgb,REC709)),rgb,saturation);
+ float peak=max(rgb.r,max(rgb.g,rgb.b));
+ rgb=mix(rgb,vec3(dot(rgb,REC709)),.32*smoothstep(1.45,6.,peak));
+ // Soft shoulder and a short, gently tinted toe. Work in linear light
+ // through this curve. Only the final output performs sRGB encoding.
+ vec3 t=(rgb*(2.34*rgb+.045))/(rgb*(2.28*rgb+.62)+.15);
+ return mix(vec3(.003,.0045,.006),vec3(1.),clamp(t,0.,1.));
+}
 void main(){
  float d=depth(v),n=noise(gl_FragCoord.xy);
  vec3 c=texture2D(pic,v).rgb;
- float occ=0.;vec3 glow=vec3(0.);
+ float occ=0.;
  if(hi>.5){
  float coc=lens>2.5?smoothstep(5.6,12.2,d)*.004:(lens>1.5?smoothstep(18.,38.,d)*.0013:smoothstep(7.,20.,d)*.0017);
  vec3 soft=c;
@@ -158,10 +186,10 @@ void main(){
  float a=smoothstep(m*.2,m*1.5,d-za)*(1.-smoothstep(.17,.64,d-za));
  float b=smoothstep(m*.2,m*1.5,d-zb)*(1.-smoothstep(.17,.64,d-zb));
  occ+=max(0.,a+b-.91)*.7+(a+b)*.16*smoothstep(-.04,.01,2.*d-za-zb);
- vec3 br=texture2D(pic,v+dir*stepUV*radius*19.).rgb;glow+=max(br-1.,0.)*.008;
+
  }
  c=soft/17.;c*=1.-min(.56,occ*.064)*(1.-smoothstep(14.,42.,d));
- c+=glow;
+
  }
  if(hi<.5&&preset>.5){
    // Restrict edge smoothing to high contrast edges. Preserve small lettering.
@@ -189,15 +217,28 @@ void main(){
  if(season<7.5){
    float veil=smoothstep(24.,310.,d)*(1.-smoothstep(320.,900.,d));
    c=mix(c,vec3(.53,.65,.78),veil*.29);
-   vec3 shadowTone=vec3(.94,.984,1.057);
-   c*=mix(shadowTone,vec3(1.028,1.,.962),smoothstep(.09,.86,dot(c,vec3(.21,.72,.07))));
  }
+ vec2 exposure=texture2D(reading,vec2(.5)).rg;
  vec2 delta=(v-flare.xy)*vec2(stepUV.y/stepUV.x,1.);
- c+=vec3(1.,.51,.18)*flare.z*.136*exp(-4.8*length(delta));
- c*=1.02-.42*dot(v-.5,v-.5);
- c=film(max(vec3(0.),c*.76));
- c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,0.99);
- c+=vec3(.002,.004,.008)*(1.-c);
+ if(exposure.y>.01){
+   float sunGhost=.126*exp(-4.8*length(delta));
+   if(hi>.5){
+     float scatter=0.;
+     for(int i=1;i<=8;i++){
+       vec2 uv=mix(v,flare.xy,.052*float(i));
+       scatter+=smoothstep(460.,1100.,depth(uv));
+     }
+     sunGhost+=.021*scatter*exp(-3.8*length(delta));
+   }
+   c+=vec3(1.,.56,.29)*sunGhost*exposure.y;
+ }
+ if(preset>.5){
+   vec3 halo=texture2D(halation,v).rgb;
+   c+=(halo+vec3(.115,.019,.006)*dot(halo,REC709))*(season==9.?.266:.158);
+ }
+ vec2 edge=v-.5;
+ c*=1.028-.49*dot(edge,edge);
+ c=develop(max(vec3(0.),c*(1.56*exposure.r)));
  gl_FragColor=vec4(c,1.);
  #include <encodings_fragment>
  gl_FragColor.rgb+=(n-.5)*.014;

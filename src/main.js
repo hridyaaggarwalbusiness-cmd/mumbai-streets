@@ -1,6 +1,7 @@
+import {filmLab} from './film'
 import {plazas} from './city/plazas'
 import {planar} from './city/planar'
-import {lighting,sheet,scan} from './city/surfaces'
+import {lighting,sheet,scan,coachwork} from './city/surfaces'
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {launch} from 'virtual:driver'
@@ -35,6 +36,6 @@ async function start(){
   }));
   const [stops,terrain,tiles,shops]=await base;
   const plan=network(data,stops);
-  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{lighting,sheet,scan,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
+  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{lighting,sheet,scan,coachwork,filmLab,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
 }
 start().catch(fail)

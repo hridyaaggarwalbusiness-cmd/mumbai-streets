@@ -1,3 +1,4 @@
+import {finery} from './finery'
 import {detailing} from './trim'
 import {dressModel} from './surfaces'
 import {furniture} from './furniture'
@@ -76,7 +77,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    return jobs.sort((a,b)=>a.dist-b.dist)
  }
  const root=new T.Group();scene.add(root);
- const moldings=detailing(root);
+ const moldings=detailing(root),ornaments=finery(root);
  function build(rows,key){
    const groups=new Map();
    for(const row of rows){
@@ -357,7 +358,12 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
      hulls.instanceMatrix.updateRange.count=hulls.count*16;hulls.instanceMatrix.needsUpdate=true;
    }
    moldings.reset();
-   for(const [l,d] of mid)moldings.enrich(l,near.has(l),d);
+   ornaments.reset(mode);
+   for(const [l,d] of mid){
+     moldings.enrich(l,near.has(l),d);
+     if(near.has(l))ornaments.enrich(l,d,q);
+   }
+   ornaments.finish();
    moldings.finish();
    const used=new Set([...near.values()].flatMap(o=>o.userData.refs));
    for(const [key,m] of models){
@@ -374,7 +380,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    stats={furniture:streetKit.count,chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
  }
  async function settle(pos,q=1){
-   await streetKit.ready(pos);
+   await Promise.all([streetKit.ready(pos),ornaments.ready]);
    await Promise.all(tileJobs(pos,[420,720,990,1350][q]+160).map(t=>load(t.key)));
    for(let j=0;j<28;j++){update(pos,7,0,q,true);if(!loading.size)break;await Promise.all(loading.values())}
  }

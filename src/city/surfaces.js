@@ -108,3 +108,30 @@ export function dressModel(o){
    indirect(s,'facadePoint');
  };
 }
+
+
+// Weather-aware district reflections for curved lacquer and wet fabric.
+// Broader lobes on vinyl retain the nap near normal incidence.
+export function coachwork(shader,cloth){
+ Object.assign(shader.uniforms,{localEnv:panorama,localSun:day});
+ shader.fragmentShader='uniform sampler2D localEnv; uniform float localSun;\n'+shader.fragmentShader.replace(
+   '#include <output_fragment>',`
+    vec3 toward=normalize(vViewPosition);
+    float rim=pow(1.-clamp(dot(toward,normal),0.,1.),3.);
+    vec3 ray=inverseTransformDirection(reflect(-toward,normal),viewMatrix);
+    vec2 coord=vec2(atan(ray.z,ray.x)*.15915494,asin(clamp(ray.y,-1.,1.))*.31830989)+.5;
+    vec3 colour=texture2D(localEnv,coord,${cloth?'2.4':'1.1'}).rgb;
+    float sheen=${cloth?'.021+.13*rim':'.049+.31*rim'};
+    if(localSun<.1){
+      // Resolve bright shop windows separately from the blue skylight
+      // on rain-darkened surfaces. Only the shallow reflection lobe warms.
+      float windowBand=smoothstep(.014,.17,ray.y)*(1.-smoothstep(.27,.56,ray.y));
+      float light=dot(colour,vec3(.21,.72,.07));
+      vec3 spill=vec3(1.,.55,.19)*windowBand*smoothstep(.16,.59,light);
+      colour=colour*vec3(.31,.38,.49)+spill*.67;
+      sheen*=1.36;
+    }else colour*=localSun;
+    outgoingLight+=colour*sheen;
+    #include <output_fragment>
+   `);
+}

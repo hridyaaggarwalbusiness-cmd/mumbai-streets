@@ -40,20 +40,29 @@ sun.shadow.normalBias = 0.018;
 scene.background = new T.Color(0xf6dabc);
 scene.fog = new T.FogExp2(0xf4dfc4, 0.0024);
 const humidity=api.sheet("haze");
+const dome=api.sheet("scan-sky");
+dome.wrapT=T.ClampToEdgeWrapping;
 const sky = new T.Mesh(
   new T.SphereGeometry(2000, 32, 20),
   new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
-    uniforms: { humidity: {value:humidity},s: { value: sunDir }, mode: {value:7} },
+    uniforms: { dome: {value:dome}, humidity: {value:humidity},s: { value: sunDir }, mode: {value:7} },
     vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;uniform sampler2D humidity;
+    fragmentShader: `varying vec3 ray;uniform vec3 s;uniform float mode;uniform sampler2D humidity,dome;
 void main(){vec3 r=normalize(ray);float h=max(0.,r.y),d=length(s-r);
 vec3 c=mix(vec3(.87,.77,.66),vec3(.11,.32,.63),smoothstep(0.,.48,h));
 float humid=texture2D(humidity,r.xz*.087/(.085+h)).r;
 float cloud=smoothstep(.48,.79,humid)*smoothstep(.005,.17,h);
 c=mix(c,mix(vec3(.51,.58,.65),vec3(1.22,1.05,.92),humid),cloud*.78);
-c+=vec3(1.,.52,.14)*(.13/(.065+d)+.64*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.013,.015,d));
+// Align the 38-degree solar disc with the game's directional key.
+float azimuth=atan(r.z,r.x)-atan(s.z,s.x);
+float altitude=asin(clamp(h,0.,1.))*.63661977;
+float elev=asin(s.y)*.63661977;
+float band=altitude<elev?altitude*.42/elev:.42+(altitude-elev)*.58/(1.-elev);
+vec3 daylight=(exp2(8.*texture2D(dome,vec2(.60+azimuth*.15915494,band)).rgb)-1.)/16.;
+c=mix(c,daylight*vec3(1.87,1.76,1.68),smoothstep(.015,.20,h)*.81);
+c+=vec3(1.,.52,.14)*(.085/(.06+d)+.32*exp(-d*16.))+vec3(10.,7.,3.)*(1.-smoothstep(.012,.015,d));
 if(mode==8.) {
   c=mix(vec3(.66,.73,.79),vec3(.38,.48,.62),smoothstep(.03,.52,h));
   c*=1.+.18*cloud;

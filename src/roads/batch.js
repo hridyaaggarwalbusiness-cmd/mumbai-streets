@@ -45,6 +45,19 @@ class Batch{
     }
     g.setIndex(this.index);
     g.computeVertexNormals();
+    // Each batch face owns its vertices. Project onto its largest plane
+    // so vertical parapets, kerbs and bridge soffits keep a metric scale.
+    if(this.id===2&&material.normalMap){
+      const {position:p,normal:n}=g.attributes;
+      const uv=new T.BufferAttribute(new Float32Array(p.count*2),2);
+      for(let i=0;i<p.count;i++){
+        const x=Math.abs(n.getX(i)),y=Math.abs(n.getY(i)),z=Math.abs(n.getZ(i));
+        const u=x>y&&x>z?p.getZ(i):p.getX(i);
+        const v=y>=x&&y>=z?p.getZ(i):p.getY(i);
+        uv.setXY(i,u/1.23,v/1.23);
+      }
+      g.setAttribute('uv',uv);
+    }
     g.computeBoundingSphere();
     const mesh=new T.Mesh(g,material);
     mesh.receiveShadow=this.id<4;

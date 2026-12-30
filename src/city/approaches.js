@@ -1,6 +1,6 @@
 // Landmark paving follows the setbacks clipped against roads, rail and water.
 import {shadeSurface} from './occlusion'
-import {sheet,pbr} from './surfaces'
+import {scan} from './surfaces'
 import * as T from 'three'
 import {Tile,solid} from '../roads/batch'
 
@@ -11,8 +11,7 @@ const palette={
  depot:[0x86868a,0xb6afa4],rise:[0x957766,0xada199],creek:[0x977e69,0xb38d65]
 };
 export function approaches(base,plots,soil){
- const flagstones=shadeSurface(new T.MeshStandardMaterial({map:sheet('paving-c',true),
-   ...pbr('paving',.71),roughness:.89,vertexColors:true,side:T.DoubleSide}));
+ const flagstones=shadeSurface(new T.MeshStandardMaterial({...scan('brick',.83),roughness:.89,vertexColors:true,side:T.DoubleSide}));
  const grit=shadeSurface(new T.MeshLambertMaterial({map:soil,side:T.DoubleSide,vertexColors:true}));
  const edging=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const p=(x,z,y)=>({x,y,z});

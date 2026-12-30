@@ -27,17 +27,7 @@ function cockpit(p, reflection) {
     cyl(f, steel, x, y, z, r, 0.004, 12).rotation.x = Math.PI / 2;
     box(f, ink, x, y, z + 0.002, r * 1.45, r * 0.28, 0.0008).rotation.z = rnd() * 3.14;
   }
-  const grain = tex(256, 256, (c) => {
-    let d = c.createImageData(256, 256);
-    for (let i = 0; i < d.data.length; i += 4) {
-      d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.round(rnd() * 85 + 170);
-      d.data[i + 3] = 255;
-    }
-    c.putImageData(d, 0, 0);
-  });
-  grain.wrapS = grain.wrapT = T.RepeatWrapping;
-  grain.repeat.set(4, 2);
-  const vinyl = mat(0x262527, 0.69, 0.04, { map: grain, bumpMap: grain, bumpScale: 0.0007 });
+  const vinyl = mat(0x302f31,.96,.04,api.scan('hide',.48,3,2));
   round(fix, vinyl, 0, 0.339, -0.5, 1.36, 0.225, 0.34, 0.047);
   round(fix, paint, 0, 0.248, -0.512, 1.235, 0.095, 0.095, 0.03);
   round(fix, ink, 0, 0.206, -0.511, 1.14, 0.027, 0.052, 0.012);

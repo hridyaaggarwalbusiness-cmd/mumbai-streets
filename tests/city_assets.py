@@ -50,6 +50,12 @@ assert Image.open(atlas/'wear.webp').mode=='RGBA'
 for name in ['trim','paving','plaster','tar']:
     for layer in ['n','r']:
         assert Image.open(atlas/f'{name}-{layer}.webp').size==(512,512)
+for name in ['asphalt','brick','lime','cement','hide']:
+    for layer in 'cnr':
+        pixels=2048 if name=='asphalt' and layer=='n' or name in ('asphalt','brick','lime') and layer=='c' else 1024
+        with Image.open(atlas/f'scan-{name}-{layer}.webp') as scan:
+            assert scan.size==(pixels,pixels) and scan.mode=='RGB'
+assert Image.open(atlas/'scan-sky.webp').size==(2048,512)
 probes=read('public/models/light/sites.json')
 assert len(probes)==12
 for i,(xy,landmark) in enumerate(zip(probes,plan['LANDMARKS']),1):

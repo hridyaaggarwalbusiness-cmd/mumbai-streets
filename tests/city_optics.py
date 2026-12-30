@@ -43,7 +43,8 @@ with sync_playwright() as pw:
         assert result['road']==int(mode==9) and result['sea']==int(edge in (7,15))
         light=result['lighting']
         assert light['probe']==result['district'] and light['bounce']
-        assert set(['paving-n','paving-r','tar-n','tar-r','trim-c','wear','plaster-n'])<=set(light['loaded'])
+        expected={f'scan-{name}-{layer}' for name in ['asphalt','brick','lime','cement','hide'] for layer in 'cnr'}
+        assert expected|{'trim-c','wear','scan-sky'}<=set(light['loaded'])
         reports.append(result)
     browser.close()
 assert not errors,errors

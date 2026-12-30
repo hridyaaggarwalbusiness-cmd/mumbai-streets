@@ -82,3 +82,14 @@ panoramas and indirect illumination were generated with tools/light. The
 lighting bake uses the game's compiled terrain, planting and architecture.
 Forecourt meshes and plate artwork are original Blender work for this city.
 Signs use Noto Sans Devanagari Bold and DejaVu Sans Bold as credited above.
+
+Film edition • photogrammetry and sky
+Poly Haven • CC0 1.0 • https://polyhaven.com/license
+Asphalt 04 • Jenelle van Heerden and Sergej Majboroda • https://polyhaven.com/a/asphalt_04
+Concrete Pavers 02 • Amal Kumar • https://polyhaven.com/a/concrete_pavers_02
+Worn Plaster Wall • Dimitrios Savva • https://polyhaven.com/a/worn_plaster_wall
+Rough Concrete • Dimitrios Savva • https://polyhaven.com/a/rough_concrete
+Leather White • Rob Tuytel • https://polyhaven.com/a/leather_white
+Kloofendal 38d Partly Cloudy (Pure Sky) • Greg Zaal and Jarod Guest • https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+Base colours rebalanced for the game palette. OpenGL normal and packed ambient
+occlusion/roughness maps prepared for WebGL. HDR sky stored in log space.

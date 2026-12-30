@@ -26,6 +26,7 @@
   "lightingTools": [
     "tools/light/bake.py",
     "tools/light/materials.py",
+    "tools/light/scans.py",
     "tools/light/trace.cpp"
   ],
   "plan": {
@@ -577,6 +578,102 @@
       "bytes": 8260,
       "sha256": "c86f6954f0ff173ca9c820fb991902efe88cdbe1859c5503cc2c538b4c3644a5",
       "rights": "Original for Gulmohar Gully"
+    },
+    {
+      "path": "public/models/light/scan-asphalt-c.webp",
+      "bytes": 1192510,
+      "sha256": "68271ecc3f76557509abffd7dc5b2aadbf1d8f14aea7f924f35895bbe86042e3",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-asphalt-n.webp",
+      "bytes": 2065846,
+      "sha256": "0ff059b61e6f0f804a152b1ece13c4d6bc7fa37a7e0be1300c6aa858710c6f88",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-asphalt-r.webp",
+      "bytes": 32868,
+      "sha256": "b94b11a867fcf4925e23eddfbd844568f839f3009c451935c12e2599198643ed",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-brick-c.webp",
+      "bytes": 1201174,
+      "sha256": "ba01a75c77a25444930bb8fa3a00f8f9b2cea4436673c85fcad7c8e49bf7e880",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-brick-n.webp",
+      "bytes": 203772,
+      "sha256": "bbaf89a2c40e56e6dd8bb291073b110e37a81caf35c1f0c4623c5331562347df",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-brick-r.webp",
+      "bytes": 31398,
+      "sha256": "b94a037b315b7c3a41a8c734f65213f255eb0f54d6713a01a882d5e567f7cbed",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-cement-c.webp",
+      "bytes": 329578,
+      "sha256": "c557730fe62b7c74dced9898ca924a7a3736bafc81ad08a98e02ed766ed581a8",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-cement-n.webp",
+      "bytes": 671870,
+      "sha256": "01ef1a0d5b25b827e9f91fd462a8b622774f81f17df5bfc5475a9787eaf241ab",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-cement-r.webp",
+      "bytes": 230326,
+      "sha256": "0fb744eea08ef3dd21b883bb957fa961916ba5678e5af23319850debfaa3d071",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-hide-c.webp",
+      "bytes": 268702,
+      "sha256": "2b51edc6bb100c321448269806a13be9f5b7e8bf2d5a3b9896b02d71058139b5",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-hide-n.webp",
+      "bytes": 223932,
+      "sha256": "6c875cd5e1cbfa1558ba3da9245ea36ba72190a05080a1cf559a4ba591af0ad8",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-hide-r.webp",
+      "bytes": 251092,
+      "sha256": "deb473b392edb83f8a50a3745f2e7eacddf392566ff5622b5e6dc86e66bd82fa",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-lime-c.webp",
+      "bytes": 588610,
+      "sha256": "52ea4c04a881aa4251310ac1092388787ba08826b627d0607110308ebb5f76a5",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-lime-n.webp",
+      "bytes": 226180,
+      "sha256": "1db5cc25f7ffddc052b5fbc348af91984e1dc885b5cb278897ebe82ba4c82bf9",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-lime-r.webp",
+      "bytes": 26190,
+      "sha256": "1b42a864c8036f947dab2de7f382be8b119e3e10a78d98753b57ee07743bf504",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
+    },
+    {
+      "path": "public/models/light/scan-sky.webp",
+      "bytes": 84182,
+      "sha256": "e7beefe1f44950843bea93e14ca1d4ffd2e57a1d541fea23050b5f304fd2d98a",
+      "rights": "Poly Haven • CC0, see CREDITS.txt"
     },
     {
       "path": "public/models/light/tar-n.webp",

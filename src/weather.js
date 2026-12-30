@@ -19,7 +19,15 @@ function makeWeather() {
     // Local illumination along the two lines of shopfronts. No camera fill light.
     m.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {weather:mode, beam});
-      if(m===asphalt)terrainView.groundLight(shader);
+      if(m===asphalt){
+        terrainView.groundLight(shader);
+        // A second scale breaks up repeating aggregate over long straights.
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+          #include <map_fragment>
+          float aggregate=texture2D(map,vMapUv.yx*.22+.31).g;
+          diffuseColor.rgb*=clamp(.82+aggregate*2.18,.75,1.22);
+        `);
+      }
       shader.vertexShader = "varying vec3 street;\n"+shader.vertexShader.replace(
         "#include <project_vertex>", "#include <project_vertex>\nstreet=(modelMatrix*vec4(transformed,1.)).xyz;");
       shader.fragmentShader = `varying vec3 street;

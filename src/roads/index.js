@@ -20,7 +20,7 @@ export function createRoads(scene,plan,IMG) {
   const root=new THREE.Group();
   root.name='Street network';
   scene.add(root);
-  const mats=roadMaterials(IMG);
+  const mats=roadMaterials();
   const {sign,material}=signAtlas(plan);
   mats.push(material);
   mats.push(new THREE.MeshBasicMaterial({map:sheet('wear',true),vertexColors:true,

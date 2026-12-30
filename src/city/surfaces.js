@@ -23,6 +23,14 @@ export function pbr(name,strength,rx=1,ry=1){
  return {normalMap:sheet(name+'-n',false,rx,ry),normalScale:new T.Vector2(strength,strength),
          roughnessMap:sheet(name+'-r',false,rx,ry)};
 }
+// The scan's R and G channels share one GPU texture and one UV set.
+// All five surfaces are dielectrics. Base colour alone uses sRGB decoding.
+export function scan(name,strength,rx=1,ry=rx){
+ const key='scan-'+name;
+ const data=pbr(key,strength,rx,ry);
+ return {...data,map:sheet(key+'-c',true,rx,ry),
+         aoMap:data.roughnessMap,aoMapIntensity:.88};
+}
 export function lighting(plan){
  let previous;
  function update(pos,mode){
@@ -78,12 +86,14 @@ export function dressModel(o){
  }
  const shop=m.name==='Weathered';
  if(!shop&&m.name!=='Mineral wash')return;
- const k=shop?3.8:1.45;
- Object.assign(m,pbr('plaster',shop?.25:.49,k,k));
- if(!shop){
-   m.map?.dispose();
-   m.map=sheet('plaster-c',true,k,k);
- }
+ // Preserve authored stock colours. Mineral walls carry the full
+ // weathered plaster set. glTF UVs run downwards, with derivative tangents.
+ const finish=scan('lime',shop?.24:.66,1.28);
+ finish.normalScale.y*=-1;
+ for(const t of [finish.map,finish.normalMap,finish.roughnessMap])t.flipY=false;
+ if(shop)delete finish.map;
+ else m.map?.dispose();
+ Object.assign(m,finish);
  m.onBeforeCompile=s=>{
    s.vertexShader='varying vec3 facadePoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
      #include <project_vertex>

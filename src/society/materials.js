@@ -8,8 +8,8 @@ const root='./society/textures/';
 const atlas={wood:0,tile:1,metal:2,brass:2,fabric:3};
 const finishes={
   plaster:[.98],tile:[.93],paving:[1],stone:[.87],wood:[.91],
-  metal:[.88,.67],glass:[.12,.18,.32],bottle:[.145,.16,.62],
-  light:[.27],lightWarm:[.35],lightBlue:[.24],leaf:[.88],
+  metal:[.88,.67],glass:[.19,.08,.124],bottle:[.19,.08,.51],
+  light:[.27],lightWarm:[.35],lightBlue:[.24],leaf:[.88],canopy:[.84],
   fabric:[1],sign:[.51],soil:[1],brass:[.63,.96],water:[.12,.09,.67]
 };
 const lightColours={light:0xffeace,lightWarm:0xffb864,lightBlue:0xc9edff};
@@ -123,20 +123,20 @@ function masonry(shader,key){
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
       vec3 renderNormal=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
       float micro=1.-smoothstep(1.,7.,length(vViewPosition));
-      renderNormal.xy+=(texture2D(societyGrain,vNormalMapUv*4.5).xy-.5)*.47*micro;
+      renderNormal.xy+=(texture2D(societyGrain,vNormalMapUv*4.5).xy-.5)*.29*micro;
       renderNormal.xy*=normalScale;
       normal=normalize(tbn*renderNormal);
     `);
   }
 }
 
-export function materials(renderer){
+export function materials(renderer,worldToSite){
   const library=new Map();
   const weather={societyRain:{value:0},societyTime:{value:0},societyGrain:{value:null}};
-  const cement=scan('cement',.58);
-  const lime=scan('lime',.47,1.28);
+  const cement=scan('cement',.34);
+  const lime=scan('lime',.19,1.31);
   for(const t of [lime.map,lime.normalMap,lime.roughnessMap])t.flipY=false;
-  lime.normalScale.y*=-1;
+  lime.normalScale.y=-Math.abs(lime.normalScale.y);
   weather.societyGrain.value=cement.normalMap;
   const loader=new KTX2Loader().setTranscoderPath(root+'basis/').setWorkerLimit(1).detectSupport(renderer);
   const maps={},owned=new Set();
@@ -164,7 +164,12 @@ export function materials(renderer){
     owned.add(t);maps[name]=t;
     for(const [key,m] of library)bind(m,key);
   };
+  const spill={value:paint};
   const ready=Promise.all([
+    new T.TextureLoader().loadAsync(root+'court-light.png').then(t=>{
+      if(dead){t.dispose();return}
+      t.flipY=false;t.colorSpace=T.NoColorSpace;owned.add(t);spill.value=t;
+    }),
     ...['casts','relief','finishes','finishes-n'].map(load),
     ...[cement,lime].flatMap(set=>[set.map,set.roughnessMap,set.normalMap].map(t=>t.userData.loaded))
   ]).finally(()=>loader.dispose());
@@ -174,7 +179,7 @@ export function materials(renderer){
     const rain=mode===9,fog=mode===8;
     const [roughness]=finishes[key];
     m.envMapIntensity=rain?.18:fog?.54:.79;
-    if(key==='leaf'||key==='soil'){
+    if(key==='leaf'||key==='canopy'||key==='soil'){
       m.color.setScalar(rain?.59:1);
       m.roughness=rain?.54:roughness;
     }else if(key==='plaster'||key==='stone'){
@@ -206,7 +211,7 @@ export function materials(renderer){
       if(key==='paving'||key in atlas)relief(shader,key);
       if(key==='plaster'||key==='stone'||key==='soil')masonry(shader,key);
       if(key==='glass'||key==='water'||key==='bottle')reflective(shader);
-      if(key==='leaf')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
+      if(key==='leaf'||key==='canopy')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
         float wrap=max(0.,-dot(normal,normalize(vec3(-.7,.45,-.45))));
         outgoingLight+=diffuseColor.rgb*(.07+.23*wrap)*(1.-.83*societyRain);
         #include <output_fragment>
@@ -217,7 +222,23 @@ export function materials(renderer){
           totalEmissiveRadiance*=diffuseColor.rgb;
         `);
       }
-      if(['paving','stone','plaster','tile'].includes(key))indirect(shader,'societyPoint');
+      if(['paving','stone','plaster','tile','soil','wood'].includes(key)){
+        indirect(shader,'societyPoint');
+        shader.uniforms.toCourtyard={value:worldToSite};
+        shader.uniforms.societySpill=spill;
+        shader.fragmentShader='uniform mat4 toCourtyard;uniform sampler2D societySpill;\n'+shader.fragmentShader.replace(
+          '#include <output_fragment>',`
+            vec3 courtyard=(toCourtyard*vec4(societyPoint,1.)).xyz;
+            vec2 loc=(courtyard.xz-vec2(-6.4,4.5))/vec2(76.8,48.);
+            vec4 field=texture2D(societySpill,loc);
+            float nearGround=1.-smoothstep(.02,1.65,courtyard.y);
+            outgoingLight*=mix(1.,pow(field.r,1.65),nearGround);
+            outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*field.a*nearGround*cityDay;
+            vec3 lamp=field.g*vec3(1.7,.79,.27)+field.b*vec3(.95,1.59,1.85);
+            outgoingLight+=lamp*diffuseColor.rgb*(1.-smoothstep(2.3,3.6,courtyard.y))*max(societyRain,(1.-cityDay)*.53);
+            #include <output_fragment>
+          `);
+      }
     };
     library.set(key,m);
     return m;

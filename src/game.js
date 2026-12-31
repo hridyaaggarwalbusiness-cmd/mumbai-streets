@@ -17,8 +17,38 @@ let x = -1.22,
 const mod = (a, b) => ((a % b) + b) % b;
 let dirty=true,quality=1,automatic=true,travelling=0,touched=false,impactSpeed=0;
 const startBay=plan.sample(168,177,1,-1.65);
-let contact;
+const site=plan.society;
+let contact,walker=null,inspection=null;
+function enterSite(px=330,pz=1640,angle=0){
+  const pt=site.world(px,pz)
+  const h=angle-site.yaw
+  const next=site.project(pt.x,pt.z,h,{inside:true})
+  if(!next)return false
+  walker=inspection=orbit=drag=null
+  x=pt.x;z=-pt.z;heading=h;contact=next;v=turn=0
+  population.reset();population.step(contact,pt,0,time);shift.sync()
+  dirty=true;return true
+}
+gps.visit=()=>{
+  if(shift.ride||shift.locked()||shift.candidate)return shift.toast("Finish your passenger stop first.")
+  if(enterSite())shift.toast("T to explore on foot · O to move the gate",5)
+}
+function exitCab(){
+  if(walker){walker=drag=null;shift.toast("Back in the auto");return}
+  if(!contact.inside||Math.abs(v)>.3||shift.ride||shift.candidate)return shift.toast("Park inside Gokuldham without passengers first.")
+  for(const side of [-1,1]){
+    const xy=api.offset({x,z:-z,heading},1.04*side)
+    const q=site.local(xy.x,xy.z),h=api.societyFloor(q.x,q.z,1)
+    if(h<0||h>11||q.z>1690)continue
+    walker={...q,h,angle:heading+site.yaw,tilt:-.06}
+    turn=v=0;orbit=drag=null
+    shift.toast("W S walk · A D turn · Drag to look · Y balconies · T return",7)
+    return
+  }
+  shift.toast("Park further inside with space beside the auto")
+}
 function locate(pt){
+  inspection=walker=null;
   x=pt.x;z=-pt.z;heading=pt.heading;v=turn=0;
   contact=plan.project(x,-z,pt.y,pt.edge);
   population.reset();
@@ -34,9 +64,10 @@ function kerb(stop,i){
   const p=plan.sample(stop.edge,stop.s,arrivalDir(stop),-half-(i?.75:.49));
   return api.offset(p,0,-[0,1.04,2.08][i]);
 }
-function atLeft(){return contact.lateral*(Math.cos(heading-contact.heading)>=0?1:-1)<-Math.min(.55,contact.width*.35)}
-function bayGap(stop){return (stop.s-contact.s)*arrivalDir(stop)}
+function atLeft(){return !contact.inside&&contact.lateral*(Math.cos(heading-contact.heading)>=0?1:-1)<-Math.min(.55,contact.width*.35)}
+function bayGap(stop){if(contact.inside)return 999;return (stop.s-contact.s)*arrivalDir(stop)}
 function routeRemaining(stop){
+  if(contact.inside)return plan.route(contact,stop).length+api.distance({x,z:-z},site.poi[0]);
   if(contact.edge===stop.edge){
     const gap=bayGap(stop);
     return gap< -30?Math.abs(gap):gap;
@@ -47,6 +78,7 @@ const perf=document.createElement('pre');perf.id='perf';perf.hidden=true;documen
 const history=[];let stats={};
 const shift = makeShift();
 const weather = makeWeather();
+const estate=api.society(scene,renderer,camera,site,weather.puddles);
 const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
@@ -76,7 +108,9 @@ function update(dt) {
   if (paused || shift.panel || gps.open) return;
   const ox=x, oz=z, ov=v, oh=heading;
   time += dt;
-  if (!shift.locked()) {
+  if(walker)site.walk(walker,keys,dt)
+  site.animate(dt,{x,z:-z},walker)
+  if (!shift.locked()&&!walker) {
   let steer = +!!(keys.d || keys.arrowright) - +!!(keys.a || keys.arrowleft);
   turn += (steer - turn) * (1 - Math.exp(-dt * 9));
   const up = (keys.w || keys.arrowup) && shift.money.data.fuel>0,
@@ -93,9 +127,11 @@ function update(dt) {
   v = clamp(v + dt * acc, -4.1, 15.75);
   heading+=turn*v*dt*(.36/(1+Math.abs(v)*.24));
   const dx=v*Math.sin(heading)*dt,dz=-v*Math.cos(heading)*dt;
-  let next=plan.project(x+dx,-z+dz,contact.y,contact.edge);
+  let next=plan.project(x+dx,-z+dz,contact.y,contact.edge)||site.project(x+dx,-z+dz,heading,contact);
   touched=false;impactSpeed=0;
-  if(!next){
+  if(!next&&contact.inside){
+    impactSpeed=v;touched=true;v=0;heading=oh;
+  }else if(!next){
     // Glide along a kerb unless meeting it head on.
     const h=contact.heading,amount=dx*Math.sin(h)-dz*Math.cos(h);
     const p=plan.sample(contact.edge,contact.s+amount,1,clamp(contact.lateral,-contact.width+.05,contact.width-.05));
@@ -127,12 +163,17 @@ lining.visible=false;
 let orbit=null,drag=null;
 const glass=renderer.domElement;
 glass.addEventListener('pointerdown',e=>{
-  if(view!==1||gps.open||shift.panel||e.button!==0)return;
+  if((view!==1&&!walker)||gps.open||shift.panel||e.button!==0)return;
   glass.setPointerCapture(e.pointerId);
+  if(walker){drag={x:e.clientX,y:e.clientY,walk:true,angle:walker.angle,tilt:walker.tilt};return}
   drag={x:e.clientX,y:e.clientY,angle:orbit?.angle||0,tilt:orbit?.tilt||0};
 });
 glass.addEventListener('pointermove',e=>{
   if(!drag)return;
+  if(drag.walk&&walker){
+    walker.angle=drag.angle-(e.clientX-drag.x)*.005;
+    walker.tilt=clamp(drag.tilt+(e.clientY-drag.y)*.005,-1.26,1.23);dirty=true;return
+  }
   orbit={radius:orbit?.radius,angle:drag.angle+(e.clientX-drag.x)*.008,tilt:clamp(drag.tilt+(e.clientY-drag.y)*.006,-.09,.68)};
   dirty=true;
 });
@@ -150,13 +191,17 @@ glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
 let shadowTime=-1,shadowMode,shadowView;
 function draw() {
   const pos={...contact,x,z:-z,heading};
-  const trip=gps.draw(pos,shift,()=>dirty=true);
+  const foot=walker?{...site.world(walker.x,walker.z,walker.h),heading:walker.angle-site.yaw}:inspection;
+  const focus=foot?{...pos,...foot,inside:true}:pos
+  const trip=gps.draw(focus,shift,()=>dirty=true);
   shift.render();curtains(0);
   uniforms.lens.value=view;
-  const side=view===3,driver=view===2,mode=sky.material.uniforms.mode.value;
+  const side=!foot&&view===3,driver=!foot&&view===2,mode=sky.material.uniforms.mode.value;
   sideSign=shift.ride||shift.candidate?-1:atLeft()?1:-1;
   population.draw(contact,pos,time,mode,quality,side?sideSign:0);
-  lighting.update(pos,mode);
+  lighting.update(focus,mode);
+  estate.update(focus,mode,time,quality);
+  uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
   road.update(x,-z,mode,time,quality);
   town.update(pos,mode,time,quality);
   plazas.update(pos,mode,time,quality);
@@ -201,7 +246,26 @@ function draw() {
       camera.lookAt(follow(0,centre,0));
     }
   }
-  const aim=follow(0,3,7);
+  if(foot){
+    hero.visible=!inspection
+    camera.position.set(foot.x,foot.y+(walker?1.59:0),foot.z)
+    camera.rotation.set(walker?.tilt??foot.pitch,-foot.heading,0,'YXZ')
+    camera.fov=foot.fov||66
+    camera.updateProjectionMatrix()
+  }else if(contact.inside&&!driver){
+    const target=follow(0,1.47,0)
+    const end=camera.position.clone()
+    for(let i=1;i<=22;i++){
+      const test=target.clone().lerp(end,i/22)
+      const q=site.local(test.x,test.z)
+      if(q.z<1700&&site.blocked(q.x,q.z,4)){
+        camera.position.copy(target).lerp(end,Math.max(.22,(i-1)/22))
+        camera.lookAt(side?target:follow(0,1.23,2))
+        break
+      }
+    }
+  }
+  const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
   const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
     time-shadowTime>=1/[15,24,45][quality]-.0001||sun.target.position.distanceToSquared(aim)>.13;
   if(refresh){
@@ -258,9 +322,9 @@ function draw() {
   if (rec?.state === "recording" && filmCtx)
     filmCtx.drawImage(renderer.domElement, 0, 0, filmCanvas.width, filmCanvas.height);
   el("speed").textContent = Math.round(v * 3.6);
-  el("borough").textContent=plan.district(x,-z).name;
-  el("dist").textContent=trip&&!shift.ride?gps.instruction:plan.edges[contact.edge].name;
-  el("cam").textContent = ["", "Chase", "Driver", "Side"][view];
+  el("borough").textContent=contact.inside?"Gokuldham Society":plan.district(x,-z).name;
+  el("dist").textContent=trip&&!shift.ride?gps.instruction:contact.inside?(walker?"Y balconies · T return":"T walk · O gate"):plan.edges[contact.edge].name;
+  el("cam").textContent = walker?"Walking":["", "Chase", "Driver", "Side"][view];
 }
 function reset() {
   drag=orbit=null;
@@ -339,6 +403,9 @@ addEventListener("keydown", (e) => {
   if(shift.panel)return;
   keys[k] = true;
   if (e.repeat) return;
+  if(k==="t"){exitCab();dirty=true;return}
+  if(k==="o"&&contact.inside)shift.toast(site.toggle({x,z:-z},walker))
+  if(k==="y"&&walker)shift.toast(site.balcony(walker))
   if (["7","8","9"].includes(k)) weather.set(+k);
   if (["1", "2", "3"].includes(k)) {
     orbit=null;drag=null;view = Number(k);
@@ -401,16 +468,24 @@ resize();
 const initial={...contact,x,z:-z,heading};
 population.step(contact,initial,0,0);
 road.update(x,-z,7,time,quality);
+estate.update(initial,7,0,quality);
 await town.start(initial);
 el("load").style.display="none";
 if(still){
-  window.G={update,draw,shift,lab,hero,renderer,plan,scene,town,road,rail,terrainView,population,gps,lighting,plazas,weather,
+  window.G={site,estate,camera,get walker(){return walker},enterSite,
+   survey(id,mode=7){
+     const c=typeof id==='object'?id:site.layout.cameras.find(c=>c.id===id)
+     const [px,h,pz]=c.eye
+     inspection={...site.world(px,pz,h),pitch:c.pitch,heading:c.yaw-site.yaw,fov:360/Math.PI*Math.atan(1/c.zoom)}
+     weather.set(mode);draw();inspection=null
+     return renderer.domElement.toDataURL('image/jpeg',.95)
+   },update,draw,shift,lab,hero,renderer,plan,scene,town,road,rail,terrainView,population,gps,lighting,plazas,weather,
    get stats(){return stats},
-   get state(){return {x,z:-z,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
+   get state(){return {x,z:-z,inside:!!contact.inside,y:contact.y,edge:contact.edge,s:contact.s,v,heading,view,cinema,paused,time,quality}},
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){await Promise.all([town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
+   async ready(){estate.update({x,z:-z,y:contact.y},7,time,quality);await Promise.all([estate.ready,town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
    look(angle,tilt,radius){orbit={angle,tilt,radius}},
    shot(i=1,w=7){shadowTime=-1;view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){

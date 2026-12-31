@@ -201,7 +201,7 @@ function makeWeather() {
     if(mode.value!==9)return;
     up.set(-Math.sin(contact.heading)*contact.grade,1,Math.cos(contact.heading)*contact.grade).normalize();
     point.set(x,contact.y,-z);
-    puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot],quality,time,view,still||cinema);
+    puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot,estate.ground].filter(Boolean),quality,time,view,still||cinema);
   }
-  return {draw, reflect, set, get captures(){return puddles.captures}};
+  return {draw, reflect, set, puddles, get captures(){return puddles.captures}};
 }

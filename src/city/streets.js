@@ -53,7 +53,7 @@ function release(group){
  for(const t of textures){t.dispose();t.image?.close?.()}
 }
 export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
- const streetKit=furniture(scene);
+ const streetKit=furniture(scene,api.plan.society);
  const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
  const data=new Set(api.tiles.map(a=>a.join('_')));
@@ -82,6 +82,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    const groups=new Map();
    for(const row of rows){
      const [x,z,a,w,d,h,id,area,seed,shops]=row,k=Math.floor(x/cellSize)+'_'+Math.floor(z/cellSize);
+     if(api.plan.society.overlaps(x,z,w,d,a))continue;
      if(!groups.has(k))groups.set(k,[]);
      const landmark=id!=='court'&&!/\d$/.test(id);
      groups.get(k).push({x,z,a,w,d,h:dimensions[id]?.height||h,id,area,seed,shops,landmark});
@@ -297,7 +298,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    for(let i=0,s=20;s<e.length-15;i++,s+=e.kind==='coast'?16:19+4*Math.sin(s)){
      if(stops[e.id].some(t=>Math.abs(t-s)<5))continue;
      const p=api.plan.sample(e.id,s,1,(i%2?1:-1)*(e.width/2+(e.width<8?.82:1.17)));
-     if(!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p)&&road.treeSpace(p)){
+     if(!api.plan.society.driveway(p.x,p.z)&&!(e.id===168&&Math.abs(s-177)<9)&&!api.plan.covered(p)&&road.treeSpace(p)){
        const k=grove(p.x,p.z);
        if(!patches.has(k))patches.set(k,[]);
        patches.get(k).push(verts.length);verts.push(p)

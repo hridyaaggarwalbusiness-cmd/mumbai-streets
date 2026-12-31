@@ -40,6 +40,10 @@ export function createRoads(scene,plan,IMG) {
 
   for(const road of roads){
     const {edge,at,sections,start,end,distance}=road;
+    if(edge.id===168){
+      for(const s of [82.6,83.4,90.6,91.4])sections.push(at(s));
+      sections.sort((a,b)=>a.s-b.s);
+    }
     const line={...edge,at};
     const w=edge.width/2;
     for(let i=1;i<sections.length;i++){
@@ -58,6 +62,7 @@ export function createRoads(scene,plan,IMG) {
     const pitch=edge.elevated?5:11;
     for(let i=0,s=start.trim+3.6;s<distance-end.trim-3.6;s+=pitch,i++){
       const index=i,S=s;
+      if(edge.id===168&&Math.abs(s-87)<6)continue;
       near(at(s),t=>maintenance(t,road,S,index));
     }
     if(edge.elevated){
@@ -73,7 +78,7 @@ export function createRoads(scene,plan,IMG) {
     for(let i=0,s=start.trim+spacing*.55;s<distance-end.trim-5;i++,s+=spacing){
       const p=at(s),side=w<4?-1:i%2?1:-1;
       const loc=offset(p,side*(w+(edge.elevated?.54:.42)));
-      if(!freePath(loc)||plan.covered?.({...p,edge:edge.id}))continue;
+      if(plan.society?.driveway(loc.x,loc.z)||!freePath(loc)||plan.covered?.({...p,edge:edge.id}))continue;
       const fixture=edge.kind==='coast'?'heritage':w<4?'power':'lamp';
       prop(fixture,{...p,...loc},[1,1,1],p.y+.15,side>0?Math.PI:0);
       if(fixture==='power'){

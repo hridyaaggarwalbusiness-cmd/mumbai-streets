@@ -1,3 +1,6 @@
+import {location as sitePlan} from './society/site'
+import {societyFloor} from './city/societyFloor'
+import {society} from './society/render'
 import {filmLab} from './film'
 import {plazas} from './city/plazas'
 import {planar} from './city/planar'
@@ -27,6 +30,7 @@ async function start(){
     if(!res.ok)throw Error('Could not load '+name);
     return res.json();
   };
+  const survey=fetch('./society/society-layout.json').then(r=>r.json());
   const base=Promise.all(['stops','terrain','tiles','shops'].map(read));
   await Promise.all(Object.entries(urls).map(async([path,url])=>{
     const [id,ext]=path.split('/').pop().split('.');
@@ -36,6 +40,7 @@ async function start(){
   }));
   const [stops,terrain,tiles,shops]=await base;
   const plan=network(data,stops);
-  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{lighting,sheet,scan,coachwork,filmLab,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
+  plan.society=sitePlan(plan,await survey);
+  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{societyFloor,society,lighting,sheet,scan,coachwork,filmLab,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
 }
 start().catch(fail)

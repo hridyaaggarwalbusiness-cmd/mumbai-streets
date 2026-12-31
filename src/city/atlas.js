@@ -23,7 +23,7 @@ export function atlas(plan){
  const mini=document.createElement('canvas');mini.id='mini'; mini.width=mini.height=400;
  document.querySelector('#hud').append(mini);
  const dialog=document.createElement('section');dialog.id='navigation';dialog.hidden=true;document.body.append(dialog);
- dialog.innerHTML='<canvas id="chart" width="1600" height="1600"></canvas><main><small>GULMOHAR GULLY &nbsp; / &nbsp; 5 × 5 KM</small><h1>City map</h1><p id="navtip"></p><article></article><button id="clear">Clear waypoint</button><button id="exitMap">G &nbsp; Return to road</button></main>';
+ dialog.innerHTML='<canvas id="chart" width="1600" height="1600"></canvas><main><small>GULMOHAR GULLY &nbsp; / &nbsp; 5 × 5 KM</small><h1>City map</h1><p id="navtip"></p><button id="visitSite"><b>↗</b> Visit Gokuldham Society</button><details><summary style="cursor:pointer;margin:8px 0 12px">Route to a society landmark</summary><div id="gokulStops"></div></details><article></article><button id="clear">Clear waypoint</button><button id="exitMap">G &nbsp; Return to road</button></main>';
  const chart=dialog.querySelector('canvas'),tip=dialog.querySelector('#navtip');
  const base=document.createElement('canvas');base.width=base.height=2800;
  const c=base.getContext('2d');c.scale(.56,.56);c.translate(2500,2500);c.fillStyle='#2d4140';c.fillRect(-2500,-2500,5000,5000);
@@ -45,6 +45,17 @@ export function atlas(plan){
    if(ride)return;
    target=stop;paint(true);update?.();
  }
+ const site=plan.society;
+ const destinations=site.poi;
+ for(const place of destinations){
+   const btn=document.createElement('button');btn.textContent=place.name;
+   btn.onclick=()=>{select(place);toggle()};
+   dialog.querySelector('#gokulStops').append(btn);
+ }
+ dialog.querySelector('#visitSite').onclick=()=>{toggle();api.visit?.()};
+ for(const [a,b] of [[[353,1800],[353,178]],[[353,600],[2030,600]],[[2030,600],[2030,1030]]]){
+   path(c,[site.world(...a),site.world(...b)]);c.strokeStyle='#c9ae76';c.lineWidth=5;c.stroke()
+ }
  for(const t of plan.stops.filter(t=>t.landmark)){
    const b=document.createElement('button');b.innerHTML='<b>'+String(t.landmark).padStart(2,'0')+'</b> '+t.name;
    b.onclick=()=>select(t);dialog.querySelector('article').append(b)
@@ -53,7 +64,7 @@ export function atlas(plan){
  chart.onclick=e=>{
    const x=e.offsetX/chart.clientWidth*5000-2500,z=e.offsetY/chart.clientHeight*5000-2500;
    const d=t=>Math.hypot(t.x-x,t.z-z);
-   select(plan.stops.reduce((a,b)=>d(a)<d(b)?a:b))
+   select([...plan.stops,...destinations].reduce((a,b)=>d(a)<d(b)?a:b))
  };
  function paint(full){
    if(!last)return;
@@ -83,7 +94,19 @@ export function atlas(plan){
        api.instruction=text;
      }
    }
-   for(const t of plan.stops){
+   if(dest?.site){
+     const steps=site.guide(last,dest)
+     if(!last.inside)steps.unshift(plan.sample(dest.edge,dest.s))
+     path(ctx,steps);ctx.strokeStyle='#ffc65a';ctx.lineWidth=full?22:6;ctx.stroke()
+     if(last.inside)trip.length=0
+     for(let j=1;j<steps.length;j++)trip.length+=Math.hypot(steps[j].x-steps[j-1].x,steps[j].z-steps[j-1].z)
+     if(Math.hypot(last.x-dest.x,last.z-dest.z)<4)trip.length=0
+     api.instruction=last.inside?dest.name+' · '+Math.ceil(trip.length)+' m':trip.length<75?'Enter the society gate':api.instruction
+   }
+   const main=destinations[0]
+   ctx.beginPath();ctx.arc(main.x,main.z,full?19:7,0,Math.PI*2);ctx.fillStyle='#ffd896';ctx.fill()
+   if(full){ctx.font='bold 39px Arial';ctx.textAlign='right';ctx.strokeStyle='#172526';ctx.lineWidth=11;ctx.strokeText('Gokuldham',main.x-28,main.z-24);ctx.fillText('Gokuldham',main.x-28,main.z-24)}
+   for(const t of dest?.site?[...plan.stops,dest]:plan.stops){
      if(!full&&t!==dest&&t.category!=='fuel')continue;
      ctx.beginPath();ctx.arc(t.x,t.z,t===dest?(full?32:13):t.landmark?17:full?5:7,0,Math.PI*2);ctx.fillStyle=t===dest?'#ffb244':t.category==='fuel'?'#61ecc6':'#e4e9d8';ctx.fill();
      if(full&&t.landmark){ctx.font='bold 47px Arial';ctx.textAlign='center';ctx.strokeStyle='#172526';ctx.lineWidth=10;ctx.strokeText(t.name,t.x,t.z-45);ctx.fillText(t.name,t.x,t.z-45)}

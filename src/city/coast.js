@@ -132,7 +132,7 @@ export function promenade(base,borders,source,clock) {
 
 // Two fixed pools per model. Refill only after travelling a few metres.
 // Whole-city inspections use a light canopy and tall palm silhouettes.
-export async function shoreline(base,terrain,clock){
+export async function shoreline(base,terrain,clock,site){
   const path='./models/coast/';
   const [{scene},buffer,canopy,frames]=await Promise.all([
     new GLTFLoader().loadAsync(path+'coast.glb'),
@@ -144,6 +144,7 @@ export async function shoreline(base,terrain,clock){
   const dummy=new T.Object3D();
   for(let i=0;i<buffer.byteLength;i+=12){
     const x=packed.getInt16(i,true)/10,z=packed.getInt16(i+2,true)/10;
+    if(site?.overlaps(x,z,1,1)||site?.driveway(x,z))continue;
     const y=packed.getInt16(i+4,true)/100,angle=packed.getInt16(i+6,true)/1000,scale=packed.getInt16(i+8,true)/100,k=packed.getUint8(i+10);
     const id=Math.floor(x/128)*1000+Math.floor(z/128);
     // Match the diagonal split of PlaneGeometry exactly, even where the

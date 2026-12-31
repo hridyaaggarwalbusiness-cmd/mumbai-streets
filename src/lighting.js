@@ -117,6 +117,7 @@ const rt = new T.WebGLRenderTarget(2, 2, {
   quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const uniforms = {
   lens: { value: 1 },
+  siteFilm:{value:0},
   pic: { value: rt.texture },
   zMap: { value: rt.depthTexture },
   stepUV: { value: new T.Vector2() },
@@ -136,7 +137,13 @@ flat.add(
 varying vec2 v;
 uniform sampler2D pic,zMap,reading,halation;
 uniform vec2 stepUV;
-uniform float hi,lens,season,preset;
+uniform float hi,lens,season,preset,siteFilm;
+vec3 acesFitted(vec3 rgb){
+ // ACES input transform, fitted RRT + display curve and output transform.
+ vec3 x=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*rgb;
+ vec3 f=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);
+ return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*f,0.,1.);
+}
 uniform vec3 flare;
 float depth(vec2 q){return .065/(1.-texture2D(zMap,q).r*.99996905);}
 float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -166,7 +173,8 @@ vec3 develop(vec3 rgb){
  // Soft shoulder and a short, gently tinted toe. Work in linear light
  // through this curve. Only the final output performs sRGB encoding.
  vec3 t=(rgb*(2.34*rgb+.045))/(rgb*(2.28*rgb+.62)+.15);
- return mix(vec3(.003,.0045,.006),vec3(1.),clamp(t,0.,1.));
+ t=mix(clamp(t,0.,1.),acesFitted(rgb*1.48),siteFilm);
+ return mix(vec3(.003,.0045,.006),vec3(1.),t);
 }
 void main(){
  float d=depth(v),n=noise(gl_FragCoord.xy);

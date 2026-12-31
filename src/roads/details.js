@@ -188,6 +188,7 @@ export function kerbPaint(tile,edge,a,b) {
     const A=edge.at(a.s+(b.s-a.s)*i/count),B=edge.at(a.s+(b.s-a.s)*(i+1)/count);
     const col=Math.round(A.s/pitch)%2?(white?0xccc2a9:0xdca13e):0x393633;
     for(const sign of [-1,1]){
+      if(edge.id===168&&sign<0&&B.s>82.6&&A.s<91.4)continue;
       const lateral=sign*(w-.004);
       if(edge.elevated)paint.strip(A,B,sign*(w+.08),.145,sign*(w+.15),h,col);
       else{

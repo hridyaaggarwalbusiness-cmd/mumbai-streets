@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // Both libraries contain one mesh per independent item. Only highly local
 // instances are submitted. A held or missing kit cannot block road contact.
-export function furniture(scene){
+export function furniture(scene,site){
  const loader=new GLTFLoader(),pools=new Map(),cells=new Map();
  const dummy=new T.Object3D();
  let last,updates=0;
@@ -16,7 +16,7 @@ export function furniture(scene){
      zones.get(k).add(kit);
    }
    updates++;
-   return rows;
+   return rows.filter(([,x,,z])=>!site.overlaps(x,z,1,1)&&!site.driveway(x,z));
  });
  async function load(kit){
    const [placements,{scene:models}]=await Promise.all([manifest,loader.loadAsync('./models/'+kit+'/'+kit+'.glb')]);

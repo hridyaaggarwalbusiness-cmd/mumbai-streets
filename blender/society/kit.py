@@ -123,7 +123,12 @@ class Kit:
                 for i in poly.vertices:
                     x,y,z=v[i]
                     u,w=(x,-y) if c>=max(a,b) else (x,z) if b>=a else (-y,z)
-                    coords.extend((u/repeat,w/repeat))
+                    if mat=='canopy':
+                        j=i%11
+                        t=(j-1)*pi/5
+                        coords.extend((.5+.5*cos(t),.5+.5*sin(t)) if j else (.5,.5))
+                    else:
+                        coords.extend((u/repeat,w/repeat))
             uv.data.foreach_set('uv',coords)
             obj=bpy.data.objects.new(key,mesh)
             bpy.context.scene.collection.objects.link(obj)

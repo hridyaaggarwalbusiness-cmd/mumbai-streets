@@ -81,7 +81,7 @@ export function landscape(scene,api,IMG){
    ground(field.land,0x888273,1.87);
    hillside(base,field.hills,soil);
    promenade(base,field.borders,source,clock);
-   [coast]=await Promise.all([shoreline(base,field,clock),lightField()]);
+   [coast]=await Promise.all([shoreline(base,field,clock,plan.society),lightField()]);
    if(current)coast.update(...current);
  });
  return {ready,groundLight,reflect,get stats(){return {captures:tide.captures,active:active.value}},update(pos,mode,time,q,over=false){

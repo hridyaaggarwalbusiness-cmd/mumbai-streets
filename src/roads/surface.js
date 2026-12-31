@@ -5,9 +5,10 @@ const up=(p,y)=>({...p,y:p.y+y});
 const shade=0xfdfbfa;
 const kerb=.15;
 
-function walk(tile,a,b,side,width,distance,raised){
-  const outerA=offset(a,side*width,kerb),outerB=offset(b,side*width,kerb);
-  const A=up(a,kerb),B=up(b,kerb);
+function walk(tile,a,b,side,width,distance,raised,drive=false){
+  const drop=(p,y)=>drive?y*Math.max(0,Math.min(1,(4.4-Math.abs(p.s-87))/.8)):0;
+  const outerA=offset(a,side*width,kerb-drop(a,.04)),outerB=offset(b,side*width,kerb-drop(b,.04));
+  const A=up(a,kerb-drop(a,.147)),B=up(b,kerb-drop(b,.147));
   const paver=tile.get(1),stone=tile.get(2),step=metres(a,b);
   const end=a.s==null?distance+step:b.s;
   // Use consistent tile coordinates at the endpoints even on curved paths.
@@ -37,7 +38,7 @@ export function ribbon(tile,edge,a,b) {
   const corners=[offset(a,-w),offset(a,w),offset(b,w),offset(b,-w)];
   tile.get(0).quad(...corners,edge.width<6?0xe7d9c8:shade);
   for(const s of [-1,1]){
-    walk(tile,{...a,...offset(a,s*w)},{...b,...offset(b,s*w)},s,path,a.s,edge.elevated);
+    walk(tile,{...a,...offset(a,s*w)},{...b,...offset(b,s*w)},s,path,a.s,edge.elevated,edge.id===168&&s<0);
   }
   if(edge.elevated){
     const u=w+path-.08;

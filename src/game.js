@@ -203,6 +203,15 @@ function draw() {
   estate.update(focus,mode,time,quality);
   uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
   const within=uniforms.siteFilm.value
+  // Cover both sides of the court to prevent the shadow-map border
+  // bisecting the mosaic. Keep texel density on the city roads.
+  const span=17+within*15;
+  if(Math.abs(sun.shadow.camera.right-span)>.07){
+    Object.assign(sun.shadow.camera,{left:-span,right:span,top:16+within*10,bottom:-10-within*13});
+    sun.shadow.camera.updateProjectionMatrix();shadowTime=-1
+  }
+  sun.shadow.normalBias=.018-.008*within
+  sun.shadow.bias=-.000095+.000042*within
   sun.intensity=mode===8?.48-.44*within:mode===9?.24*(1-within):2.9
   hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.49*within:1.15
   if(driver)cockpitRoot.userData.grip(mode!==7||contact.inside)

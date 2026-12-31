@@ -36,7 +36,9 @@ function weatherSpace(shader,uniforms){
 function relief(shader,key){
   const pavement=key==='paving',index=atlas[key];
   const lookup=pavement?`
-    vec2 societyUV=vMapUv;
+    // The paver stones share one continuous diagonally laid bond,
+    // including across the painted flower and parking stripes.
+    vec2 societyUV=mat2(.8660254,.5,-.5,.8660254)*vMapUv;
     float nearField=1.-smoothstep(3.,11.,length(vViewPosition));
     vec2 plan=normalize(cameraPosition-societyPoint).xz;
     float height=texture2D(normalMap,societyUV).a;
@@ -44,12 +46,14 @@ function relief(shader,key){
     vec4 pigment=texture2D(map,societyUV);
     vec3 reliefNormal=texture2D(normalMap,societyUV).xyz*2.-1.;
     float age=texture2D(map,societyUV.yx*.118+.29).r;
-    vec2 block=floor(societyUV*vec2(6.,9.));
+    vec2 block=floor(societyUV*10.);
     float repairs=fract(sin(dot(block,vec2(81.3,17.8)))*574.12);
     float grit=texture2D(societyGrain,societyPoint.xz*.147).g;
     float track=sin(societyPoint.x*1.13+sin(societyPoint.z*1.71))*.45+.5;
-    float blemish=smoothstep(.54,.74,grit*.87+track*.15)*smoothstep(.29,.84,repairs);
-    diffuseColor.rgb*=1.-.39*blemish;
+    float bed=smoothstep(.4,.84,height);
+    float blemish=smoothstep(.46,.69,grit*.69+track*.29)*smoothstep(.15,.81,repairs);
+    diffuseColor.rgb=mix(vec3(.154,.066,.032),diffuseColor.rgb,.40+.60*bed);
+    diffuseColor.rgb*=1.-.56*blemish;
     float weathering=texture2D(societyGrain,societyUV*.76).g;
     float erosion=smoothstep(.42,.67,weathering+repairs*.083-.081);
     float touch=step(.865,repairs)*smoothstep(.32,.61,age);
@@ -67,13 +71,14 @@ function relief(shader,key){
       float seed=fract(sin(dot(cell,vec2(31.1,71.8)))*131.14);
       at+=vec2(sin(seed*12.),cos(seed*31.))*.19;
       float t=fract(societyTime*.78+seed);
-      float delta=(length(at)-t*.31)*90.;
-      reliefNormal.xy+=2.3*at*sin(delta)*exp(-.052*delta*delta)*societyWet*(1.-t);
+      float delta=(length(at)-t*.38)*68.;
+      reliefNormal.xy+=3.7*at*sin(delta)*exp(-.052*delta*delta)*societyWet*(1.-t);
       diffuseColor.rgb*=.84-.24*societyWet;
     }
     vec2 grain=texture2D(societyGrain,societyUV*5.5).xy-.5;
     reliefNormal.xy+=grain*.46*nearField;
-    reliefNormal.xy*=1.-societyWet*.66;
+    reliefNormal.xy=mat2(.8660254,-.5,.5,.8660254)*reliefNormal.xy;
+    reliefNormal.xy*=1.-societyWet*.31;
   `:`
     vec2 local=vMapUv*${key==='fabric'?'2.25':'1.'};
     vec2 societyUV=vec2(${(index%2)*.5},${Math.floor(index/2)*.5})+
@@ -192,7 +197,7 @@ export function materials(renderer,worldToSite){
     const [roughness]=finishes[key];
     m.envMapIntensity=rain?.27:fog?.54:.79;
     if(key==='vitreous'){
-      m.opacity=.59;m.color.setHex(0x83c5ce);m.emissive.setHex(0xffb66a);m.emissiveIntensity=rain?.18:.0;
+      m.opacity=.45;m.color.setHex(0x83c5ce);m.emissive.setHex(0xffb66a);m.emissiveIntensity=rain?.18:.0;
     }
     if(key==='fabric'){
       m.emissive.setHex(0xffb973);m.emissiveIntensity=rain?.28:fog?.025:0;
@@ -230,7 +235,7 @@ export function materials(renderer,worldToSite){
       if(key==='plaster'||key==='stone'||key==='soil')masonry(shader,key);
       if(key==='glass'||key==='vitreous'||key==='water'||key==='bottle')reflective(shader);
       if(key==='glass'||key==='vitreous')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
-        float grazingPane=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+        float grazingPane=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.);
         diffuseColor.a+=grazingPane*.29;
         outgoingLight+=vec3(.18,.29,.42)*grazingPane*(1.-societyRain*.94);
         #include <output_fragment>
@@ -268,11 +273,11 @@ export function materials(renderer,worldToSite){
             float ceiling=smoothstep(1.4,2.73,storey);
             float skirting=1.-smoothstep(.025,.25,storey);
             float porch=step(975.,planAt.x)*step(planAt.x,1340.)*smoothstep(1035.,1082.,planAt.y)*step(planAt.y,1233.);
-            outgoingLight*=1.-soffit*(.13+.26*ceiling+.15*skirting);
+            outgoingLight*=1.-soffit*(.21+.35*ceiling+.17*skirting);
             outgoingLight*=1.-porch*(.18+.31*ceiling);
             outgoingLight*=mix(1.,pow(max(field.r,.47),1.31),nearGround);
             outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*nearGround*cityDay;
-            vec3 lamp=field.g*vec3(3.04,1.51,.57)+field.b*vec3(1.51,2.43,3.22);
+            vec3 lamp=field.g*vec3(1.54,.99,.5)+field.b*vec3(1.37,1.98,2.75);
             vec2 scoot=courtyard.xz-vec2(60.72,16.2);
             vec2 tyre=vec2(dot(scoot,vec2(.92106,-.38942)),abs(dot(scoot,vec2(.38942,.92106)))-.57);
             outgoingLight*=1.-nearGround*.67*exp(-dot(tyre*vec2(12.,5.),tyre*vec2(12.,5.)));

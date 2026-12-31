@@ -298,13 +298,13 @@ def grounds(k,rng):
     k.part('garden',1)
     # Patchier gradients and a dense, irregular ground layer under the fruit trees.
     grass=Random(739)
-    for i in range(1350):
+    for i in range(3410):
         x,z=grass.uniform(-177,207),grass.uniform(193,1325)
         if 405<z<497 or x<37 and z<405:continue
-        h=grass.uniform(2,8.1)
+        h=grass.uniform(1.6,4.87)*(1+.27*sin(x*.09+z*.035))
         a=grass.random()*tau
         for j in range(5):
-            k.instance('grass',x+j*sin(a),.2,z+j*cos(a),h*.24,h*(.88-.09*j),h*.61,grass.choice(FRONDS[:4]),'leaf',a+j*1.83)
+            k.instance('grass',x+j*sin(a),.2,z+j*cos(a),h*.138,h*(.88-.093*j),h*.47,grass.choice(FRONDS[:4]),'leaf',a+j*1.83)
     # Cut stone slabs. The sweep from the fourteenth paver to the stairs
     # is a quarter-circle made of six individual wedge-shaped blocks.
     k.part('garden',2)
@@ -452,10 +452,10 @@ def palm(k,rng,x,z,h,r):
             '8f7358','wood',8,False)
     u,y,v=centre(1)
     k.part(part,1)
-    for j in range(1,19):
-        t=j/20
-        radius=4.85-t*1.92
-        k.rod(centre(t),centre(t+.006),radius,'725e48','wood',7,radius-.26)
+    for j in range(1,34):
+        t=j/34
+        radius=5.14-t*2.02+.16*cos(j*63)
+        k.rod(centre(t),centre(t+.011),radius,('847256','67503a','a0815a')[j%3],'wood',7,radius-.26)
     for j in range(3):
         k.ball(u+3*cos(2.1*j),y-3,v+3*sin(2.1*j),2,3.3,2.5,'9a922e','wood',7)
     # Pinnate fronds laid out on spirals. Blade pairs taper at the distal end.
@@ -463,7 +463,7 @@ def palm(k,rng,x,z,h,r):
         k.part(part,3 if j<9 else 2)
         t=a+j*2.4
         length=r*rng.uniform(1.13,1.47)
-        drop=.5+(j%5)*.245
+        drop=.52+(j%5)*.286
         def p(f,s=0,d=0):
             return (u+length*f*cos(t)-s*sin(t),y+length*f*(.95-drop*f)-d,
                     v+length*f*sin(t)+s*cos(t))
@@ -472,11 +472,12 @@ def palm(k,rng,x,z,h,r):
             q=i/8
             k.face([p(q,-1),p(q,1),p(q+.125,.6),p(q+.125,-.6)],color,'leaf')
             for s in SIDES:
-                span=s*(1-q)*rng.uniform(9.1,15.8)
+                span=s*(1-q*.73)*rng.uniform(11.1,19.8)
                 f=q+rng.uniform(.08,.19)
-                d=rng.uniform(2,5)
+                d=rng.uniform(4.1,9.7)
                 k.face([p(q),p(f,span,d),p(q+.125)][::s],color,'leaf')
                 k.part(part,1)
+                k.face([p(q+.01),p(f-.037,span*.94,d*1.14),p(q+.058)][::s],color,'leaf')
                 k.face([p(q+.04),p(f+.07,span*.89,d*1.6),
                         p(q+.115)][::s],rng.choice(FRONDS),'leaf')
                 k.part(part,3 if j<9 else 2)

@@ -28,7 +28,7 @@ class Wing:
         self.X, self.Z, self.r = x, z, angle
         self.w = width
         self.cx = (width/2 + 74)/2
-        self.pink = 'ee8e9e' if name == 'C' else '768f9d'
+        self.pink = 'df9b98' if name == 'C' else 'ba6363'
         self.seed = Random(141 + x)
         self.origin()
 
@@ -50,17 +50,18 @@ class Wing:
             # Cut the walls into piers, lintels and sills around each opening.
             for s in SIDES:
                 x = s*self.cx
+                tone = ('edaf4f' if floor<2 else 'fbe4b6') if self.name=='D' else CREAM
                 start = 77
                 end = self.w/2
                 opening = 17.5 if floor else 37
                 width = self.cx-opening-start
-                b(s*(start+width/2), 5, -3, width, 95, 6, CREAM)
+                b(s*(start+width/2), 5, -3, width, 95, 6, tone)
                 width = end-self.cx-opening
-                b(s*(end-width/2), 5, -3, width, 95, 6, CREAM)
+                b(s*(end-width/2), 5, -3, width, 95, 6, tone)
                 head = 71 if floor else 73
-                b(x, head, -3, 2*opening, 100-head, 6, CREAM)
+                b(x, head, -3, 2*opening, 100-head, 6, tone)
                 if not floor:
-                    b(x, 5, -3, 74, 19, 6, CREAM)
+                    b(x, 5, -3, 74, 19, 6, tone)
                 b(s*70, 0, 4, 14, 100, 21, self.pink, bevel=.46)
                 b(s*(end-8.5), 0, 2, 16, 100, 12, 'aca599', bevel=.45)
                 b(s*(end-8.5), 89, 4, 17, 3, 12, ASH)
@@ -142,7 +143,7 @@ class Wing:
         pane = (w-3)/n
         for i in range(n):
             x = pane*(i-(n-1)/2)
-            z = -3.25 + .9*(i%2)
+            z = -4.25 + 1.13*(i%2)
             warm = (i == 1 and s == 1 and featured)
             b(x, 25, z, pane, 47, .6, 'bda58c' if warm else self.seed.choice(
                 ('6c8087', '71878b', '657777', '788485')), 'glass')
@@ -178,6 +179,13 @@ class Wing:
             for q in SIDES:
                 b(q*(w/2-5), 71, 5, 2.7, 4.6, 7, ASH)
                 b(q*.9, 42, 1.1, .9, 6, 1.1, ASH, 'metal')
+        if not featured:
+            b(0,25,-14,w,47,1,'484543')
+            for i in range(16):
+                if 4<i<9:continue
+                a=(i/16-.5)*w
+                k.face([(a,25,-9),(a+w/16,25,-8),(a+w/16,72,-8),(a,72,-9)],
+                       ('b89982','e9d7bd','8e969b')[i%3],'fabric')
         if grille:
             self.level(1)
             for i in range(-4,5):
@@ -225,6 +233,26 @@ class Wing:
         b(0, 67, 3, 126, 33, 16, BLUE)
         for s in SIDES:
             b(s*61.5, 5, 3, 3, 62, 16, BLUE)
+        if self.name=='D':
+            # Raked enclosure on the middle bay, stepped cream balusters
+            # above blue plaster. Retain the outer balcony platforms.
+            b(0,5,-9,126,63,5,'7ca4a6' if floor==1 else 'aba18e')
+            b(0,5,-5,36,62,4,TEAK,'wood')
+            b(0,7,-2,30,54,3,'b67d4e','wood')
+            for s in SIDES:
+                b(s*36,5,-5,27,39,4,'b9d5c8','glass')
+                for j in range(4):b(s*(23+9*j),5,-2,.87,40,3,WHITE,'metal')
+                for j in range(2):b(s*36,5+39*j,-2,29,1.6,3,WHITE,'metal')
+            b(0,0,11,123,5,43,WHITE,bevel=.5)
+            b(0,31,28,123,3,5,WHITE,bevel=.49)
+            self.level(2)
+            for i in range(-10,11):
+                x=i*5.74
+                if floor==2:
+                    k.sweep([(x,y,28) for y in (5,9,12,19,25,28,31)],
+                            [2.25,1.95,1.23,1.95,1.04,1.82,2.1],WHITE,'stone',7,False)
+                else:b(x,5,28,.81,26,.81,'595249','metal')
+            return
         # Cast green glass and pale enamel petals, separated by cement muntins.
         for i in range(6):
             for j in range(3):
@@ -412,12 +440,12 @@ class Wing:
             b(j*51, 5, 4, 6, 86, 12,'b8c2bb')
             for t in range(3):
                 b(j*44, -12+t*3, 29, 5+1.8*t, 3, 9+6*t, 'e4d5bf')
-        b(0,-4.5,40,93,9.8,1.3,'e1d1b3')
+        b(0,-4.5,40,93,9.8,1.3,'9ab3ad' if self.name=='C' else 'e3ba8c')
         for y in (-5.8,5.1):
             b(0,y,39,102,1.5,5.2,WHITE,bevel=.23)
         self.level(2)
         for y in (8.15,36.1):
-            b(0,y,37,101.5,1.19,1.4,INK,'metal')
+            b(0,y,37,101.5,1.19,1.4,WHITE if self.name=='D' else INK,'metal')
             for j in SIDES:
                 b(j*50,y,19,1.3,1.19,37,INK,'metal')
         for x in (-50,-25,0,25,50):
@@ -437,7 +465,7 @@ class Wing:
                 a = -.56+7.11*t
                 turns.append((r*cos(a), 8.03+r*sin(a)))
             k.path([(m+s*u,22.6+s*v,37) for s in SIDES
-                    for u,v in (turns[::-1] if s<0 else turns)],.43,INK,n=4)
+                    for u,v in (turns[::-1] if s<0 else turns)],.298,'efded3' if self.name=='D' else '554640',n=4)
             for s in SIDES:
                 b(m+s*turns[3][0], 33.84 if s>0 else 8.74,37,.82,2.69,.84,INK,'metal')
             k.rod((m,22.6,36.5),(m,22.6,37.76),1.19,BRONZE,n=6)

@@ -479,7 +479,7 @@ def _gallery(k):
     for s in BOTH:B(s*175.56,12,-37,5.28,88,182,JADE)
     B(0,89,51,356.4,8,11,OCHRE)
     B(0,96,60,356.4,4,15,DARK)
-    for x in (-165,0,165):
+    for x in (-165,-44,44,165):
         B(x,1,56,18.48,99,15,'3e6572',bevel=.53)
         B(x,1,56,19.8,14,16,'9d443a')
         B(x,1,56,22.44,5,17,'873934')
@@ -499,7 +499,7 @@ def _gallery(k):
             k.face([rim(a,0,49),rim(b,0,49),rim(b,0,65),rim(a,0,65)],'a58961')
             k.face([rim(a,4,63),rim(b,4,63),(x+75*cos(b),94,63),(x+75*cos(a),94,63)],JADE)
         B(x,83,65.4,10,11,5,'e6b16d',bevel=.82)
-    for x in (-165,0,165):
+    for x in (-165,-44,44,165):
         B(x,92,56,20,4,16,'354e60')
         B(x,15,56,20,1.51,16.3,'cfb18e','stone')
     colors=('d79080','e9c478','8ec1b9','ab909b')
@@ -587,7 +587,22 @@ def _veranda(k):
         B(x,106,1,134.64,4,2,DARK)
     B(0,176,-2,87.4,24,4,JADE)
     B(0,175,1,94.8,5,6,WOOD,'wood',.42)
-    for x in (-165,0,165):B(x,106,56,18.48,94,15,'356775',bevel=.53)
+    # Projecting blue upper entrance wraps the veranda's central door.
+    for x in (-165,-44,44,165):B(x,106,56,12,94,15,'306582',bevel=.53)
+    for x in (-44,44):
+        B(x,103,68,15,110,17,'3b799c',bevel=.45)
+        for y in (106,158,206):B(x,y,68,17,4,19,CREAM,bevel=.5)
+    B(0,190,65,100,25,23,'477f9d')
+    B(0,214,65,106,5,30,WHITE,bevel=.5)
+    B(0,210,66,104,3,26,OCHRE)
+    B(0,100,73,105,7,13,WHITE,bevel=.48)
+    for i in range(32):
+        def arch(j,d,z):
+            a=j*pi/32
+            return ((36+d)*cos(a),161+(26+d)*sin(a),z)
+        k.face([arch(i,0,78),arch(i+1,0,78),arch(i+1,4,78),arch(i,4,78)],WHITE)
+        k.face([arch(i,0,78),arch(i,0,49),arch(i+1,0,49),arch(i+1,0,78)],'dcc49f')
+        k.face([arch(i,4,76),arch(i+1,4,76),(40*cos((i+1)*pi/32),193,76),(40*cos(i*pi/32),193,76)],'376888')
     B(175.56,106,31,5.28,94,62,'e89c9c')
     B(0,187,57,356.4,11,15,OCHRE)
     B(0,197,60,356.4,3,17,DARK)
@@ -602,7 +617,7 @@ def _veranda(k):
     B(0,105,65,356.2,1.45,12,'efdfc5','stone',.31)
     B(0,202,70,358,1.44,3,'9ab7b8')
     B(0,206.7,-36,339,.81,177,'bcae97','stone')
-    for x in (-165,0,165):
+    for x in (-165,-44,44,165):
         for h in (106,185):B(x,h,56,20,3.7,16,'275368')
     for x in (-89.76,110.88):
         B(x,125,2,63.36,2,7,CREAM,'stone',.26)
@@ -705,7 +720,14 @@ def _games(k):
 def _stairs(k):
     B=k.box
     k.part('clubStair',3)
-    B(1508.48,1,1045.125,7.92,210,117.75,'526072')
+    B(1508.48,1,1045.125,7.92,210,117.75,'ede2cd')
+    for z in (989,1101):
+        B(1504,9,z,2,200,6,'d6ae77',bevel=.38)
+    for y in (13,101,204):B(1504,y,1045,2,5,117,'769ba4')
+    for y in (125,165):
+        B(1504,y,1045,1.8,33,71,'769ba4')
+        for i in range(10):
+            B(1502,y+2+i*3,1045,3,1.75,67,'f5dfc0',bevel=.21)
     # Lime pilasters, horizontal coping and projecting dripline on the
     # otherwise bare outside return of the stair mural wall.
     for z in (989,1045,1101):

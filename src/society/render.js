@@ -40,11 +40,11 @@ function water(lib,reflection){
       '#include <output_fragment>',`
        if(societyRain>.5){
          vec4 projected=societyVP*vec4(societyPoint,1.);
-         vec2 st=projected.xy/projected.w*.5+.5+reliefNormal.xy*.052;
+         vec2 st=projected.xy/projected.w*.5+.5+reliefNormal.xy*.088;
          float border=smoothstep(0.,.06,min(min(st.x,st.y),min(1.-st.x,1.-st.y)))*step(.001,projected.w);
          float grazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
          vec3 incident=texture2D(societyImage,st).rgb;
-         outgoingLight=mix(outgoingLight,incident,border*societyWet*(.19+.59*grazing));
+         outgoingLight=mix(outgoingLight,incident,border*societyWet*(.09+.58*grazing)*(.25+.75*bed));
        }
        #include <output_fragment>`)
   }

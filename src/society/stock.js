@@ -28,7 +28,7 @@ function geometry(kind){
       for(let i=0;i<p.count;i++){
         const y=p.getY(i)
         p.setX(i,p.getX(i)*(.94+.12*Math.cos(y*13))+.12*y*y)
-        p.setZ(i,p.getZ(i)*(.05+.62*Math.sin(y*Math.PI)**.7)+.16*y+.055*Math.cos(y*29))
+        p.setZ(i,p.getZ(i)*(.04+.58*Math.sin(y*Math.PI)**.69)+.11*y+.085*Math.cos(y*29+p.getX(i)*3))
       }
       g.computeVertexNormals()
     }

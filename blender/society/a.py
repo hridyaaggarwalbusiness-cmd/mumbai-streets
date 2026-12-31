@@ -60,7 +60,7 @@ class Wing:
         pitch = (w-2)/count
         for i in range(count):
             u = x+(i-(count-1)/2)*pitch
-            t = z-3+.9*(i%2)
+            t = z-4.4+1.3*(i%2)
             B(u,25,t,pitch,47,.66,palette[i%len(palette)],'glass')
             B(u-pitch/2,25,t+.5,1.2,47,1.2,WHITE,'metal')
         for s in BOTH:
@@ -89,7 +89,7 @@ class Wing:
         # Pleated cloth inside the reveal. Window glass covers the track.
         self.lod(1)
         tone = self.rand.choice(('e6d5af','a6c6c9','edbe95','c8a197'))
-        setback=7+2.5*cos(self.origin[0]+self.origin[1]+x)
+        setback=9+1.5*cos(self.origin[0]+self.origin[1]+x)
         B(x,24,z-13,w,48,1,'5d514a')
         for i in range(22):
             if abs(i-9)<2.25+1.9*sin(x+self.origin[1]):continue
@@ -259,7 +259,7 @@ class Wing:
                    (-3.76,9.76),(-3.29,8.05),(-2.12,6.88),(-.58,6.62),(.75,7.46),
                    (1,8.47),(.33,9.51)]
             k.path([(x-u,22.65-v,37) for u,v in arm[:0:-1]]+
-                   [(x+u,22.65+v,37) for u,v in arm],.291,'443b32','metal',5)
+                   [(x+u,22.65+v,37) for u,v in arm],.248,'504337','metal',5)
             self.lod(0)
             for s in BOTH:
                 k.rod((x+s,22.65+s*13,37),(x+s,22.65+s*14,37),.47,INK,n=4)
@@ -550,7 +550,31 @@ class Wing:
         k = self.k
         B = k.box
         self.lod(3)
+        # Raised stepped pediment behind the surveyed clock. The recessed
+        # arched niche and the two frame piers project west over the cornice.
         B(0,300,-6,154,39,32,PINK)
+        B(0,337,-36,142,51,43,'cd8390')
+        B(0,349,-12,96,44,7,'61818b')
+        for s in BOTH:
+            B(s*54,348,-5,27,47,37,'d4868f',bevel=.47)
+            B(s*48,349,14,5,45,3,CREAM)
+            B(s*60,347,14,9,49,4,'e7a2a4')
+            B(s*53,388,11,33,7,13,'f8dfbf')
+        for y,w,h,c in [(394,147,6,BLUE),(400,155,3,WHITE),(403,147,4,PINK),(407,126,4,CREAM)]:
+            B(0,y,-8,w,h,51,c,bevel=.47)
+        self.lod(2)
+        for i in range(24):
+            def arc(j,d,z):
+                t=j*pi/24
+                return ((31+d)*cos(t),364+(25+d)*sin(t),z)
+            k.face([arc(i,0,12),arc(i+1,0,12),arc(i+1,4,12),arc(i,4,12)],WHITE)
+            k.face([arc(i,0,12),arc(i,0,-8),arc(i+1,0,-8),arc(i+1,0,12)],'d5b588')
+        for s in BOTH:
+            B(s*33,348,7,4,17,11,WHITE)
+        B(0,349,4,44,5,11,GILT)
+        k.ball(0,367,2,8,11,5,'e3a04e','brass',12)
+        k.rod((0,375,2),(0,382,2),6,GILT,'brass',12,1)
+        self.lod(3)
         B(0,305,11,124,29,3,'7199ab')
         B(0,338,-6,163,7,45,BLUE)
         B(0,345,-6,159,3,44,WHITE)

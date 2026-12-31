@@ -66,16 +66,16 @@ def _mosaic(k):
     k.frame(1318,706)
     # Concentric cut-stone annuli with an inclined outer lip. Give the
     # radial joints a separate material response from the fired paving.
-    k.rod((0,.94,0),(0,1.48,0),135,'994b37','stone',112,132)
-    k.rod((0,1.48,0),(0,1.73,0),132,'ac8364','stone',112)
+    k.rod((0,.94,0),(0,1.48,0),135,'c78460','stone',112,132)
+    k.rod((0,1.48,0),(0,1.73,0),132,'dbad78','stone',112)
     def ring(n,r1,r2,y,palette,joint):
         for i in range(n):
             a,b=tau*i/n+joint,tau*(i+1)/n-joint
             k.face([(r*cos(t),y,r*sin(t)) for r,t in
-                    [(r1,a),(r1,b),(r2,b),(r2,a)]],palette[i%len(palette)],'tile')
+                    [(r1,a),(r1,b),(r2,b),(r2,a)]],palette[i%len(palette)],'paving')
     ring(112,122,131.93,1.82,('fff5df','f8eccc','fbf3db','f9eedc','fdf5e3'),.001)
     ring(112,119,121.96,1.82,('dc9636','d09843'),.0009)
-    k.rod((0,1.73,0),(0,1.92,0),119,'f9d658','tile',112)
+    k.rod((0,1.73,0),(0,1.92,0),119,'f9d658','paving',112)
     for i in range(8):
         ang=i*pi/4+.1
         c=('5287b8','ce5546','fff2dd','569b81')[i%4]
@@ -87,21 +87,9 @@ def _mosaic(k):
         for e,y,color in ((1.7,2.07,'fff2cf'),(.15,2.2,c)):
             for j in range(20):
                 k.face([edge(q,e,s,y) for q,s in
-                       ((j,-1),(j,1),(j+1,1),(j+1,-1))],color,'tile')
+                       ((j,-1),(j,1),(j+1,1),(j+1,-1))],color,'paving')
     for r,y,c in ((11,2.34,CREAM),(8,2.59,'d76441')):
-        k.rod((0,2 if r==11 else 2.34,0),(0,y,0),r,c,'tile',32)
-    k.part('mosaic',0)
-    k.frame(1318,706)
-    # Hairline joints in the inlay, offset across adjacent rows.
-    for j in range(8):
-        a=j*pi/4+.1
-        for i in range(1,19):
-            u=6*i
-            v=15.8*sin(u*pi/114)**.82*(.8+u*.55/114)
-            k.face([(r*cos(a)-t*sin(a),2.238,r*sin(a)+t*cos(a))
-                    for r,t in ((u,-v),(u,v),(u+.13,v),(u+.13,-v))],'b69979','tile')
-
-
+        k.rod((0,2 if r==11 else 2.34,0),(0,y,0),r,c,'paving',32)
 def _scooter(k):
     """Sakharam. Pressed wheel rims, curved legshield and scuttle, single
     trailing fork, rolled saddle piping and hand-formed steel side pods."""
@@ -815,4 +803,3 @@ def _mural(k):
         patch(INK,(x-4.5,y),(x-4,y+4),(x,y+5),(x+4,y+4),(x+4.5,y))
     stroke(INK,1.43,(28,138),(23,143))
     stroke(INK,1.1,*[(20+4.8*cos(j*tau/16),146+4.7*sin(j*tau/16)) for j in range(17)])
-

@@ -1,10 +1,14 @@
 """Repeatable production-canvas survey of the 20 review angles and weather.
 Start a server on port 4221 with dist as its root.
 """
-import argparse, base64, json, time
+import os, argparse, base64, json, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+def browser(w):
+    mesa=os.getenv('SOCIETY_MESA')=='1'
+    flags=['--use-gl=angle','--use-angle=gl','--enable-webgl','--ignore-gpu-blocklist'] if mesa else ['--enable-unsafe-swiftshader','--use-angle=swiftshader']
+    return w.chromium.launch(headless=not mesa,executable_path='/usr/bin/chromium',args=flags+['--disable-dev-shm-usage'])
 def view(x,y,z,yaw,tilt,zoom=1.53):
     return dict(eye=[x,y,z],yaw=yaw,pitch=tilt,zoom=zoom)
 
@@ -39,7 +43,7 @@ if __name__=='__main__':
     out.mkdir(exist_ok=True,parents=True)
     errors=[]
     with sync_playwright() as w:
-        b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+        b=browser(w)
         p=b.new_page(viewport={'width':args.width,'height':round(args.width*9/16)})
         def error(e):
             errors.append(str(e));print('FAIL',e,flush=True)

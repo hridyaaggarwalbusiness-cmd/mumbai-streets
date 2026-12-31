@@ -47,6 +47,8 @@ uniform vec2 px;
 uniform float knee;
 vec3 extractLight(vec2 uv){
   vec3 c=texture2D(sceneColor,uv).rgb;
+  // A non-finite edge sample must never spread through the entire bloom kernel.
+  if(!all(lessThan(abs(c),vec3(65000.))))return vec3(0.);
   float peak=max(c.r,max(c.g,c.b));
   float excess=max(0.,peak-knee*.55);
   float soft=excess*excess/(excess+knee*.45);

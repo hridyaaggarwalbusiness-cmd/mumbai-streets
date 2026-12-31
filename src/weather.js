@@ -175,7 +175,7 @@ function makeWeather() {
     hemi.groundColor.set(fog?0xacaeb2:night?0x916444:0xcdae91);
     hemi.intensity=fog?1.25:night?.59:1.15;
     sun.color.set(fog?0xffedd2:night?0x99c4ff:0xffd099);
-    sun.intensity=fog?.48:night?.24:2.9;
+    sun.intensity=fog?.29:night?.31:2.9;
     for(const m of materials)m.envMapIntensity=night?.048:fog?.44:1;
     for(const m of lamps)m.emissiveIntensity=value===7?1:32;
     for(const m of tails)m.emissiveIntensity=value===7?1:value===8?43:47;

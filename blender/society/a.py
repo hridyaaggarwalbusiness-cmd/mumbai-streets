@@ -225,7 +225,9 @@ class Wing:
         self.lod(0)
         for j in range(-3,4):
             x = j*17.4
-            k.rod((x,-.54,41.1),(x,-.54,42.55),1.42,'d8b279','plaster',8)
+            k.rod((x,-.54,41.1),(x,-.54,42.55),1.18,'d8b279','plaster',8)
+            for i in range(6):
+                k.ball(x+2.25*cos(i*pi/3),-.54+1.9*sin(i*pi/3),42,1.37,.94,.91,'fff1cf','plaster',6)
             for s in BOTH:
                 k.path([(x+s*(4.4+3*cos(t*.57)), -.56+s*2.44*sin(t*.57),41.57)
                         for t in range(10)],.52,WHITE,'plaster',5)
@@ -243,7 +245,7 @@ class Wing:
         self.lod(1)
         for s in BOTH:
             for j in range(6):
-                B(73*s,7,2+j*6,.96,29,.96,INK,'metal')
+                B(73*s,7,2+j*6,.7,29,.7,INK,'metal')
             B(s*71,7,37,4.5,3,4,'ceb898')
         # Wrought S-scrolls with the spirals turning back into the central stem.
         for i in range(12):
@@ -253,7 +255,7 @@ class Wing:
                    (-3.76,9.76),(-3.29,8.05),(-2.12,6.88),(-.58,6.62),(.75,7.46),
                    (1,8.47),(.33,9.51)]
             k.path([(x-u,22.65-v,37) for u,v in arm[:0:-1]]+
-                   [(x+u,22.65+v,37) for u,v in arm],.435,INK,'metal',4)
+                   [(x+u,22.65+v,37) for u,v in arm],.291,'443b32','metal',5)
             self.lod(0)
             for s in BOTH:
                 k.rod((x+s,22.65+s*13,37),(x+s,22.65+s*14,37),.47,INK,n=4)
@@ -298,11 +300,11 @@ class Wing:
             self.lod(1)
             for d in BOTH:
                 B(55+10*d,1,41.8,1,10,4,'6b6556','metal')
-            B(55,-4.25,44,31,20.5,2.1,'598599','metal',.35)
-            B(55,-3,45.2,29,18,.65,'fff4da','metal')
+            B(55,-6.25,44,27,17.5,2.1,'598599','metal',.35)
+            B(55,-5.3,45.2,25,16,.65,'fff4da','metal')
             for txt,y,w,h,c in [('BHIDE',11,25,6,'ac412f'),('TUITION CLASSES',5.3,27,4,'213e55'),
                                 ('भिडे क्लासेस',.3,26,5,'a94429')]:
-                k.sign(txt,55,y,45.73,w,h,'fff4da',c)
+                k.sign(txt,55,y*.88-2.4,45.73,w*.88,h*.89,'fff4da',c)
         elif side > 0 and level == 2:
             self.lod(1)
             for j in range(16):
@@ -513,7 +515,7 @@ class Wing:
             for j in range(3):
                 x = (i-2.5)*20
                 y = 16+j*20
-                B(x,y-9.5,8,19,19,6,('698d94','7a999b','77989e','638590')[(i+level+j)%4],'glass')
+                B(x,y-9.5,8,19,19,6,('698d94','7a999b','77989e','638590')[(i+level+j)%4],'vitreous')
         for j in range(-3,4):
             B(j*20,5,10.8,2,62,4,WHITE)
         for i in range(4):
@@ -692,4 +694,3 @@ class Wing:
             k.rod((x-2,315,-5),(x+2,315,-5),1.5,'a5a6a1')
             for z in (-38,-66,-94):
                 B(x,306,z,5,2.25,3,'b7aea1','stone')
-

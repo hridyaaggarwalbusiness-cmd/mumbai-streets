@@ -18,12 +18,13 @@ function geometry(kind){
     g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.5,-.48,.44,-.05,0,.57,.05,.46,.37,-.05,.15,1,.5],3))
     g.setIndex([0,2,1,0,3,2,2,4,1,3,4,2]);g.computeVertexNormals()
   }else{
-    g=new T.BoxGeometry(1,1,1,1,kind==='packet'?4:1,1).translate(0,.5,0)
+    g=new T.BoxGeometry(1,1,1,1,kind==='packet'?8:1,1).translate(0,.5,0)
     if(kind==='packet'){
       const p=g.attributes.position
       for(let i=0;i<p.count;i++){
         const y=p.getY(i)
-        p.setZ(i,p.getZ(i)*(.12+.88*Math.sin(y*Math.PI))+.08*y)
+        p.setX(i,p.getX(i)*(.94+.12*Math.cos(y*13))+.12*y*y)
+        p.setZ(i,p.getZ(i)*(.08+.97*Math.sin(y*Math.PI)**.64)+.16*y+.055*Math.cos(y*29))
       }
       g.computeVertexNormals()
     }
@@ -80,6 +81,7 @@ export function stock({instances,signs},lib,register){
       c.textAlign='center';c.textBaseline='middle'
       c.save();c.translate(u+width/2,v+height*.54)
       c.scale(width*.93/Math.max(1,c.measureText(label).width),1)
+      if(id==='store'&&h>15){c.strokeStyle='#e3d996';c.lineWidth=height*.064;c.strokeText(label,0,0)}
       c.fillText(label,0,0);c.restore()
       spot.drawn=true
     }

@@ -261,6 +261,16 @@ def grounds(k,rng):
     k.shape(verts,faces,'ffffff','soil',smooth=True)
     k.parts[(*k.key,'soil',0)][2][-16*len(faces):]=[
         c for face in faces for idx in face for c in colors[idx]]
+    k.part('garden',1)
+    # Patchier gradients and a dense, irregular ground layer under the fruit trees.
+    grass=Random(739)
+    for i in range(1350):
+        x,z=grass.uniform(-177,207),grass.uniform(193,1325)
+        if 405<z<497 or x<37 and z<405:continue
+        h=grass.uniform(2,8.1)
+        a=grass.random()*tau
+        for j in range(3):
+            k.instance('grass',x+j*sin(a),.7,z+j*cos(a),h*.45,h*(1-.12*j),h*.62,grass.choice(FRONDS),'leaf',a+j*2)
     # Cut stone slabs. The sweep from the fourteenth paver to the stairs
     # is a quarter-circle made of six individual wedge-shaped blocks.
     k.part('garden',2)
@@ -418,7 +428,7 @@ def palm(k,rng,x,z,h,r):
     for j in range(15):
         k.part(part,3 if j<9 else 2)
         t=a+j*2.4
-        length=r*rng.uniform(.83,1.17)
+        length=r*rng.uniform(1.04,1.38)
         drop=.5+(j%5)*.245
         def p(f,s=0,d=0):
             return (u+length*f*cos(t)-s*sin(t),y+length*f*(.95-drop*f)-d,
@@ -428,7 +438,7 @@ def palm(k,rng,x,z,h,r):
             q=i/8
             k.face([p(q,-1),p(q,1),p(q+.125,.6),p(q+.125,-.6)],color,'leaf')
             for s in SIDES:
-                span=s*(1-q)*rng.uniform(7.5,12.2)
+                span=s*(1-q)*rng.uniform(9.1,15.8)
                 f=q+rng.uniform(.08,.19)
                 d=rng.uniform(2,5)
                 k.face([p(q),p(f,span,d),p(q+.125)][::s],color,'leaf')
@@ -513,7 +523,7 @@ def canopy(k,rng,x,z,s,tall=0):
             q=i*2.4+t
             m=spread*rng.uniform(.05,.32)
             dy=spread*rng.uniform(-.26,.31)
-            d=spread*(.62 if i<4 else .46 if i<8 else .31)
+            d=spread*(.52 if i<4 else .38 if i<8 else .275)
             # First spray fills the dark, sheltered heart of each fork.
             if not i:
                 m,q=spread*.34, t+pi

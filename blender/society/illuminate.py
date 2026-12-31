@@ -48,7 +48,7 @@ for j in range(H):
             if tree.ray_cast(p,delta,max(.01,d-.31))[0] is not None: continue
             strength=(1-(d/6.6)**2)**2*delta.z/(d+.1)
             warm+=strength*yellow;cool+=strength*blue
-        buf[j,i,:]=(max(.15,1-ao/N),min(1,warm),min(1,cool),min(1,bounce/N))
+        buf[j,i,:]=(max(.15,1-ao/N),min(1,warm),min(1,cool),min(1,.5+.5*bounce/N))
 img=bpy.data.images.new('Diffuse visibility',width=W,height=H,alpha=True)
 img.colorspace_settings.name='Non-Color'
 img.alpha_mode='CHANNEL_PACKED'

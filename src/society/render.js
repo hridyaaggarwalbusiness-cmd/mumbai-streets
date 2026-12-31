@@ -15,15 +15,15 @@ function frond(){
   c.translate(256,256)
   let seed=30519
   function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-  for(let i=0;i<17;i++){
-    c.rotate(Math.PI*2/17)
+  for(let i=0;i<14;i++){
+    c.rotate(Math.PI*2/14)
     const length=165+71*rng()
     c.strokeStyle='#fff';c.lineWidth=5
     c.beginPath();c.moveTo(0,0);c.lineTo(length,0);c.stroke()
     for(let j=0;j<19;j++){
       c.save();c.translate(length*(.06+j*.049),0)
       c.rotate((j%2===0?1:-1)*(.42+.81*rng()))
-      c.scale(.67+rng()*.52,.68+rng()*.62)
+      c.scale(.61+rng()*.52,.41+rng()*.60)
       c.fillStyle='white';c.beginPath();c.moveTo(0,0)
       c.quadraticCurveTo(17,18,44,1);c.quadraticCurveTo(19,-18,0,0);c.fill();c.restore()
     }
@@ -44,7 +44,7 @@ function water(lib,reflection){
          float border=smoothstep(0.,.06,min(min(st.x,st.y),min(1.-st.x,1.-st.y)))*step(.001,projected.w);
          float grazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
          vec3 incident=texture2D(societyImage,st).rgb;
-         outgoingLight=mix(outgoingLight,incident,border*societyWet*(.26+.62*grazing));
+         outgoingLight=mix(outgoingLight,incident,border*societyWet*(.19+.59*grazing));
        }
        #include <output_fragment>`)
   }
@@ -147,7 +147,7 @@ export function society(scene,renderer,camera,site,reflection){
     ground=water(lib,reflection)
     for(const family of ['leaf','canopy']){
     const leaves=lib.get(family),previous=leaves.onBeforeCompile
-    if(family==='canopy'){leaves.alphaMap=frond();leaves.alphaTest=.46}
+    if(family==='canopy'){leaves.alphaMap=frond();leaves.alphaTest=.63}
     leaves.onBeforeCompile=s=>{
       previous(s)
       s.vertexShader='uniform float societyTime,societyRain;\n'+s.vertexShader.replace('#include <begin_vertex>',`

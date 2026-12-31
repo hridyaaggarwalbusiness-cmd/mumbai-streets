@@ -229,7 +229,7 @@ class Wing:
                 x, y = (i-2.5)*20, 16+20*j
                 c = self.seed.choice(('649292','69868e','81a6a8','74909b'))
                 self.level(3)
-                b(x, y-10, 8.5, 20, 20.1, 5, c, 'glass')
+                b(x, y-10, 8.5, 20, 20.1, 5, c, 'vitreous')
                 if floor == 1:
                     self.level(1)
                     for p in range(8):
@@ -561,4 +561,3 @@ class Wing:
         k.rod((x,333,-62),(x,336,-62),1.8,ASH)
         k.path([(x,330,-78),(x,307,-78),(x+5,307,-78),(x+10,307,-95),
                 (x+28,307,-95)],.31,INK)
-

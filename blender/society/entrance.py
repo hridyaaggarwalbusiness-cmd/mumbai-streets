@@ -79,15 +79,15 @@ def _arch(k):
                     a=t+v/131
                     return s*(97+u)*cos(a),98+(131.5+u)*sin(a),f*h
                 curl=[]
-                for i in range(26):
-                    q=i/25
+                for i in range(41):
+                    q=i/40
                     a=2*pi*q*1.13+.41
                     r=1+7*q
                     curl.append(p(bend*r*cos(a),r*sin(a)))
                 curl.extend([p(bend*5,10),p(bend*8,16)])
-                k.path(curl,1.1,JADE,n=5)
+                k.path(curl,.91,JADE,n=7)
                 level(1)
-                for u,v,c in ((-8,9,RED),(7,-10,JADE),(3,-11,JADE)):
+                for u,v,c in ((-8,9,RED),(7,-10,RED),(3,-11,JADE)):
                     k.face([p(bend*u,v-4,5.1),p(bend*(u+2.2),v,5.1),
                             p(bend*u,v+4,5.1),p(bend*(u-2.2),v,5.1)][::s*f],c,'metal')
                 level(2)
@@ -101,10 +101,15 @@ def _arch(k):
     for f in (-1,1):
         level(2)
         k.rod((0,243.7,f*4.4),(0,243.7,f*5.3),4.5,GOLD,'brass',20)
-        for txt,y,w,h,fg in [('गोकुलधाम को. ऑप. ह. सोसायटी',223.5,85,11.8,'b6311e'),
+        for txt,y,w,h,fg in [('गोकुलधाम को. ऑप. ह. सोसायटी',224.5,95,14.5,'a52d18'),
                              ('POWDER GALLI, NEAR FILM STUDIO',214.9,65,5.2,INK),
                              ('MUMBAI - 400020',209.5,42,5,INK)]:
-            k.sign(txt,0,y,f*4.84,w,h,IVORY,fg,0 if f>0 else pi)
+            if y>220:
+                for j,word in enumerate(txt.split(' ')):
+                    u=[-32,-7,5,16,34][j]
+                    k.sign(word,u*f,y-u*u*.004,f*5.2,[31,16,9,11,25][j],h,IVORY,fg,0 if f>0 else pi)
+            else:k.sign(txt,0,y,f*4.84,w,h,IVORY,fg,0 if f>0 else pi)
+        k.path([(i*2,249-.039*(i*2)**2,f*4.86) for i in range(-8,9)],.65,JADE,n=6)
         level(1)
         for j in range(12):
             a=j*pi/6
@@ -308,12 +313,12 @@ def _stock(k):
     def pack(x,y,z,w,h,kind):
         liquid=kind in ('bottle','jar')
         col=rng.choice(colors)
-        k.instance(kind,x,y,z,w,h,w if liquid else w*.52,col,'bottle' if liquid else 'fabric',rng.uniform(-.11,.11))
+        k.instance(kind,x,y,z,w,h,w if liquid else w*.52,col,'bottle' if liquid else 'fabric',rng.uniform(-.21,.21))
         if liquid:
             k.instance('can',x,y+h*.91,z,w*(.42 if kind=='bottle' else .94),h*.11,w*(.42 if kind=='bottle' else .94),rng.choice([RED,STEEL,WHITE,JADE]))
         k.instance('can' if liquid else 'box',x,y+h*.28,z,w*1.02,h*.39,w*1.02 if liquid else w*.55,col,'metal')
-        if rng.random()<.46:
-            k.sign(rng.choice(('NIMBU','TEJ','MIRCHI','BELA','LASSI')),x,y+h*.49,z+w*(.53 if liquid else .32),w*.85,h*.18,col,IVORY)
+        if rng.random()<.78:
+            k.sign(rng.choice(('NIMBU','TEJ','MIRCHI','BELA','LASSI','SURAJ','TARA','JAL')),x,y+h*.49,z+w*(.53 if liquid else .32),w*.85,h*.18,col,IVORY)
     _shop(k,1)
     for x,w in [(-63,101),(81,67)]:
         for i in range(int((w-4)/4.4)):
@@ -325,7 +330,7 @@ def _stock(k):
         for b in range(6):pack(73+b*6.7,14+a*12,-97,4,10,'bottle')
     for j in (-105,-85,-62,52,75,99):
         B(j,61,-5,.48,25,.48,INK,'metal')
-        for i in range(4):pack(j,55+i*7.1,-4,8.6,8.8,'packet')
+        for i in range(4):pack(j+rng.uniform(-1.2,1.2),55+i*7.1,-4,8.4,rng.uniform(8.8,10.2),'packet')
     for x,z,r,w in [(462,1508,pi/2,184),(586,1376,0,68),(586,1640,pi,68)]:
         _shop(k,1)
         if x!=462:k.frame(x,z,r)

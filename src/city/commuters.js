@@ -275,7 +275,7 @@ export function commuters(plan, cars, peds, birds, cow, green) {
     }
     return true;
   }
-  function step(p, player, dt, time) {
+  function step(p, player, dt, time, parked=null) {
     if (p.edge !== current) {
       current = p.edge;
       const e = plan.edges[p.edge];
@@ -389,7 +389,8 @@ export function commuters(plan, cars, peds, birds, cow, green) {
         const free = forward - half - length * cos - breadth * sin;
         gap = Math.min(gap, free - 1.25);
       }
-      avoid(player, player.h, 1.24, 0.7);
+      avoid(player, player.h, parked?.36:1.24, parked?.28:.7);
+      if(parked)avoid(parked,parked.heading,1.24,.7);
       for (const other of cars) {
         if (other === u || !other.active) continue;
         const q = other.g.position;
@@ -564,6 +565,7 @@ export function commuters(plan, cars, peds, birds, cow, green) {
     }
   }
   return {
+    vehicles:cars,
     step,
     draw,
     proximity,

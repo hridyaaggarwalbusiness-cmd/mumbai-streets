@@ -227,5 +227,9 @@ function makeLedger(S) {
     localStorage.removeItem(key+".probe");
   }catch{persistent=false;}
   if(typeof window!=="undefined")window.addEventListener("pagehide",()=>{if(changed)save();});
-  return {data:d,tick,pay,prepare,cancel,action,unlock,station,price,get persistent(){return persistent;}};
+  function spend(n){
+    if(!Number.isSafeInteger(n)||n<=0||n>d.savings)return false;
+    d.expenses+=n;d.savings-=n;calculate();save();return true;
+  }
+  return {data:d,tick,spend,pay,prepare,cancel,action,unlock,station,price,get persistent(){return persistent;}};
 }

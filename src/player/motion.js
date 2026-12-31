@@ -1,0 +1,434 @@
+import {
+  AnimationClip,
+  AnimationMixer,
+  QuaternionKeyframeTrack,
+  VectorKeyframeTrack,
+  AdditiveAnimationBlendMode,
+  Quaternion,
+  Vector3,
+  MathUtils,
+} from "three";
+import data from "../../blender/player/motion/clips.json" with { type: "json" };
+
+const V = (...a) => new Vector3(...a),
+  Q = () => new Quaternion(),
+  { clamp, lerp, smoothstep } = MathUtils;
+const X = V(1, 0, 0),
+  Y = V(0, 1, 0),
+  Z = V(0, 0, 1),
+  tau = Math.PI * 2;
+let library;
+function cycles() {
+  if (library) return library;
+  library = {};
+  for (const [name, rows] of Object.entries(data.clips)) {
+    const n = rows.length,
+      times = Array.from({ length: n + 1 }, (_, i) => i / n);
+    let k = 0;
+    let tracks = data.joints.map((joint, i) => {
+      const fixed = joint.includes("Finger"),
+        offset = fixed ? i * 4 : k++ * 4;
+      const values = (fixed ? [0] : times).flatMap((t, j) =>
+        Q()
+          .fromArray(rows[j % n], j % n === 0 ? i * 4 : offset)
+          .normalize()
+          .toArray(),
+      );
+      return new QuaternionKeyframeTrack(
+        "Bip01_" + joint + ".quaternion",
+        fixed ? [0] : times,
+        values,
+      );
+    });
+    library[name] = new AnimationClip(name, 1, tracks);
+  }
+  // Breathing and secondary motion continue independently of locomotion phase.
+  const t = Array.from({ length: 17 }, (_, i) => i / 16);
+  library.breath = new AnimationClip(
+    "breath",
+    1,
+    [
+      new QuaternionKeyframeTrack(
+        "Bip01_Spine2.quaternion",
+        t,
+        t.flatMap((x) =>
+          Q()
+            .setFromAxisAngle(Z, 0.015 * Math.sin(x * tau))
+            .toArray(),
+        ),
+      ),
+    ],
+    AdditiveAnimationBlendMode,
+  );
+  return library;
+}
+const point = (b) => V().setFromMatrixPosition(b.matrixWorld);
+const rot = (b) =>
+  Q().setFromRotationMatrix(
+    b.matrixWorld.clone().extractRotation(b.matrixWorld),
+  );
+function rotate(b, q) {
+  const parent = rot(b.parent);
+  b.quaternion.premultiply(
+    parent.clone().invert().multiply(q).multiply(parent),
+  );
+  b.updateWorldMatrix(false, false);
+}
+function solve([a, b, c], target, pole, amount = 1, orient) {
+  if (amount < 0.001) return;
+  const A = point(a),
+    B = point(b),
+    C = point(c);
+  const u = B.clone().sub(A),
+    v = C.clone().sub(B),
+    l = u.length(),
+    m = v.length();
+  const dir = C.clone().lerp(target, amount).sub(A),
+    d = clamp(dir.length(), Math.abs(l - m) + 0.001, l + m - 0.0003);
+  dir.normalize();
+  const h = (l * l - m * m + d * d) / (2 * d);
+  pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+  const upper = dir
+    .clone()
+    .multiplyScalar(h)
+    .addScaledVector(pole, Math.sqrt(Math.max(0, l * l - h * h)));
+  const qa = Q().setFromUnitVectors(u.normalize(), upper.clone().normalize());
+  rotate(a, qa);
+  b.updateWorldMatrix(false, false);
+  rotate(
+    b,
+    Q().setFromUnitVectors(
+      v.applyQuaternion(qa).normalize(),
+      dir.multiplyScalar(d).sub(upper).normalize(),
+    ),
+  );
+  c.updateWorldMatrix(false, false);
+  if (orient) c.quaternion.copy(rot(b).invert().multiply(orient));
+}
+export function motion(root, clips = []) {
+  const bone = (n) => root.getObjectByName("Bip01_" + n),
+    hip = bone("Pelvis"),
+    head = bone("Head");
+  if (!hip || !head) return Object.assign(() => [], { dispose() {} });
+  const mixer = new AnimationMixer(root),
+    actions = {};
+  for (const [k, c] of Object.entries(cycles()))
+    actions[k] = mixer.clipAction(c).play();
+  const nodes = data.joints.map(bone).filter(Boolean),
+    blinks = [];
+  root.traverse((o) => {
+    const i = o.morphTargetDictionary?.AU_45_Blink;
+    if (i != null) blinks.push([o, i]);
+  });
+  root.updateWorldMatrix(true, true);
+  const legs = ["L", "R"].map((side, i) => {
+    const chain = (...keys) => keys.map((n) => bone(side + "_" + n));
+    const leg = chain("Thigh", "Calf", "Foot");
+    return {
+      side,
+      s: i ? -1 : 1,
+      leg,
+      arm: chain("UpperArm", "Forearm", "Hand"),
+      rest: rot(root).invert().multiply(rot(leg[2])),
+      lock: null,
+      planted: false,
+    };
+  });
+  const home = hip.position.clone(),
+    headScale = head.scale.clone();
+  let landAge = 1,
+    time = 0,
+    phase = 0.26,
+    air = 0,
+    fall = 0,
+    impact = 0,
+    yaw = 0,
+    pitch = 0,
+    turn = 0,
+    speed = 0,
+    front = 1,
+    sideways = 0,
+    low = 0,
+    wasGround = true,
+    prevSpeed = 0,
+    accel = 0,
+    blink = 2.4;
+  const update = (dt, s = {}) => {
+    const events = [];
+    dt = clamp(dt, 0, 0.1);
+    time += dt;
+    const damp = (a, b, k = 12) => MathUtils.damp(a, b, k, dt);
+    const seat = s.seat || 0,
+      drive = s.drive || 0,
+      reach = s.reach || 0,
+      grounded = s.grounded !== false,
+      landed = grounded && !wasGround;
+    const raw = Math.abs(s.speed || 0),
+      norm = Math.hypot(s.forward || 0, s.right || 0);
+    speed = damp(speed, raw, 17);
+    accel = damp(
+      accel,
+      clamp((raw - prevSpeed) / Math.max(0.01, dt), -8, 8),
+      7,
+    );
+    prevSpeed = raw;
+    if (norm > 0.03) {
+      front = damp(front, (s.forward || 0) / norm);
+      sideways = damp(sideways, (s.right || 0) / norm);
+    }
+    turn = damp(turn, clamp(s.turn || 0, -4, 4));
+    low = damp(low, Number(s.crouch || 0));
+    yaw = damp(yaw, clamp(s.lookYaw || 0, -1.15, 1.15), 8);
+    pitch = damp(pitch, clamp(s.lookPitch || 0, -0.7, 0.7), 8);
+    air = damp(air, +!grounded, grounded ? 24 : 14);
+    if (!grounded) fall = Math.max(fall, -(s.vy || 0));
+    landAge = landed ? 0 : landAge + dt;
+    if (landed) {
+      impact = clamp(fall / 6, 0.2, 1);
+      fall = 0;
+    }
+    wasGround = grounded;
+    impact = damp(impact, 0, 8);
+    const moving = smoothstep(speed, 0.015, 0.55),
+      pivot = (1 - moving) * smoothstep(Math.abs(turn), 0.2, 1.3);
+    const gait = (moving + pivot) * (1 - seat),
+      run = smoothstep(speed, 1.65, 3.2),
+      sprint = smoothstep(speed, 3.5, 5.6),
+      walk = smoothstep(speed, 0.75, 1.48);
+    const hz =
+      lerp(0.62 + speed * 0.26, 1.31 + 0.17 * (speed - 2.8), run) +
+      0.33 * Math.abs(sideways);
+    const step = dt * hz * (1 - seat) * (moving + pivot) * (1 - 0.65 * air);
+    phase = (phase + step) % 1;
+    const weights = {
+      jump: 0,
+      idle: 1 - gait,
+      slow: gait * (1 - walk),
+      walk: gait * walk * (1 - run),
+      run: gait * run * (1 - sprint),
+      sprint: gait * sprint,
+      breath: 0.7,
+    };
+    // Airborne branch tracks physical vertical velocity, then completes
+    // the measured recovery after terrain contact.
+    const jumpFrame = grounded
+      ? 180 + Math.min(45, landAge * 120)
+      : clamp(152 - 5.3 * (s.vy || 0), 119, 179);
+    const jumpWeight =
+      Math.max(air, 1 - smoothstep(landAge, 0.12, 0.38)) * (1 - seat);
+    for (const k of ["idle", "slow", "walk", "run", "sprint"])
+      weights[k] *= 1 - jumpWeight;
+    weights.jump = jumpWeight;
+    update.state =
+      seat > 0.99
+        ? drive
+          ? "seated/driving"
+          : "seated"
+        : seat > 0
+          ? "boarding"
+          : !grounded
+            ? s.vy > 0
+              ? "air/rise"
+              : "air/fall"
+            : landAge < 0.28
+              ? "ground/land"
+              : pivot > 0.25
+                ? "ground/pivot"
+                : gait < 0.05
+                  ? "ground/idle"
+                  : front < -0.45
+                    ? "ground/backward"
+                    : Math.abs(sideways) > 0.72
+                      ? "ground/strafe"
+                      : sprint > 0.5
+                        ? "ground/sprint"
+                        : run > 0.5
+                          ? "ground/run"
+                          : "ground/walk";
+    let bob = 0,
+      sway = 0;
+    for (const [name, action] of Object.entries(actions)) {
+      const t =
+        name === "jump"
+          ? (jumpFrame - 102) / 128
+          : name === "idle"
+            ? (time / 3.4) % 1
+            : name === "breath"
+              ? (time / 4.2) % 1
+              : phase;
+      action.time = t;
+      action.setEffectiveWeight(weights[name]);
+      if (name === "breath") continue;
+      const rows = data.clips[name],
+        f = t * rows.length,
+        i = Math.floor(f);
+      const sample = (k) =>
+        (weights[name] *
+          lerp(rows[i].at(k), rows[(i + 1) % rows.length].at(k), f - i)) /
+        1000;
+      sway += sample(-2);
+      bob += sample(-1);
+    }
+    // Keep the mixer's canonical pose separate from post-mix IK corrections.
+    for (const n of nodes)
+      if (n.userData.motionBase) n.quaternion.copy(n.userData.motionBase);
+    mixer.update(0);
+    for (const n of nodes) (n.userData.motionBase ??= Q()).copy(n.quaternion);
+    root.updateWorldMatrix(true, false);
+    hip.parent.updateWorldMatrix(true, false);
+    const world = rot(root),
+      axis = (a) => a.clone().applyQuaternion(world),
+      toWorld = (p) => p.applyMatrix4(root.matrixWorld);
+    const add = (n, a, r) => rotate(n, Q().setFromAxisAngle(axis(a), r));
+    const origin = point(root),
+      stand = 1 - seat;
+    const hipShift = V(
+      sway + Math.sin(time * 0.94) * 0.016 * (1 - moving) * stand,
+      bob - 0.17 * low * stand - 0.028 * impact - 0.297 * seat,
+      -0.09 * low * stand,
+    );
+    const place = () => {
+      hip.position
+        .copy(home)
+        .add(
+          hipShift
+            .clone()
+            .applyQuaternion(world)
+            .applyQuaternion(rot(hip.parent).invert())
+            .divideScalar(hip.parent.getWorldScale(V()).x),
+        );
+      hip.updateWorldMatrix(false, true);
+    };
+    place();
+    const duty = Math.min(
+        lerp(0.49, 0.26, run),
+        (0.605 * hz) / Math.max(0.1, raw),
+      ),
+      stride = Math.min(0.605, (raw / hz) * duty);
+    let correction = 0;
+    for (const f of legs) {
+      const { s: sign, side } = f,
+        p = (phase + (sign < 0 ? 0.5 : 0)) % 1;
+      const swing = clamp((p - duty) / (1 - duty), 0, 1),
+        lift = Math.sin(swing * Math.PI);
+      const reachZ =
+        p < duty ? 0.5 - p / duty : smoothstep(swing, 0.09, 0.94) - 0.5;
+      const lateral = -sideways * stride * reachZ;
+      const target = V(
+        sign * Math.max(0.065, 0.119 - 0.042 * moving + sign * lateral),
+        0.102 + lift * gait * (0.095 + 0.24 * run),
+        front * stride * reachZ + 0.024 * sign * (1 - moving),
+      );
+      target.z += pivot * sign * turn * reachZ * 0.085;
+      const ankle = toWorld(target);
+      const planted = grounded && seat < 0.02 && (p < duty || gait < 0.02);
+      if (!planted) f.lock = null;
+      const pedal = s["foot" + side];
+      const floor = pedal
+        ? origin.y
+        : (s.ground?.(ankle.x, ankle.z) ?? origin.y);
+      ankle.y += clamp(floor - origin.y, -0.25, 0.3) * stand;
+      if (planted) {
+        if (!f.lock || f.lock.distanceTo(ankle) > 0.17) f.lock = ankle.clone();
+        ankle.copy(f.lock);
+        if ((!f.planted && gait > 0.15) || landed)
+          events.push({
+            side,
+            x: ankle.x,
+            y: floor,
+            z: ankle.z,
+            landing: landed,
+            strength: landed ? impact : clamp(0.28 + speed * 0.14, 0.22, 1),
+          });
+      }
+      f.planted = planted;
+      const airborne = point(f.leg[2]);
+      airborne.y = Math.max(airborne.y, origin.y + 0.115);
+      ankle.lerp(airborne, air);
+      const sit = pedal
+        ? V().copy(pedal).addScaledVector(Y, 0.102)
+        : toWorld(V(0.14 * sign, 0.102, 0.39));
+      const entry = pedal
+        ? 1
+        : smoothstep(seat, sign > 0 ? 0 : 0.24, sign > 0 ? 0.76 : 1);
+      ankle.lerp(sit, entry);
+      ankle.y += Math.sin(entry * Math.PI) * 0.15;
+      f.goal = ankle;
+      f.orientation = world
+        .clone()
+        .multiply(
+          Q().setFromAxisAngle(
+            X,
+            lift *
+              gait *
+              (0.26 + 0.63 * run) *
+              (1 - smoothstep(swing, 0.42, 0.88)) +
+              0.22 * air,
+          ),
+        )
+        .multiply(f.rest);
+      const d = point(f.leg[0]).sub(ankle);
+      if (grounded && !pedal)
+        correction = Math.min(
+          correction,
+          Math.sqrt(Math.max(0, 0.774 ** 2 - d.x * d.x - d.z * d.z)) - d.y,
+        );
+    }
+    hipShift.y += Math.max(-0.115, correction) * stand;
+    place();
+    const spine = bone("Spine2");
+    add(
+      spine,
+      X,
+      0.46 * low +
+        0.22 * impact +
+        0.019 * accel +
+        0.16 * seat +
+        0.32 * Math.sin(Math.PI * seat),
+    );
+    add(spine, Z, turn * (0.023 + 0.036 * run));
+    add(spine, Y, -0.2 * yaw - 0.075 * turn);
+    spine.updateWorldMatrix(false, true);
+    for (const f of legs) {
+      solve(f.leg, f.goal, axis(V(0.12 * f.s, 0, 1)), 1, f.orientation);
+      const hand = s["hand" + f.side];
+      const amount = hand ? Math.max(reach, drive, seat) : seat;
+      if (hand && amount > 0.001) {
+        const wrist = V().copy(hand).addScaledVector(axis(Z), -0.069);
+        solve(f.arm, wrist, axis(V(f.s * 0.56, -1, -0.35)), amount);
+        continue;
+      }
+      if (amount)
+        solve(
+          f.arm,
+          hand || toWorld(V(0.16 * f.s, 0.7, 0.32)),
+          axis(V(f.s * 0.5, -1, -0.6)),
+          amount,
+        );
+    }
+    add(
+      head,
+      Y,
+      -0.72 * yaw - 0.06 * turn + 0.12 * Math.sin(0.8 * time) * (1 - moving),
+    );
+    add(
+      head,
+      X,
+      -pitch - 0.33 * low - 0.01 * accel + 0.025 * Math.sin(2 * time),
+    );
+    head.scale.copy(headScale).multiplyScalar(s.first ? 0.001 : 1);
+    if (time > blink + 0.2) blink = time + 2.6 + 1.25 * Math.sin(time * 2.68);
+    for (const [mesh, i] of blinks)
+      mesh.morphTargetInfluences[i] =
+        Math.sin(Math.PI * clamp((time - blink) / 0.19, 0, 1)) ** 2;
+    return events;
+  };
+  update.dispose = () => {
+    mixer.stopAllAction();
+    mixer.uncacheRoot(root);
+    for (const n of nodes) delete n.userData.motionBase;
+    head.scale.copy(headScale);
+    hip.position.copy(home);
+  };
+  return update;
+}

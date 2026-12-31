@@ -1,0 +1,9 @@
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+CMU Graphics Lab Motion Capture Database, Subject 16, Trial 01 (jump).
+BVH conversion by Bruce Hahne. https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_01.bvh
+Use terms and conversion notes https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
+
+Microsoft Rocketbox animations. Copyright (c) 2020 Microsoft. MIT License, see ROCKETBOX-LICENSE.md.
+https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations
+m_idle_breathe_01, m_walk_slow_01, m_walk_neutral, m_run_neutral, m_run_fast_01.
+Converted and edited in Blender for the driver rig.

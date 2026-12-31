@@ -166,6 +166,7 @@ function makeShift() {
     if(S.clock>speechEnd)S.speech="";
     if(S.clock>noticeEnd)S.notice="";
     if(S.clock>summaryEnd)S.summary=null;
+    if(walker){S.candidate=null;S.canStop=false;return}
     nearby();
     S.money.tick(dt);
     const r=S.ride;

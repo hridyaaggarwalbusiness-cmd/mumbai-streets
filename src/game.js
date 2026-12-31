@@ -30,27 +30,22 @@ function enterSite(px=330,pz=1640,angle=0){
   dirty=true;return true
 }
 gps.visit=()=>{
+  if(walker)return shift.toast("Return to your auto first")
   // The starting bay is 18 m from a hailer. A wave alone is not a
   // booked ride. Keep active negotiations and trips protected.
   if(shift.ride||shift.locked())return shift.toast("Finish your passenger stop first.")
   if(enterSite()){
     shift.people.tick(0)
-    shift.toast("T to explore on foot · O to move the gate",5)
+    shift.toast("F to explore on foot · O to move the gate",5)
   }
 }
+function cabPose(){return {x,z:-z,y:contact.y,heading,turn}}
+function footRoad(){return plan.project(walker.x,walker.z,walker.y,null,24)||contact}
 function exitCab(){
-  if(walker){walker=drag=null;shift.toast("Back in the auto");return}
-  if(!contact.inside||Math.abs(v)>.3||shift.ride||shift.candidate)return shift.toast("Park inside Gokuldham without passengers first.")
-  for(const side of [-1,1]){
-    const xy=api.offset({x,z:-z,heading},1.04*side)
-    const q=site.local(xy.x,xy.z),h=api.societyFloor(q.x,q.z,1)
-    if(h<0||h>11||q.z>1690)continue
-    walker={...q,h,angle:heading+site.yaw,tilt:-.06}
-    turn=v=0;orbit=drag=null
-    shift.toast("W S walk · A D turn · Drag to look · Y balconies · T return",7)
-    return
-  }
-  shift.toast("Park further inside with space beside the auto")
+  if(shift.ride||shift.locked())return shift.toast("Finish your passenger stop first")
+  if(Math.abs(v)>.3||paused)return shift.toast("Stop the auto to get out")
+  walker=player.toggle(walker,cabPose())
+  if(walker){turn=v=0;orbit=drag=null;keys={}}
 }
 function locate(pt){
   inspection=walker=null;
@@ -70,7 +65,7 @@ function kerb(stop,i){
   return api.offset(p,0,-[0,1.04,2.08][i]);
 }
 function atLeft(){return !contact.inside&&contact.lateral*(Math.cos(heading-contact.heading)>=0?1:-1)<-Math.min(.55,contact.width*.35)}
-function bayGap(stop){if(contact.inside)return 999;return (stop.s-contact.s)*arrivalDir(stop)}
+function bayGap(stop){if(walker||contact.inside)return 999;return (stop.s-contact.s)*arrivalDir(stop)}
 function routeRemaining(stop){
   if(contact.inside)return plan.route(contact,stop).length+api.distance({x,z:-z},site.poi[0]);
   if(contact.edge===stop.edge){
@@ -84,6 +79,13 @@ const history=[];let stats={};
 const shift = makeShift();
 const weather = makeWeather();
 const estate=api.society(scene,renderer,camera,site,weather.puddles);
+const player=api.protagonist({
+  scene,renderer,plan,site,camera,gps,money:shift.money,toast:shift.toast,
+  parked:()=>({...contact,x,z:-z,heading,name:'Parked auto'}),
+  legacy:car.children.find(o=>o.geometry?.attributes.position.count===auto.driver.attributes.position.count),
+  terrain:api.terrain,tiles:api.tiles,vehicles:population.vehicles
+})
+player.ready.then(()=>dirty=true).catch(e=>{console.error(e);shift.toast("Driver model failed to load")})
 const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
@@ -110,11 +112,11 @@ function resize() {
 }
 addEventListener("resize", resize);
 function update(dt) {
-  if (paused || shift.panel || gps.open) return;
+  if (paused || shift.panel || gps.open || player.ui.page) return;
   const ox=x, oz=z, ov=v, oh=heading;
   time += dt;
-  if(walker)site.walk(walker,keys,dt)
-  site.animate(dt,{x,z:-z},walker)
+  walker=player.tick(walker,cabPose(),keys,dt)
+  site.animate(dt,{x,z:-z},walker?site.local(walker.x,walker.z):null)
   if (!shift.locked()&&!walker) {
   let steer = +!!(keys.d || keys.arrowright) - +!!(keys.a || keys.arrowleft);
   turn += (steer - turn) * (1 - Math.exp(-dt * 9));
@@ -149,7 +151,7 @@ function update(dt) {
   }else{x+=dx;z-=dz;contact=next}
   travelling+=Math.sign(v)*Math.hypot(x-ox,z-oz);
   } else v=0;
-  population.step(contact,{x,z:-z,y:contact.y},dt,time);
+  population.step(walker?footRoad():contact,walker||cabPose(),dt,time,walker?cabPose():null);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
 }
@@ -170,14 +172,19 @@ const glass=renderer.domElement;
 glass.addEventListener('pointerdown',e=>{
   if((view!==1&&!walker)||gps.open||shift.panel||e.button!==0)return;
   glass.setPointerCapture(e.pointerId);
-  if(walker){drag={x:e.clientX,y:e.clientY,walk:true,angle:walker.angle,tilt:walker.tilt};return}
+  if(walker){drag={x:e.clientX,y:e.clientY,walk:true,angle:walker.yaw,tilt:walker.tilt};return}
   drag={x:e.clientX,y:e.clientY,angle:orbit?.angle||0,tilt:orbit?.tilt||0};
 });
 glass.addEventListener('pointermove',e=>{
+  if(!drag&&walker&&!walker.board&&e.pointerType==='mouse'&&!gps.open&&!player.ui.page){
+    walker.yaw+=e.movementX*.003
+    walker.tilt=clamp(walker.tilt-e.movementY*.003,-1.26,1.23)
+    dirty=true
+  }
   if(!drag)return;
   if(drag.walk&&walker){
-    walker.angle=drag.angle-(e.clientX-drag.x)*.005;
-    walker.tilt=clamp(drag.tilt+(e.clientY-drag.y)*.005,-1.26,1.23);dirty=true;return
+    walker.yaw=drag.angle+(e.clientX-drag.x)*.005;
+    walker.tilt=clamp(drag.tilt-(e.clientY-drag.y)*.005,-1.26,1.23);dirty=true;return
   }
   orbit={radius:orbit?.radius,angle:drag.angle+(e.clientX-drag.x)*.008,tilt:clamp(drag.tilt+(e.clientY-drag.y)*.006,-.09,.68)};
   dirty=true;
@@ -185,7 +192,7 @@ glass.addEventListener('pointermove',e=>{
 glass.addEventListener('lostpointercapture',()=>{drag=null});
 // Dolly around the parked auto. Driving and double-click both restore chase.
 glass.addEventListener('wheel',e=>{
-  if(view!==1||gps.open||shift.panel||Math.abs(v)>1)return;
+  if(walker||view!==1||gps.open||shift.panel||Math.abs(v)>1)return;
   e.preventDefault();
   const amount=clamp(e.deltaY*(e.deltaMode?14:1),-160,160);
   const radius=clamp((orbit?.radius??5.4)*Math.exp(.0016*amount),2.48,5.4);
@@ -196,14 +203,14 @@ glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
 let shadowTime=-1,shadowMode,shadowView;
 function draw() {
   const pos={...contact,x,z:-z,heading};
-  const foot=walker?{...site.world(walker.x,walker.z,walker.h),heading:walker.angle-site.yaw}:inspection;
-  const focus=foot?{...pos,...foot,inside:true}:pos
+  const foot=walker?{x:walker.x,y:walker.y,z:walker.z,heading:walker.yaw}:inspection;
+  const focus=foot?{...pos,...(walker?footRoad():{}),...foot,inside:site.overlaps(foot.x,foot.z)}:pos
   const trip=gps.draw(focus,shift,()=>dirty=true);
   shift.render();curtains(0);
   uniforms.lens.value=view;
   const side=!foot&&view===3,driver=!foot&&view===2,mode=sky.material.uniforms.mode.value;
   sideSign=shift.ride||shift.candidate?-1:atLeft()?1:-1;
-  population.draw(contact,pos,time,mode,quality,side?sideSign:0);
+  population.draw(walker?footRoad():contact,focus,time,mode,quality,side?sideSign:0);
   lighting.update(focus,mode);
   estate.update(focus,mode,time,quality);
   uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
@@ -220,10 +227,10 @@ function draw() {
   sun.intensity=mode===8?.48*(1-within):mode===9?.24*(1-within):2.9
   hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.57*within:1.15
   if(driver)cockpitRoot.userData.grip(mode!==7||contact.inside)
-  road.update(x,-z,mode,time,quality);
+  road.update(focus.x,focus.z,mode,time,quality);
   town.update(focus,mode,time,quality);
-  plazas.update(pos,mode,time,quality);
-  terrainView.update(pos,mode,time,quality);rail.update(pos,mode,time,quality);
+  plazas.update(focus,mode,time,quality);
+  terrainView.update(focus,mode,time,quality);rail.update(focus,mode,time,quality);
   let bob = Math.sin(z * 2.4) * 0.008 + Math.sin(z * 0.93) * 0.008;
   for (let wheel of wheels) wheel.rotation.x = -travelling / 0.23;
   wheels[0].rotation.order = "YXZ";
@@ -264,13 +271,13 @@ function draw() {
       camera.lookAt(follow(0,centre,0));
     }
   }
-  if(foot){
+  if(inspection){
     hero.visible=!inspection
     camera.position.set(foot.x,foot.y+(walker?1.59:0),foot.z)
     camera.rotation.set(walker?.tilt??foot.pitch,-foot.heading,0,'YXZ')
     camera.fov=foot.fov||66
     camera.updateProjectionMatrix()
-  }else if(contact.inside&&!driver){
+  }else if(!walker&&contact.inside&&!driver){
     const target=follow(0,1.47,0)
     const end=camera.position.clone()
     for(let i=1;i<=22;i++){
@@ -283,6 +290,8 @@ function draw() {
       }
     }
   }
+  player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection)
+  if(still&&window.G?.lens)window.G.lens(camera,player.root)
   const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
   const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
     time-shadowTime>=1/[15,24,45][quality]-.0001||sun.target.position.distanceToSquared(aim)>.13;
@@ -339,10 +348,10 @@ function draw() {
   renderer.render(flat, quadCam);
   if (rec?.state === "recording" && filmCtx)
     filmCtx.drawImage(renderer.domElement, 0, 0, filmCanvas.width, filmCanvas.height);
-  el("speed").textContent = Math.round(v * 3.6);
-  el("borough").textContent=contact.inside?"Gokuldham Society":plan.district(x,-z).name;
-  el("dist").textContent=trip&&!shift.ride?gps.instruction:contact.inside?(walker?"Y balconies · T return":"T walk · O gate"):plan.edges[contact.edge].name;
-  el("cam").textContent = walker?"Walking":["", "Chase", "Driver", "Side"][view];
+  el("speed").textContent = Math.round((walker?walker.speed:v)*3.6);
+  el("borough").textContent=focus.inside?"Gokuldham Society":plan.district(focus.x,focus.z).name;
+  el("dist").textContent=trip&&!shift.ride?gps.instruction:walker?Math.round(Math.hypot(walker.x-x,walker.z+z))+" m to auto":contact.inside?"F walk · O gate":plan.edges[contact.edge].name;
+  el("cam").textContent = walker?(walker.first?"First person":"On foot"):["", "Chase", "Driver", "Side"][view];
 }
 function reset() {
   drag=orbit=null;
@@ -406,6 +415,10 @@ async function record() {
 }
 addEventListener("keydown", (e) => {
   let k = e.key.toLowerCase();
+  if(player.ui.page){
+    if(!e.repeat&&["escape","p","i"].includes(k)){player.ui.show("");dirty=true}
+    return
+  }
   if(!e.repeat&&((k==="g"&&!shift.panel)||(k==="escape"&&gps.open))){
     keys={};gps.toggle();dirty=true;return
   }
@@ -414,6 +427,25 @@ addEventListener("keydown", (e) => {
   if(!e.repeat&&!rec&&k==="l"){quality=(quality+1)%4;cinema=quality===3;scale=1;resize();dirty=true;}
   if(!e.repeat&&k==="u"){automatic=!automatic;scale=1;resize();shift.toast(automatic?"Adaptive resolution":"Fixed resolution")}
   if (k.startsWith("arrow")||k==="tab")e.preventDefault();
+  if(!shift.panel&&(k==="f"||k==="t")){
+    if(!e.repeat){exitCab();dirty=true}
+    return
+  }
+  if(walker&&!["7","8","9","h","l","u","f3"].includes(k)&&!(k==="c"&&e.shiftKey)){
+    if(k===" "||k==="alt")e.preventDefault()
+    keys[k]=true
+    if(e.repeat)return
+    if(!walker.board){
+      if(k==="v")walker.first=!walker.first
+      if(k==="c")player.zoom()
+      if(k==="q")player.swap()
+      if(k==="e")player.use(walker,cabPose())
+      if(k==="p"||k==="i"){keys={};player.ui.show(k==="p"?"phone":"items")}
+      if(k==="y")player.balcony(walker)
+      if(k==="o")shift.toast(site.toggle({x,z:-z},site.local(walker.x,walker.z)))
+    }
+    dirty=true;return
+  }
   if (!e.repeat && ["tab","e","q","n","j","k","b","i","m","x","escape"].includes(k)){
     shift.action(k==="x"?"cancel":k==="escape"?"tab":k);
     return;
@@ -421,9 +453,7 @@ addEventListener("keydown", (e) => {
   if(shift.panel)return;
   keys[k] = true;
   if (e.repeat) return;
-  if(k==="t"){exitCab();dirty=true;return}
   if(k==="o"&&contact.inside)shift.toast(site.toggle({x,z:-z},walker))
-  if(k==="y"&&walker)shift.toast(site.balcony(walker))
   if (["7","8","9"].includes(k)) weather.set(+k);
   if (["1", "2", "3"].includes(k)) {
     orbit=null;drag=null;view = Number(k);
@@ -438,7 +468,7 @@ addEventListener("keydown", (e) => {
     else reset();
   }
   if (k === "v") record().catch(fail);
-  if (k === "f") el("fps").hidden = !el("fps").hidden;
+  if (k === "f3") el("fps").hidden = !el("fps").hidden;
   if (k === "h" && !rec) {
     hud = !hud;
     el("hud").hidden = !hud;
@@ -490,7 +520,9 @@ estate.update(initial,7,0,quality);
 await town.start(initial);
 el("load").style.display="none";
 if(still){
-  window.G={site,estate,camera,get walker(){return walker},enterSite,
+  window.G={site,estate,camera,player,
+   walkAt(px,pz,angle=0,h=1){const p=site.world(px,pz,h);walker=player.spawn(p.x,p.y,p.z,angle-site.yaw)},
+   get walker(){return walker},enterSite,
    survey(id,mode=7){
      const c=typeof id==='object'?id:site.layout.cameras.find(c=>c.id===id)
      const [px,h,pz]=c.eye
@@ -503,7 +535,7 @@ if(still){
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){estate.update({x,z:-z,y:contact.y},7,time,quality);await Promise.all([estate.ready,town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
+   async ready(){estate.update({x,z:-z,y:contact.y},7,time,quality);await Promise.all([player.ready,estate.ready,town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
    look(angle,tilt,radius){orbit={angle,tilt,radius}},
    shot(i=1,w=7){shadowTime=-1;view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){

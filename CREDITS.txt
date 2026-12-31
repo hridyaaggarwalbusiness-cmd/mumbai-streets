@@ -98,3 +98,25 @@ Gokuldham Society
 Architectural reference HTML and surveyed walking layout supplied by the player. Original generated Blender assets and baked textures for this game.
 Basis Universal runtime decoder from Three.js r152, Binomial LLC, Apache 2.0. See public/society/textures/basis/LICENSE.
 Meshoptimizer decoder via Three.js, Arseny Kapoulkine, MIT.
+
+Playable driver • Arjun
+Character mesh, rig, facial expressions and source texture atlases adapted
+from the Microsoft Rocketbox Avatar Library by the Rocketbox team and
+Microsoft Research. Facial blendshapes contributed by Matias Volonte and
+Fang Ma. Male_Adult_08 and Male_Adult_17, revision 0943055db6ec570bcef9f2c8b41c9e5467c808f9.
+https://github.com/microsoft/Microsoft-Rocketbox
+MIT License • Copyright (c) 2020 Microsoft.
+The full permission notice is included in public/player/ROCKETBOX-LICENSE.md
+and in the source folder blender/player/ROCKETBOX-LICENSE.md.
+Adaptations include facial sculpting, skin and stubble, coiffure, a cotton
+check shirt with a rolled cuff, denim, separate wardrobe meshes, material
+maps, refined deformation loops, and compressed game and lower-detail meshes.
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+CMU Graphics Lab Motion Capture Database, Subject 16, Trial 01 (jump).
+BVH conversion by Bruce Hahne. https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_01.bvh
+Use terms and conversion notes https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
+
+Microsoft Rocketbox animations. Copyright (c) 2020 Microsoft. MIT License, see ROCKETBOX-LICENSE.md.
+https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations
+m_idle_breathe_01, m_walk_slow_01, m_walk_neutral, m_run_neutral, m_run_fast_01.
+Converted and edited in Blender for the driver rig.

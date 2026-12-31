@@ -100,6 +100,7 @@ def _scooter(k):
     B,R,P=k.box,k.rod,k.path
     lod(2)
     for z in (-19,19):
+        k.ball(0,1.19,z,1.73,.36,3.12,RUBBER,'metal',12)
         P([(0,8.55+5.79*cos(t*tau/24),z+5.79*sin(t*tau/24)) for t in range(24)],
           1.77,RUBBER,n=10,closed=True)
         R((-1.42,8.55,z),(1.42,8.55,z),4.6,'a8aaa4',n=24)
@@ -125,6 +126,7 @@ def _scooter(k):
     B(0,11.04,-2,12.8,.59,25,RUBBER,'fabric',.2)
     for s in BOTH:
         B(s*6.8,10,-1,.58,.68,25.3,CHROME,'metal',.23)
+        R((s*4,1.4,7.5),(s*4,1.4,10),.63,RUBBER,n=8)
         P([(s*4,9,3),(s*4,2,7),(s*4,1.5,9)],.55,IRON)
     # Form the central body and saddle as individually sampled sections.
     def shell(sections,c,mat='metal',n=24):
@@ -690,6 +692,17 @@ def _stairs(k):
     B=k.box
     k.part('clubStair',3)
     B(1508.48,1,1045.125,7.92,210,117.75,'526072')
+    # Lime pilasters, horizontal coping and projecting dripline on the
+    # otherwise bare outside return of the stair mural wall.
+    for z in (989,1045,1101):
+        B(1513.8,11,z,4.8,198,5.1,'e7d2a7',bevel=.48)
+        for y in (18,104,201):B(1514.1,y,z,6.5,4.2,7.5,CREAM,bevel=.36)
+    for z in (1017,1073):
+        for y in (22,116):
+            B(1512.6,y,z,1.2,78,46,'97b4b5')
+            for v in (-21,21):B(1513.5,y,z+v,1.45,78,1.1,'d9d9bb')
+            for h in (0,76):B(1513.5,y+h,z,1.5,2.1,42,'d9d9bb')
+    for y in (13,102,207):B(1512.8,y,1045,6,3.8,121,'d7ac62',bevel=.5)
     B(1508.48,211,1045.125,9.23,1.24,119,CREAM)
     B(1508.48,1,1045.125,9.24,13,118.5,'9f433a')
     B(1421.36,1,1091,166.32,183,6,'fff9ef')

@@ -1,0 +1,282 @@
+[
+  {
+    "name": "aerial",
+    "camera": 0,
+    "mode": 7,
+    "stats": {
+      "calls": 291,
+      "triangles": 378968,
+      "heap": 198281791,
+      "weather": 0
+    }
+  },
+  {
+    "name": "gate",
+    "camera": 1,
+    "mode": 7,
+    "stats": {
+      "calls": 320,
+      "triangles": 533234,
+      "heap": 214904541,
+      "weather": 0
+    }
+  },
+  {
+    "name": "shop",
+    "camera": 2,
+    "mode": 7,
+    "stats": {
+      "calls": 428,
+      "triangles": 545624,
+      "heap": 221859756,
+      "weather": 0
+    }
+  },
+  {
+    "name": "counter",
+    "camera": 60,
+    "mode": 7,
+    "stats": {
+      "calls": 440,
+      "triangles": 548954,
+      "heap": 223019931,
+      "weather": 0
+    }
+  },
+  {
+    "name": "passage",
+    "camera": 44,
+    "mode": 7,
+    "stats": {
+      "calls": 240,
+      "triangles": 425322,
+      "heap": 197774046,
+      "weather": 0
+    }
+  },
+  {
+    "name": "garden",
+    "camera": 29,
+    "mode": 7,
+    "stats": {
+      "calls": 173,
+      "triangles": 279509,
+      "heap": 199105537,
+      "weather": 0
+    }
+  },
+  {
+    "name": "temple",
+    "camera": 4,
+    "mode": 7,
+    "stats": {
+      "calls": 165,
+      "triangles": 308260,
+      "heap": 164274803,
+      "weather": 0
+    }
+  },
+  {
+    "name": "entry",
+    "camera": 6,
+    "mode": 7,
+    "stats": {
+      "calls": 416,
+      "triangles": 546895,
+      "heap": 164179414,
+      "weather": 0
+    }
+  },
+  {
+    "name": "a-wing",
+    "camera": 12,
+    "mode": 7,
+    "stats": {
+      "calls": 247,
+      "triangles": 328128,
+      "heap": 165331321,
+      "weather": 0
+    }
+  },
+  {
+    "name": "b-wing",
+    "camera": 25,
+    "mode": 7,
+    "stats": {
+      "calls": 161,
+      "triangles": 259799,
+      "heap": 166035144,
+      "weather": 0
+    }
+  },
+  {
+    "name": "c-wing",
+    "camera": 8,
+    "mode": 7,
+    "stats": {
+      "calls": 199,
+      "triangles": 388589,
+      "heap": 165238755,
+      "weather": 0
+    }
+  },
+  {
+    "name": "d-wing",
+    "camera": 15,
+    "mode": 7,
+    "stats": {
+      "calls": 284,
+      "triangles": 402872,
+      "heap": 165949170,
+      "weather": 0
+    }
+  },
+  {
+    "name": "gada",
+    "camera": {
+      "eye": [
+        1726,
+        86,
+        546
+      ],
+      "yaw": -0.53,
+      "pitch": 0.15,
+      "zoom": 1.67
+    },
+    "mode": 7,
+    "stats": {
+      "calls": 189,
+      "triangles": 324688,
+      "heap": 165788605,
+      "weather": 0
+    }
+  },
+  {
+    "name": "bhide",
+    "camera": {
+      "eye": [
+        1934,
+        112,
+        536
+      ],
+      "yaw": 1.49,
+      "pitch": 0.18,
+      "zoom": 1.88
+    },
+    "mode": 7,
+    "stats": {
+      "calls": 188,
+      "triangles": 246913,
+      "heap": 166492144,
+      "weather": 0
+    }
+  },
+  {
+    "name": "hathi",
+    "camera": 13,
+    "mode": 7,
+    "stats": {
+      "calls": 235,
+      "triangles": 288973,
+      "heap": 167171279,
+      "weather": 0
+    }
+  },
+  {
+    "name": "clubhouse",
+    "camera": 16,
+    "mode": 7,
+    "stats": {
+      "calls": 377,
+      "triangles": 502163,
+      "heap": 167956638,
+      "weather": 0
+    }
+  },
+  {
+    "name": "office",
+    "camera": 17,
+    "mode": 7,
+    "stats": {
+      "calls": 328,
+      "triangles": 525976,
+      "heap": 166908269,
+      "weather": 0
+    }
+  },
+  {
+    "name": "pavers",
+    "camera": {
+      "eye": [
+        1120,
+        41,
+        738
+      ],
+      "yaw": 1.49,
+      "pitch": -0.49,
+      "zoom": 1.66
+    },
+    "mode": 7,
+    "stats": {
+      "calls": 261,
+      "triangles": 336635,
+      "heap": 166691352,
+      "weather": 0
+    }
+  },
+  {
+    "name": "sakharam",
+    "camera": 14,
+    "mode": 7,
+    "stats": {
+      "calls": 210,
+      "triangles": 271997,
+      "heap": 167467307,
+      "weather": 0
+    }
+  },
+  {
+    "name": "driver",
+    "camera": null,
+    "mode": 7,
+    "stats": {
+      "calls": 326,
+      "triangles": 551107,
+      "heap": 167203446,
+      "weather": 0
+    }
+  },
+  {
+    "name": "sun",
+    "camera": 46,
+    "mode": 7,
+    "stats": {
+      "calls": 317,
+      "triangles": 395117,
+      "heap": 164770117,
+      "weather": 0
+    }
+  },
+  {
+    "name": "fog",
+    "camera": 46,
+    "mode": 8,
+    "stats": {
+      "calls": 256,
+      "triangles": 367662,
+      "heap": 165161716,
+      "weather": 0
+    }
+  },
+  {
+    "name": "rain",
+    "camera": 46,
+    "mode": 9,
+    "stats": {
+      "calls": 320,
+      "triangles": 404073,
+      "heap": 165957621,
+      "weather": 1
+    }
+  }
+]

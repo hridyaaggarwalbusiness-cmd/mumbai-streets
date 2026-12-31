@@ -73,7 +73,7 @@ export function location(plan,layout){
   }
   function animate(dt,car,walker){
     const a=local(car.x,car.z)
-    if(nearGate(a)||walker&&nearGate(walker))closing=false
+    if(gate<1&&(nearGate(a)||walker&&nearGate(walker)))closing=false
     gate=clamp(gate+(closing?dt:-dt)*.72,0,1)
     const near=walker&&Math.hypot(walker.x-673,walker.z-1136)<62
     door=clamp(door+(near?dt:-dt)*2,0,1)

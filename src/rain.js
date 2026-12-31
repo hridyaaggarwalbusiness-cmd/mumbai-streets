@@ -1,6 +1,6 @@
 // World-space streaks and ripples use two instanced draws, with no CPU particle loop.
 function makeRain() {
-  const clock = { value: 0 }, location = { value: new V() }, lamp = { value: new V() };
+  const streetRain={value:0},clock = { value: 0 }, location = { value: new V() }, lamp = { value: new V() };
   const random = rng(901);
   function particles(count, vertex, fragment) {
     const geometry = new T.InstancedBufferGeometry();
@@ -10,13 +10,13 @@ function makeRain() {
       Float32Array.from({ length: count * 4 }, () => random()), 4));
     const material = new T.ShaderMaterial({
       transparent: true, depthWrite: false, side: T.DoubleSide,
-      uniforms: { seconds: clock, eye: location, lamp },
+      uniforms: { streetRain,seconds: clock, eye: location, lamp },
       vertexShader: `
         attribute vec4 seed;
         varying vec2 corner;
         varying float intensity;
         varying float warmth;
-        uniform float seconds;
+        uniform float seconds,streetRain;
         uniform vec3 eye, lamp;
         void main() {
           corner = position.xy;
@@ -54,7 +54,7 @@ function makeRain() {
     float beam = smoothstep(1.,2.8,along)*(1.-smoothstep(6.,15.,along))
                * (1.-smoothstep(.6,1.65,p.y-eye.y+1.5))*exp(-across*across/max(.01,.11*along*along));
     warmth = clamp(lamps*1.8+.65*beam,0.,1.);
-    intensity = (.021+.195*lamps+.095*beam)*(.32+.90*seed.w)
+    intensity = (.021+.084*streetRain+.195*lamps+.095*beam)*(.32+.90*seed.w)
               * smoothstep(.92,2.3,d)*(1.-smoothstep(8.,19.,d));
     q.xyz += mat3(viewMatrix)*vec3(drift,1.,0.)*corner.y*(.027+.037*seed.w);
     q.x += corner.x * max(.0018,.00155*d);
@@ -151,6 +151,7 @@ function makeRain() {
   const normal = new V(0,-.289,1).normalize();
   return (active, driver) => {
     streaks.visible = ripples.visible = active;
+    streetRain.value=uniforms.siteFilm.value;
     clock.value = time;
     location.value.copy(camera.position);location.value.y=contact.y+1.5;
     lamp.value.set(x,-z,heading);

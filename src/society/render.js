@@ -57,18 +57,27 @@ function packMeshes(scene,lib,register){
   scene.traverse(o=>{
     if(!o.isMesh)return
     const [id,lod,finish]=o.name.split('__')
-    const key=[id,lod,o.material.name||finish].join('/')
+    const key=[id,o.material.name||finish].join('/')
     if(!grouped.has(key))grouped.set(key,[])
     const g=o.geometry
     g.applyMatrix4(o.matrixWorld)
-    grouped.get(key).push(g)
+    grouped.get(key).push({g,lod:Number(lod)})
     o.material.dispose()
   })
   for(const [key,list] of grouped){
-    const [id,lod,finish]=key.split('/')
-    const g=list.length>1?mergeGeometries(list):list[0]
-    if(list.length>1)list.forEach(o=>o.dispose())
-    register(id,Number(lod),new T.Mesh(g,lib.get(finish)))
+    // Append each finer layer to the same index buffer. A draw range
+    // switch never uploads a second copy of the structure to the GPU.
+    const [id,finish]=key.split('/')
+    list.sort((a,b)=>b.lod-a.lod)
+    const g=list.length>1?mergeGeometries(list.map(e=>e.g)):list[0].g
+    const mesh=new T.Mesh(g,lib.get(finish))
+    const counts=[0,0,0,0]
+    for(const item of list){
+      for(let i=0;i<=item.lod;i++)counts[i]+=item.g.index.count
+      if(list.length>1)item.g.dispose()
+    }
+    mesh.userData.layers=counts
+    register(id,list[0].lod,mesh)
   }
 }
 function drips(root){
@@ -209,10 +218,19 @@ export function society(scene,renderer,camera,site,reflection){
     lib.update(mode,time);rain(time,mode)
     const q=site.local(pos.x,pos.z)
     point.set(q.x*units,Math.max(1,pos.y-site.height),q.z*units)
+    const limits=[[11,17,22,47],[28,42,55,89],[79,92,115,165],[135,180,210,225]].map(row=>row[quality])
     for(const group of pools.values()){
-      const {box,lod}=group.userData
-      const limit=[[11,17,22,47],[28,42,55,89],[79,92,115,165],[135,180,210,225]][lod][quality]
-      group.visible=box.distanceToPoint(point)<limit+(group.visible?2.8:0)
+      const {box,lod,level=4}=group.userData
+      const distance=box.distanceToPoint(point)
+      let wanted=0
+      while(wanted<4&&distance>limits[wanted]+(wanted>=level?2.8:0))wanted++
+      group.visible=wanted<=lod
+      if(wanted===level)continue
+      group.userData.level=wanted
+      if(group.visible)for(const mesh of group.children){
+        const counts=mesh.userData.layers
+        if(counts)mesh.geometry.setDrawRange(0,counts[wanted])
+      }
     }
     for(const [id,hinge] of fixtures){
       hinge.rotation.y=id==='officeDoor'?-site.door*1.55:(id==='gateWest'?-1:1)*1.2627963*site.gate

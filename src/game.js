@@ -202,8 +202,12 @@ function draw() {
   lighting.update(focus,mode);
   estate.update(focus,mode,time,quality);
   uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
+  const within=uniforms.siteFilm.value
+  sun.intensity=mode===8?.48-.36*within:mode===9?.24-.16*within:2.9
+  hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.32*within:1.15
+  if(driver)cockpitRoot.userData.grip(mode!==7||contact.inside)
   road.update(x,-z,mode,time,quality);
-  town.update(pos,mode,time,quality);
+  town.update(focus,mode,time,quality);
   plazas.update(pos,mode,time,quality);
   terrainView.update(pos,mode,time,quality);rail.update(pos,mode,time,quality);
   let bob = Math.sin(z * 2.4) * 0.008 + Math.sin(z * 0.93) * 0.008;

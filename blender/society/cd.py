@@ -166,9 +166,11 @@ class Wing:
                 x = (i-8.5)*(w+9)/17
                 k.rod((x, 81.4, 0), (x, 76.9, 19), .71, 'dd9069', 'tile', 6)
             # Pleated linen is visible between the frame and sliding glass.
+            b(0,25,-12,w,47,1,'534d45')
             for i in range(30):
+                if abs(i-(12+s*4)) < 3+1.6*cos(w):continue
                 def fold(j):
-                    return (j/30-.5)*w, -7+.52*cos(j*1.83)
+                    return (j/30-.5)*w, -7+1.25*cos(j*1.83)
                 l,z = fold(i)
                 r,t = fold(i+1)
                 k.face([(l,25,z),(r,25,t),(r,72,t),(l,72,z)],

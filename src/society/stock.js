@@ -13,7 +13,11 @@ function geometry(kind){
     g=new T.LatheGeometry(profiles[kind].map(p=>new T.Vector2(...p)),kind==='pot'?12:8)
   }else if(['bulb','rock','flower'].includes(kind)){
     g=new T.IcosahedronGeometry(.5,kind==='bulb'?1:0).translate(0,.5,0)
-  }else if(kind==='leaf'||kind==='grass'){
+  }else if(kind==='grass'){
+    g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute([-.45,0,0,.45,0,0,-.28,.52,.13,.32,.52,.13,.06,1,.5],3))
+    g.setIndex([0,1,2,2,1,3,2,3,4]);g.computeVertexNormals()
+  }else if(kind==='leaf'){
     g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.5,-.48,.44,-.05,0,.57,.05,.46,.37,-.05,.15,1,.5],3))
     g.setIndex([0,2,1,0,3,2,2,4,1,3,4,2]);g.computeVertexNormals()

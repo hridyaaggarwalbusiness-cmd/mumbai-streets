@@ -87,10 +87,14 @@ class Wing:
             B(x+s*(.5*w-3),69,z+3,3,4,4,CREAM,bevel=.32)
         B(x-.94,42,z+.4,.65,5,.57,'93794f','metal')
         # Pleated cloth inside the reveal. Window glass covers the track.
+        self.lod(1)
         tone = self.rand.choice(('e6d5af','a6c6c9','edbe95','c8a197'))
+        setback=7+2.5*cos(self.origin[0]+self.origin[1]+x)
+        B(x,24,z-13,w,48,1,'5d514a')
         for i in range(22):
+            if abs(i-9)<2.25+1.9*sin(x+self.origin[1]):continue
             def fold(j, height):
-                return (x+(j/22-.5)*w,height,-6+z+.83*sin(j*2.22))
+                return (x+(j/22-.5)*w,height,-setback+z+1.04*sin(j*2.22))
             k.face((fold(i,25),fold(i+1,25),fold(i+1,71),fold(i,71)),tone,'fabric')
 
     def lantern(self, x, y, z):
@@ -229,7 +233,7 @@ class Wing:
             for i in range(6):
                 k.ball(x+2.25*cos(i*pi/3),-.54+1.9*sin(i*pi/3),42,1.37,.94,.91,'fff1cf','plaster',6)
             for s in BOTH:
-                k.path([(x+s*(4.4+3*cos(t*.57)), -.56+s*2.44*sin(t*.57),41.57)
+                k.path([(x+s*(4.2+2.7*cos(t*.57)), -.56+s*2.44*sin(t*.57),41.57)
                         for t in range(10)],.52,WHITE,'plaster',5)
 
     def rail(self):

@@ -18,6 +18,16 @@ def build(k):
     temple(k)
     grounds(k, Random(7120))
     planting(k, survey['planting'], Random(9874))
+    shrubs=Random(144)
+    for x,z in [(-167,226),(-124,195),(-14,196),(62,202),(173,214)]:
+        canopy(k,shrubs,x,z,shrubs.uniform(1.55,2.14))
+    for z in (408,490):
+        for x in range(12,224,9):
+            k.part('garden',2)
+            spray(k,shrubs,x,9+5*shrubs.random(),z,12,FRONDS)
+            k.part('garden',1)
+            rosette(k,shrubs,x,1,z,1.1,9,x%3==0)
+
 
 
 def lathe(k, x, z, profile, c, mat='brass', n=10):
@@ -269,8 +279,8 @@ def grounds(k,rng):
         if 405<z<497 or x<37 and z<405:continue
         h=grass.uniform(2,8.1)
         a=grass.random()*tau
-        for j in range(3):
-            k.instance('grass',x+j*sin(a),.7,z+j*cos(a),h*.45,h*(1-.12*j),h*.62,grass.choice(FRONDS),'leaf',a+j*2)
+        for j in range(5):
+            k.instance('grass',x+j*sin(a),.2,z+j*cos(a),h*.24,h*(.88-.09*j),h*.61,grass.choice(FRONDS[:4]),'leaf',a+j*1.83)
     # Cut stone slabs. The sweep from the fourteenth paver to the stairs
     # is a quarter-circle made of six individual wedge-shaped blocks.
     k.part('garden',2)

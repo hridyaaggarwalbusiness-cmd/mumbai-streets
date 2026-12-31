@@ -81,8 +81,11 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  function build(rows,key){
    const groups=new Map();
    for(const row of rows){
-     const [x,z,a,w,d,h,id,area,seed,shops]=row,k=Math.floor(x/cellSize)+'_'+Math.floor(z/cellSize);
+     const [x,z,a,w,d,h,design,area,seed,shops]=row,k=Math.floor(x/cellSize)+'_'+Math.floor(z/cellSize);
      if(api.plan.society.overlaps(x,z,w,d,a))continue;
+     // Match the neighbouring roof line behind A Wing at this single lot.
+     const local=design==='home07'?api.plan.society.local(x,z):null;
+     const id=local&&Math.hypot(local.x-3093,local.z-770)<3?'home04':design;
      if(!groups.has(k))groups.set(k,[]);
      const landmark=id!=='court'&&!/\d$/.test(id);
      groups.get(k).push({x,z,a,w,d,h:dimensions[id]?.height||h,id,area,seed,shops,landmark});
@@ -319,7 +322,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  }
  let viewAll=false,last,stats={},changed=-1;
  function update(pos,mode,time,q,force=false){
-   const radius=mode===8?190:[420,720,990,1350][q];
+   const enclosed=pos.inside&&api.plan.society.local(pos.x,pos.z).z<1210;
+   const radius=enclosed&&q<3?170:mode===8?190:[420,720,990,1350][q];
    if(viewAll)return;
    const now=performance.now();
    streetKit.update(pos,mode,q);
@@ -337,8 +341,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
      visible++;
      if(d>cellSize*.72+380)continue;
      for(const l of c.lots){
-       const d=distance(l,pos),range=l.landmark?310:[28,49,90,148][q];
-       if(d<[75,115,145,199][q])mid.push([l,d]);
+       const d=distance(l,pos),range=enclosed&&q<3?23:l.landmark?310:[28,49,90,148][q];
+       if(d<(enclosed&&q<3?38:[75,115,145,199][q]))mid.push([l,d]);
        if(d<range+18)want.push({d,l,range})
      }
    }

@@ -55,3 +55,9 @@ npm run build
 ```
 
 The inspection scene and baked sources are committed. The packer needs NumPy, Pillow and the Basis Universal encoder. Re-running the build can change binary digests. See [measurement instructions](performance.md) and [credits](../../CREDITS.txt).
+
+## Hosted release
+
+Firebase Hosting on [mummbaistreets.web.app](https://mummbaistreets.web.app/) serves the browser build of [71f524e](https://github.com/hridyaaggarwalbusiness-cmd/mumbai-streets/commit/71f524e9c701e4d711476606e69362d87af6ed19). All 316 hosted files matched the tested distribution byte for byte, including the default homepage. The hosting-only deployment left the database unchanged.
+
+[File verification](verification/live.json) · [Live UI test](verification/online/visit.json) · [Live map](verification/online/map.jpg) · [First balcony](verification/online/balcony.jpg) · [Driver view](verification/online/driver.jpg)

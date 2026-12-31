@@ -22,13 +22,13 @@ function geometry(kind){
     g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.5,-.48,.44,-.05,0,.57,.05,.46,.37,-.05,.15,1,.5],3))
     g.setIndex([0,2,1,0,3,2,2,4,1,3,4,2]);g.computeVertexNormals()
   }else{
-    g=new T.BoxGeometry(1,1,1,1,kind==='packet'?8:1,1).translate(0,.5,0)
+    g=new T.BoxGeometry(1,1,1,1,kind==='packet'?10:1,1).translate(0,.5,0)
     if(kind==='packet'){
       const p=g.attributes.position
       for(let i=0;i<p.count;i++){
         const y=p.getY(i)
         p.setX(i,p.getX(i)*(.94+.12*Math.cos(y*13))+.12*y*y)
-        p.setZ(i,p.getZ(i)*(.08+.97*Math.sin(y*Math.PI)**.64)+.16*y+.055*Math.cos(y*29))
+        p.setZ(i,p.getZ(i)*(.05+.62*Math.sin(y*Math.PI)**.7)+.16*y+.055*Math.cos(y*29))
       }
       g.computeVertexNormals()
     }

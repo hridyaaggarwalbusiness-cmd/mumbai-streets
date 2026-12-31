@@ -240,7 +240,7 @@ class Wing:
                         def point(u,v):
                             return x+u*cos(a)-v*sin(a), y+u*sin(a)+v*cos(a), 11.24
                         k.face([point(1,0),point(5,-1.96),point(8.25,0),point(5,1.96)],
-                               '3a7873' if p%2 else '53978c', 'glass')
+                               '579491' if p%2 else '9cc7ba', 'vitreous')
                     k.rod((x,y,11.22), (x,y,11.72), 1.89, 'ddb85f', 'brass', 7)
                 else:
                     self.level(0)
@@ -530,7 +530,21 @@ class Wing:
                 for t in range(3):
                     b(x+m*48,285+3*t,29,5+2*t,3,9+6*t,'e1d3bf')
         b(0,300,-6,154,39,32,self.pink,bevel=.48)
-        b(0,305,11,124,29,3,'7199ab')
+        b(0,305,11,124,29,3,'7199ab' if self.name=='C' else '769796')
+        if self.name=='D':
+            for s in SIDES:
+                b(s*54,300,14,12,38,7,'e8b957')
+                b(s*54,334,14,17,4,11,CREAM,bevel=.42)
+                b(s*40,301,15,2,35,5,WHITE)
+                for y in (100,200):
+                    b(s*self.cx,y+79,16,98,2,29,'cc8b62','tile')
+                    for i in range(15):b(s*self.cx+(i-7)*6.5,y+78,31,6.2,5,1.5,'edc27b' if i%2 else 'f8e3c5','fabric')
+        else:
+            for s in SIDES:
+                b(s*49,306,14,11,28,6,CREAM)
+                for i in range(4):b(s*49,309+i*6,17,8,3,2,'88a3a1')
+                b(s*67,338,9,13,16,14,'e9aa69',bevel=.39)
+                b(s*67,353,9,16,3,17,CREAM,bevel=.55)
         b(0,338,-6,163,7,45,BLUE,bevel=.36)
         b(0,345,-6,159,3,44,WHITE)
         k.rod((0,346,6),(0,346,9),21,WHITE,'stone',32)

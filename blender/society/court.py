@@ -171,6 +171,12 @@ def _scooter(k):
             k.face([(x,y-.19,z) for x,y,z in p],YEL,'metal')
     for s in BOTH:
         P([mudguard(t/14,s) for t in range(15)],.26,YEL)
+    for s in BOTH:
+        P([(s*7.62,13.6,8),(s*8.12,16.7,6),(s*8.21,20,8),(s*8.18,21,18),
+           (s*7.4,20,24),(s*6.4,15,25)],.25,'795d26','metal',5)
+        P([(s*7.8,13.3,9),(s*8.21,13.8,17),(s*7,14.9,24)],.16,CHROME)
+        R((s*2.16,8.55,-19),(s*2.6,8.55,-19),1.42,IRON,n=10)
+        for j in range(6):B(s*8.11,15.3+j*.7,16.5, .24,.34,5.4,'504833','metal')
     B(0,14,-17.66,4,17,2.22,YEL,'metal',.89)
     k.ball(0,34,-16,7.53,3.45,4.7,YEL,'metal',16)
     R((0,34,-18),(0,34,-21),3.95,CHROME,n=18,r2=3.54)
@@ -485,6 +491,14 @@ def _gallery(k):
         k.rod((x,94,2),(x,98,2),5,'fff5bd','lightWarm',12,8)
         k.rod((x,98,2),(x,100,2),9,WOOD,'wood',12)
         B(x,87,55,143,2.1,2.9,'d28e2f')
+        # Shallow architrave projects over each opening of the ground loggia.
+        for i in range(24):
+            a=i*pi/24;b=(i+1)*pi/24
+            def rim(t,d,z):return (x+(71+d)*cos(t),65+(21+d)*sin(t),z)
+            k.face([rim(a,0,65),rim(b,0,65),rim(b,4,65),rim(a,4,65)],CREAM)
+            k.face([rim(a,0,49),rim(b,0,49),rim(b,0,65),rim(a,0,65)],'a58961')
+            k.face([rim(a,4,63),rim(b,4,63),(x+75*cos(b),94,63),(x+75*cos(a),94,63)],JADE)
+        B(x,83,65.4,10,11,5,'e6b16d',bevel=.82)
     for x in (-165,0,165):
         B(x,92,56,20,4,16,'354e60')
         B(x,15,56,20,1.51,16.3,'cfb18e','stone')

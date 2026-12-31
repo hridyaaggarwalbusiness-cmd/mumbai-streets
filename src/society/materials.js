@@ -46,6 +46,10 @@ function relief(shader,key){
     float age=texture2D(map,societyUV.yx*.118+.29).r;
     vec2 block=floor(societyUV*vec2(6.,9.));
     float repairs=fract(sin(dot(block,vec2(81.3,17.8)))*574.12);
+    float grit=texture2D(societyGrain,societyPoint.xz*.147).g;
+    float track=sin(societyPoint.x*1.13+sin(societyPoint.z*1.71))*.45+.5;
+    float blemish=smoothstep(.54,.74,grit*.87+track*.15)*smoothstep(.29,.84,repairs);
+    diffuseColor.rgb*=1.-.39*blemish;
     float weathering=texture2D(societyGrain,societyUV*.76).g;
     float erosion=smoothstep(.42,.67,weathering+repairs*.083-.081);
     float touch=step(.865,repairs)*smoothstep(.32,.61,age);
@@ -57,7 +61,7 @@ function relief(shader,key){
     if(societyRain>.5){
       vec2 q=societyPoint.xz;
       float low=(weathering-.5)*3.1+sin(q.x*.59+.37*sin(q.y*1.84))+sin(q.y*.85)+.29*cos(q.x*1.7+q.y);
-      societyWet=clamp(.06+smoothstep(.83,1.80,low+.12-age*.18)*.85+.23*(1.-height),0.,1.);
+      societyWet=clamp(.05+smoothstep(.69,1.73,low+.12-age*.18)*.85+.23*(1.-height),0.,1.);
       // Staggered impacts, locally expanding across the packed relief.
       vec2 cell=floor(q*1.69),at=fract(q*1.69)-.5;
       float seed=fract(sin(dot(cell,vec2(31.1,71.8)))*131.14);
@@ -225,6 +229,12 @@ export function materials(renderer,worldToSite){
       if(key==='paving'||key in atlas)relief(shader,key);
       if(key==='plaster'||key==='stone'||key==='soil')masonry(shader,key);
       if(key==='glass'||key==='vitreous'||key==='water'||key==='bottle')reflective(shader);
+      if(key==='glass'||key==='vitreous')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
+        float grazingPane=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+        diffuseColor.a+=grazingPane*.29;
+        outgoingLight+=vec3(.18,.29,.42)*grazingPane*(1.-societyRain*.94);
+        #include <output_fragment>
+      `);
       if(key==='fabric')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
         #include <emissivemap_fragment>
         vec3 unit=floor(societyPoint*vec3(.14,.315,.14));
@@ -251,6 +261,15 @@ export function materials(renderer,worldToSite){
             vec2 loc=(courtyard.xz-vec2(-6.4,4.5))/vec2(76.8,48.);
             vec4 field=texture2D(societySpill,loc);
             float nearGround=1.-smoothstep(.02,.85,courtyard.y);
+            vec2 planAt=courtyard.xz/.03;
+            float storey=mod(courtyard.y+.04,3.);
+            float facade=min(abs(planAt.y-306.),min(abs(planAt.y-1106.),abs(planAt.x-2110.)));
+            float soffit=(1.-smoothstep(3.,43.,facade))*step(505.,planAt.x);
+            float ceiling=smoothstep(1.4,2.73,storey);
+            float skirting=1.-smoothstep(.025,.25,storey);
+            float porch=step(975.,planAt.x)*step(planAt.x,1340.)*smoothstep(1035.,1082.,planAt.y)*step(planAt.y,1233.);
+            outgoingLight*=1.-soffit*(.13+.26*ceiling+.15*skirting);
+            outgoingLight*=1.-porch*(.18+.31*ceiling);
             outgoingLight*=mix(1.,pow(max(field.r,.47),1.31),nearGround);
             outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*nearGround*cityDay;
             vec3 lamp=field.g*vec3(3.04,1.51,.57)+field.b*vec3(1.51,2.43,3.22);

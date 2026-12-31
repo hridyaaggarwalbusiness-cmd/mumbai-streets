@@ -314,9 +314,12 @@ def _stock(k):
         liquid=kind in ('bottle','jar')
         col=rng.choice(colors)
         k.instance(kind,x,y,z,w,h,w if liquid else w*.52,col,'bottle' if liquid else 'fabric',rng.uniform(-.21,.21))
+        if kind=='packet':
+            for dy in (.02,.947):
+                k.instance('slat',x,y+h*dy,z,w*1.01,.37,w*.11,rng.choice((GOLD,IVORY,col)),'metal')
         if liquid:
             k.instance('can',x,y+h*.91,z,w*(.42 if kind=='bottle' else .94),h*.11,w*(.42 if kind=='bottle' else .94),rng.choice([RED,STEEL,WHITE,JADE]))
-        k.instance('can' if liquid else 'box',x,y+h*.28,z,w*1.02,h*.27,w*1.02 if liquid else w*.55,col,'metal')
+        k.instance('can' if liquid else 'box',x,y+h*.28,z,w*1.01,h*.26,w*1.02 if liquid else w*.55,col,'metal')
         if rng.random()<.78:
             k.sign(rng.choice(('NIMBU','TEJ','MIRCHI','BELA','LASSI','SURAJ','TARA','JAL')),x,y+h*.49,z+w*(.53 if liquid else .32),w*.85,h*.18,col,IVORY)
     _shop(k,1)
@@ -325,13 +328,13 @@ def _stock(k):
             pack(x-w/2+4+i*4.4,40.5,-4,3.7,rng.uniform(9,12),'bottle' if i%5 else 'jar')
         for j in range(2):
             for i in range(int((w-6)/9)):
-                pack(x-w/2+5+i*9,14+j*11.5,-5,8,9,'packet')
+                pack(x-w/2+5+i*9,14+j*11.5,rng.uniform(-10,-5),rng.uniform(5.2,7.4),rng.uniform(7.1,9.7),rng.choice(['packet','box','jar','can']))
     for a in range(4):
         for b in range(6):pack(73+b*6.7,14+a*12,-97,4,10,'bottle')
     for j in (-107,-96,-87,-66,-56,52,63,82,95,104):
         B(j,61,-5,.48,25,.48,INK,'metal')
         for i in range(4):
-            pack(j+rng.uniform(-1.7,1.7),54+i*7.1,-4+rng.uniform(-1,2),rng.uniform(7.2,9.4),rng.uniform(8.8,10.2),'packet')
+            pack(j+rng.uniform(-1.7,1.7),54+i*7.1,-4+rng.uniform(-1,2),rng.uniform(5.2,7.9),rng.uniform(7.1,8.75),'packet')
     for x in (-103,-93,-80,-70,66,79,91):
         pack(x,40.5,-17,8.5,rng.uniform(11,16),'jar')
     for x,z,r,w in [(462,1508,pi/2,184),(586,1376,0,68),(586,1640,pi,68)]:

@@ -25,15 +25,15 @@ scene.render.bake.use_clear=True
 # Vertical sides of a pair of interlocking casts. Adjacent columns share
 # the same winding edge offset, leaving 4 mm for the bedding mortar.
 points=[];faces=[];pigments=[]
-edge=[(0.,0.),(0.,.17),(.113,.27),(.113,.73),(0.,.83),(0.,1.)]
+edge=[(0.,0.),(0.,.17),(.184,.285),(.184,.715),(0.,.83),(0.,1.)]
 for j in range(-1,11):
     for i in range(-1,11):
         r=Random((j%10)*10+i%10)
         height=.0148+r.uniform(-.0012,.0012)
-        pigment=r.uniform(.78,.99)
+        pigment=r.uniform(.69,.98)
         heat=r.uniform(.72,1.)
         drift=.006 if r.random()<.042 else 0.
-        footprint=[(u,v) for u,v in edge]+[(u+1,v) for u,v in reversed(edge)]
+        footprint=[(u*(-1)**i,v) for u,v in edge]+[(1-u*(-1)**i,v) for u,v in reversed(edge)]
         a=len(points); n=len(footprint)
         for z in (-.003,height):
             for k,(u,v) in enumerate(footprint):

@@ -203,8 +203,8 @@ function draw() {
   estate.update(focus,mode,time,quality);
   uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
   const within=uniforms.siteFilm.value
-  sun.intensity=mode===8?.48-.36*within:mode===9?.24-.16*within:2.9
-  hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.32*within:1.15
+  sun.intensity=mode===8?.48-.44*within:mode===9?.24*(1-within):2.9
+  hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.49*within:1.15
   if(driver)cockpitRoot.userData.grip(mode!==7||contact.inside)
   road.update(x,-z,mode,time,quality);
   town.update(focus,mode,time,quality);

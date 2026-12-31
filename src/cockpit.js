@@ -368,7 +368,7 @@ function cockpit(p, reflection) {
   mesh(body, handGeo, hm);
   // The rider curls four fingers around each grip in the two cooler looks.
   const grips = group(bars);
-  const skin = mat(0xa65d3d,.62), joint = mat(0x985132,.73);
+  const skin = mat(0x915034,.67), joint = mat(0x79422b,.74);
   for (const s of [-1,1]) {
     const grip = group(grips, s*.224,.002,.03);
     grip.rotation.y = -s*.292;
@@ -393,8 +393,8 @@ function cockpit(p, reflection) {
     hand.computeVertexNormals();
     mesh(palm,hand,skin);
     for(let i=0;i<4;i++) {
-      const a=s*(i-1.5)*.0218, r=[.011,.0115,.0104,.009][i];
-      const h=.034-.00145*i, reach=.029-(i===3?.004:0);
+      const a=s*(i-1.5)*.0218, r=[.0098,.0102,.0096,.0082][i];
+      const h=.036-.0019*i, reach=.029-(i===3?.004:0);
       pipe(palm, i%2?joint:skin,[[a,.024,.036],[a,h,.012],
         [a,h-.005,-.015],[a,.006,-reach],[a,-.014,-reach+.004],[a,-.026,-.009]],r);
     }

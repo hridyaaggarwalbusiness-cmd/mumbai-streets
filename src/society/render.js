@@ -18,14 +18,14 @@ function frond(){
   for(let i=0;i<14;i++){
     c.rotate(Math.PI*2/14)
     const length=165+71*rng()
-    c.strokeStyle='#fff';c.lineWidth=5
+    c.strokeStyle='#fff';c.lineWidth=3.5
     c.beginPath();c.moveTo(0,0);c.lineTo(length,0);c.stroke()
     for(let j=0;j<19;j++){
       c.save();c.translate(length*(.06+j*.049),0)
       c.rotate((j%2===0?1:-1)*(.42+.81*rng()))
       c.scale(.61+rng()*.52,.41+rng()*.60)
       c.fillStyle='white';c.beginPath();c.moveTo(0,0)
-      c.quadraticCurveTo(17,18,44,1);c.quadraticCurveTo(19,-18,0,0);c.fill();c.restore()
+      c.quadraticCurveTo(17,14,39,1);c.quadraticCurveTo(19,-13,0,0);c.fill();c.restore()
     }
   }
   return new T.CanvasTexture(canvas)
@@ -40,11 +40,12 @@ function water(lib,reflection){
       '#include <output_fragment>',`
        if(societyRain>.5){
          vec4 projected=societyVP*vec4(societyPoint,1.);
-         vec2 st=projected.xy/projected.w*.5+.5+reliefNormal.xy*.088;
+         vec2 st=projected.xy/projected.w*.5+.5+reliefNormal.xy*.046;
          float border=smoothstep(0.,.06,min(min(st.x,st.y),min(1.-st.x,1.-st.y)))*step(.001,projected.w);
          float grazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
          vec3 incident=texture2D(societyImage,st).rgb;
-         outgoingLight=mix(outgoingLight,incident,border*societyWet*(.09+.58*grazing)*(.25+.75*bed));
+         float skim=border*societyWet*(.18+.54*sqrt(grazing))*(.54+.46*bed);
+         outgoingLight=outgoingLight*(1.-.63*skim)+incident*skim*1.38;
        }
        #include <output_fragment>`)
   }
@@ -156,7 +157,7 @@ export function society(scene,renderer,camera,site,reflection){
     ground=water(lib,reflection)
     for(const family of ['leaf','canopy']){
     const leaves=lib.get(family),previous=leaves.onBeforeCompile
-    if(family==='canopy'){leaves.alphaMap=frond();leaves.alphaTest=.63}
+    if(family==='canopy'){leaves.alphaMap=frond();leaves.alphaTest=.47;leaves.shadowSide=T.DoubleSide}
     leaves.onBeforeCompile=s=>{
       previous(s)
       s.vertexShader='uniform float societyTime,societyRain;\n'+s.vertexShader.replace('#include <begin_vertex>',`

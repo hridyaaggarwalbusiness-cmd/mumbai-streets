@@ -45,6 +45,31 @@ def build(k):
     shrubs=Random(144)
     for x,z in [(-167,226),(-124,195),(-14,196),(62,202),(173,214)]:
         canopy(k,shrubs,x,z,shrubs.uniform(1.55,2.14))
+    # The existing lot survey leaves two open setbacks either side of
+    # the compound. Pedestrian/service paving meets the Local 01 footpath.
+    # Keep the public road network unchanged and leave all housing intact.
+    k.part('edgeWalk',2)
+    for x in (-339,2446):
+        k.box(x,-8,876,96,7.52,1640,'ad9982','stone')
+        for side in (-1,1):
+            k.box(x+side*47,-2,876,4,3,1640,'cfbaa2','stone')
+            for z in range(90,1670,53):
+                k.box(x+side*33,-.4,z,24,.37,51,'c9b89c','paving')
+        for z in (1624,1672):
+            for j in range(-2,3):k.rod((x+j*15,-1,z),(x+j*15,22,z),1.72,'746552','metal')
+    k.box(1053,-8,66,2880,7.56,64,'afa38f','stone')
+    for x,z,w,d in ((-435,865,5,1593),(2544,697,5,1306),(1111,16,2846,4)):
+        k.box(x,-5,z,w,52,d,'ba9470')
+        k.box(x,47,z,w+3,4,d+3,'dfc9ae')
+    for x,z in [(-715,260),(-860,664),(-534,937),(-719,1190),(2686,432),(2738,1117),
+                (2785,267),(-255,708),(687,-114),(1030,-141),(1820,-86),(2244,-103)]:
+        canopy(k,shrubs,x,z,shrubs.uniform(1.67,2.48))
+    for x in (-233,2356):
+        for z in range(225,1650,119):
+            k.part('edgeWalk',2)
+            k.box(x,-6,z,59,8,110,'9a907d','stone')
+            for i in range(7):
+                spray(k,shrubs,x+shrubs.uniform(-12,12),shrubs.uniform(11,21),z+shrubs.uniform(-44,44),24,FRONDS)
     for z in (408,490):
         for x in range(12,224,9):
             k.part('garden',2)
@@ -505,13 +530,13 @@ def canopy(k,rng,x,z,s,tall=0):
     a=rng.uniform(0,tau)
     r=5.6 if tall else 3.8*s
     h=tall or rng.uniform(89,105)*s
-    spread=(54 if tall else 43*s)
+    spread=(54 if tall else 43*s)*rng.uniform(.77,1.27)
     # Preserve the surveyed temple sightline past the small garden tree.
     temple_view=(x==-89 and z==587)
     if temple_view:
         spread*=.7
     y0=h-88 if tall else h*.33
-    lean=6 if tall else 3.7*s
+    lean=6 if tall else rng.uniform(3.2,12)*s
     def axis(t):
         return (x+lean*sin(t*2.9)*cos(a)-(7*t if temple_view else 0),
                 y0*t,z+lean*sin(t*2.3)*sin(a))
@@ -538,9 +563,10 @@ def canopy(k,rng,x,z,s,tall=0):
     palette=rng.choice([('30542d','385e2d','436d34','558438','6b9140','81a34d'),
                         ('264d34','345637','416b38','4a793f','669147','779646'),
                         ('35502a','46642c','577438','628534','719038','8eaa4b')])
-    for j in range(7):
-        f=j/6
-        t=a+j*2.4
+    forks=rng.randint(5,9)
+    for j in range(forks):
+        f=j/(forks-1)
+        t=a+j*2.4+rng.uniform(-.32,.32)
         # The long clean boles at the gate fork over the lamps.
         u,y,v=trunk[-1]
         start=(u+(crown[0]-u)*f*.61,y+(h-y)*f*.61,v)
@@ -552,13 +578,13 @@ def canopy(k,rng,x,z,s,tall=0):
         k.sweep([start,joint,end],[r*.48,r*.29,r*.095],bark,'wood',4,False)
         # Offset sprays on each secondary branch cast broken-up shadows.
         # Larger, darker leaves form the heart of the canopy at long range.
-        for i in range(14):
+        for i in range(16):
             level=3 if i<4 else 2 if i<8 else 1
             k.part(part,level)
             q=i*2.4+t
             m=spread*rng.uniform(.05,.32)
             dy=spread*rng.uniform(-.26,.31)
-            d=spread*(.435 if i<4 else .369 if i<8 else .253)
+            d=spread*(.415 if i<4 else .313 if i<8 else .214)
             # First spray fills the dark, sheltered heart of each fork.
             if not i:
                 m,q=spread*.34, t+pi

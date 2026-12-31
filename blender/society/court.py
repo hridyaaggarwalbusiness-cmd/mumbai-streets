@@ -143,7 +143,25 @@ def _scooter(k):
     shell([(26.6,7,14,14.8),(27.6,8.1,14,15),(30.6,7.91,14,14.95),
            (31.44,7.45,14,14),(31.94,5,14,11)],LEATHER,'fabric')
     for s in BOTH:
-        k.ball(s*6.9,18.41,16.65,4.32,6.7,13.7,LIGHT,'metal',16)
+        # Sculpted side cover. Seat edge and vent slots follow the shell
+        # instead of disappearing inside its outer surface.
+        k.ball(s*6.7,18.41,16.65,4.1,6.64,13.57,'ebae28','metal',24)
+        def fair(t):
+            return (s*8.51,18.41+5.95*cos(t),16.65+12.15*sin(t))
+        P([fair(j*tau/42) for j in range(42)],.21,'69472c','metal',6,True)
+        P([(s*8.66,21.4,6.8),(s*10.61,21.1,15),(s*10.35,20.76,22),
+           (s*8.8,20,28.2)],.24,CHROME,'metal',7)
+        for i in range(5):
+            a=(i-2)*1.77
+            B(s*(10.77-.0104*a*a),16.8,16.65+a,.47,3.1,.68,'513c29','metal',.19)
+        P([(s*5.3,10,3),(s*6,2.2,7),(s*7.1,1.4,10)],.54,IRON)
+        B(s*6.82,1,9,2.3,.61,4.1,RUBBER,'metal',.23)
+        P([(s*2.8+.67*cos(t*.66),9+t*.117,-17.8+1.6*t/52+.7*sin(t*.66))
+           for t in range(53)],.16,CHROME,n=5)
+        for j in range(12):
+            t=j*tau/12
+            for z in (-19,19):
+                R((s*1.8,8.55+3.18*cos(t),z+3.18*sin(t)),(s*1.9,8.55+4.3*cos(t),z+4.3*sin(t)),.26,CHROME,n=5)
         P([(s*7.5,25,23),(s*9,29,25),(s*8,31,30),(s*6,31,31.5),
            (0,31,32)],.47,CHROME)
     # Flared apron and folded perimeter trim.
@@ -204,6 +222,9 @@ def _scooter(k):
         for t in range(3): B(s*(2+t*1.57),11.6,-4,.36,.16,19,'454241','metal')
     P([(8*cos(t*tau/32),29,14+15*sin(t*tau/32)) for t in range(32)],.17,
       'c9ab77','fabric',5,True)
+    for j in range(36):
+        t=j*tau/36
+        P([(8.1*cos(t+a),28.3,14+15.06*sin(t+a)) for a in (0,.095)],.079,CREAM,'fabric',4)
     R((-2.7,8.55,-19),(-2.7,10.6,-14.77),.98,'adad9f')
     R((-2.7,10.6,-14.77),(-2.7,17.9,-16),.58,IRON)
     P([(-2.7+.9*cos(t*pi/4),10.62+.136*t,-14.77+.85*sin(t*pi/4)-.023*t)

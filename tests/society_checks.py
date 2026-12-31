@@ -60,6 +60,26 @@ with sync_playwright() as w:
  return {floor:w.h,z:w.z,balconies:locs}}"""))
  assert len(set(data['walking']['balconies']))==19 and data['walking']['z']<730
  p.evaluate("key('t')")
+ p.evaluate("key('g')")
+ assert p.evaluate('G.gps.open')
+ p.locator('#visitSite').click()
+ assert p.evaluate('!G.gps.open && G.state.inside && Math.abs(position().z-1640)<1')
+ p.evaluate("key('g')")
+ p.locator('#navigation details summary').click()
+ assert p.locator('#gokulStops button').count()==10
+ p.locator('#gokulStops button').last.click()
+ record('guided',p.evaluate('G.gps.target.name'))
+ assert data['guided']=='Courtyard mosaic'
+ p.evaluate('G.gps.select(null)')
+ for label,x,z,waypoints,level in [
+     ('store',321,1525,[[381,1520],[449,1520],[490,1520]],8),
+     ('garden',349,455,[[294,451],[174,450],[-63,450],[-63,339]],14),
+     ('office',672,965,[[673,1040],[673,1156]],20),
+     ('Gada landing',1529,505,[[1524,411],[1524,313],[1524,237]],106),
+     ('club landing',1476,875,[[1478,957],[1478,1064],[1302,1064]],106)]:
+  path=p.evaluate('args=>onFoot(...args)',[x,z,waypoints])
+  record(label,path)
+  assert abs(path[-1]['h']-level)<1,label
  for i in range(3):
   p.evaluate('''async()=>{G.place(G.plan.sample(15,60,1,-1.5));G.estate.update(G.state,7,0,1)}''')
   empty=p.evaluate('G.estate.stats')

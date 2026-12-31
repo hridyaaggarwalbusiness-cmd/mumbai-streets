@@ -40,20 +40,24 @@ def _arch(k):
         B(s*151,0,0,82,55,11,OCHRE)
         # Elliptical spandrels plus stepped enamel crown, defined from survey radii.
         strips=[]
-        for i in range(41):
-            t=i/40
+        for i in range(87):
+            t=i/86
             strips.append(((84*cos(t*1.147),119*sin(t*1.147)),
                            (110*cos(t*1.254),144*sin(t*1.254))))
-        for a,b in (((29,109),(27,137)),((29,107),(27,139)),((24,107),(23,139)),
-                    ((24,105),(23,141)),((21,104),(19,141)),((19,103.5),(19,143))):
-            strips.append((a,b))
-        for i in range(8,-1,-1):
-            strips.append(((2*i,101+(2*i)**2/144),(2*i,153-10*(i/8)**2)))
+        # Two tangent cubic arcs connect the surveyed ellipse to the
+        # centre of the crest without stepped joins in the sheet metal.
+        inner,outer=strips[-1]
+        for i in range(1,33):
+            f=i/32;g=1-f
+            def crest(start,x,y,dx,dy,h):
+                return (start[0]*g**3+3*x*f*g*g+3*dx*f*f*g,
+                        start[1]*g**3+3*y*f*g*g+3*dy*f*f*g+h*f**3)
+            strips.append((crest(inner,26,106,18,100,100),crest(outer,21,143,13,153,153)))
         strips=[tuple((s*u,98+v) for u,v in (pair if s>0 else pair[::-1])) for pair in strips]
         _panel(k,strips,4.5,-4.5,IVORY,'29594b')
         # Lower curved cheeks and exposed iron spear points.
-        for j in range(20):
-            B(s*(112+4*j),54,0,4,36*(1-j/20)**2+.15,12,OCHRE)
+        _panel(k,[((s*(110+2*j),54),(s*(110+2*j),55+35*(1-j/41)**2))
+                  for j in range(42)],6,-6,OCHRE,'d08d32')
         level(2)
         for h in (68,82):
             B(s*151,h,0,82,1.4,1.8,WHITE,'metal')
@@ -101,13 +105,13 @@ def _arch(k):
     for f in (-1,1):
         level(2)
         k.rod((0,243.7,f*4.4),(0,243.7,f*5.3),4.5,GOLD,'brass',20)
-        for txt,y,w,h,fg in [('गोकुलधाम को. ऑप. ह. सोसायटी',224.5,95,14.5,'a52d18'),
-                             ('POWDER GALLI, NEAR FILM STUDIO',214.9,65,5.2,INK),
-                             ('MUMBAI - 400020',209.5,42,5,INK)]:
+        for txt,y,w,h,fg in [('गोकुलधाम को. ऑप. ह. सोसायटी',225,100,18.4,'a52d18'),
+                             ('POWDER GALLI, NEAR FILM STUDIO',212.6,63,5.8,INK),
+                             ('MUMBAI - 400020',206.9,40,5.6,INK)]:
             if y>220:
                 for j,word in enumerate(txt.split(' ')):
-                    u=[-32,-7,5,16,34][j]
-                    k.sign(word,u*f,y-u*u*.004,f*5.2,[31,16,9,11,25][j],h,IVORY,fg,0 if f>0 else pi)
+                    u=[-32,-6.5,6.5,17,35][j]
+                    k.sign(word,u*f,y-u*u*.004,f*5.2,[33,16,10,10,26][j],h,IVORY,fg,0 if f>0 else pi)
             else:k.sign(txt,0,y,f*4.84,w,h,IVORY,fg,0 if f>0 else pi)
         k.path([(i*2,249-.039*(i*2)**2,f*4.86) for i in range(-8,9)],.65,JADE,n=6)
         level(1)
@@ -313,15 +317,18 @@ def _stock(k):
     def pack(x,y,z,w,h,kind):
         liquid=kind in ('bottle','jar')
         col=rng.choice(colors)
-        k.instance(kind,x,y,z,w,h,w if liquid else w*(.32 if kind=='packet' else .69),col,'bottle' if liquid else 'fabric',rng.uniform(-.21,.21))
-        if kind=='packet':
+        if kind in ('packet','pouch') and rng.random()<.44:kind='pouch'
+        k.instance(kind,x,y,z,w,h,w if liquid else w*(.32 if kind in ('packet','pouch') else .69),col,'bottle' if liquid else 'fabric',rng.uniform(-.21,.21))
+        if kind in ('packet','pouch'):
             for dy in (.02,.947):
                 k.instance('slat',x,y+h*dy,z,w*1.01,.37,w*.11,rng.choice((GOLD,IVORY,col)),'metal')
+        if kind=='jar':
+            k.instance('can',x,y+.22,z,w*.87,h*rng.uniform(.48,.79),w*.87,rng.choice(('c1a064','a67a32','e0d490','b16637')),'wood')
         if liquid:
             k.instance('can',x,y+h*.91,z,w*(.42 if kind=='bottle' else .94),h*.11,w*(.42 if kind=='bottle' else .94),rng.choice([RED,STEEL,WHITE,JADE]))
-        k.instance('can' if liquid else 'box',x,y+h*.28,z,w*1.01,h*.26,w*1.02 if liquid else w*(.21 if kind=='packet' else .71),col,'metal')
+        k.instance('can' if liquid else 'box',x,y+h*.28,z,w*1.01,h*.26,w*1.02 if liquid else w*(.21 if kind in ('packet','pouch') else .71),col,'metal')
         if rng.random()<.78:
-            k.sign(rng.choice(('NIMBU','TEJ','MIRCHI','BELA','LASSI','SURAJ','TARA','JAL')),x,y+h*.49,z+w*(.53 if liquid else .154 if kind=='packet' else .369),w*.85,h*.18,col,IVORY)
+            k.sign(rng.choice(('NIMBU','TEJ','MIRCHI','BELA','LASSI','SURAJ','TARA','JAL','POHA','AMBA','KOKUM','CHANA','ZIRA')),x,y+h*.49,z+w*(.53 if liquid else .154 if kind in ('packet','pouch') else .369),w*.85,h*.18,col,IVORY)
     _shop(k,1)
     for x,w in [(-63,101),(81,67)]:
         for i in range(int((w-4)/4.4)):
@@ -349,5 +356,5 @@ def _stock(k):
             B(u,y,v,w,1.2,13,JADE,'metal',.18)
             if i==6:break
             for j in range(int(w/7.8)):
-                pack(u-w/2+5+j*7.8,y+1.2,v+rng.uniform(-1,3),6.7,rng.uniform(7.2,9.3),['packet','box','jar','packet','can','bottle'][i])
+                pack(u-w/2+5+j*7.8,y+1.2,v+rng.uniform(-3,3),rng.uniform(4.3,6.8),rng.uniform(5.7,9.6),['packet','box','jar','packet','can','bottle'][i if rng.random()<.7 else rng.randrange(6)])
         for s in (-1,1):B(u+s*w/2,8,v,1.8,70,13,JADE,'metal')

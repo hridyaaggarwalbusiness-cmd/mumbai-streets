@@ -35,3 +35,27 @@ window.roadTest=()=>{
   const exit=move([...entry].reverse().concat([[20,1827],[-123,1827]]),true,1.38)
   return {entered,exit,trace}
 }
+
+// Park by a doorway. Steer the walker using real inputs and the surveyed
+// floor queries. A discontinuity in a tread or jamb stalls the walk.
+window.onFoot=(x,z,points)=>{
+  if(!G.enterSite(x,z))throw Error('Parking bay blocked')
+  key('t')
+  const w=G.walker,k=G.controls
+  if(!w)throw Error('No space to dismount')
+  const trace=[]
+  for(const [u,v] of points){
+    for(let i=0;i<680;i++){
+      if(Math.hypot(w.x-u,w.z-v)<1.6)break
+      if(i===679)throw Error(JSON.stringify({u,v,w}))
+      const a=Math.atan2(u-w.x,w.z-v)-w.angle
+      const turn=Math.atan2(Math.sin(a),Math.cos(a))
+      k.a=turn<-.023;k.d=turn>.023;k.w=!k.a&&!k.d
+      tick(1)
+    }
+    k.a=k.d=k.w=false
+    trace.push({x:w.x,z:w.z,h:w.h})
+  }
+  key('t')
+  return trace
+}

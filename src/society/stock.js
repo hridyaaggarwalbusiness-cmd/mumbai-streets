@@ -22,13 +22,15 @@ function geometry(kind){
     g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.5,-.48,.44,-.05,0,.57,.05,.46,.37,-.05,.15,1,.5],3))
     g.setIndex([0,2,1,0,3,2,2,4,1,3,4,2]);g.computeVertexNormals()
   }else{
-    g=new T.BoxGeometry(1,1,1,1,kind==='packet'?10:1,1).translate(0,.5,0)
-    if(kind==='packet'){
+    const bag=kind==='packet'||kind==='pouch'
+    g=new T.BoxGeometry(1,1,1,bag?3:1,bag?7:1,1).translate(0,.5,0)
+    if(bag){
       const p=g.attributes.position
       for(let i=0;i<p.count;i++){
         const y=p.getY(i)
-        p.setX(i,p.getX(i)*(.94+.12*Math.cos(y*13))+.12*y*y)
-        p.setZ(i,p.getZ(i)*(.04+.58*Math.sin(y*Math.PI)**.69)+.11*y+.085*Math.cos(y*29+p.getX(i)*3))
+        const gusset=kind==='pouch'
+        p.setX(i,p.getX(i)*(gusset?1.02-.19*y:.91+.115*Math.cos(y*13))+(gusset?-.11:.12)*y*y)
+        p.setZ(i,p.getZ(i)*(gusset?.96-.9*y:.04+.67*Math.sin(y*Math.PI)**.69)+.11*y+.085*Math.cos(y*29+p.getX(i)*3))
       }
       g.computeVertexNormals()
     }
@@ -68,7 +70,7 @@ export function stock({instances,signs},lib,register){
   for(const [,,label,,,,w,h,bg,fg] of sorted){
     const key=[label,bg,fg].join('/')
     if(spots.has(key))continue
-    const height=Math.round(Math.min(112,Math.max(26,h*7))),width=Math.round(Math.min(1350,height*w/h))
+    const height=Math.round(Math.min(170,Math.max(26,h*8))),width=Math.round(Math.min(1350,height*w/h))
     if(u+width+4>2048){u=2;v+=line+5;line=0}
     spots.set(key,{u,v,width,height})
     u+=width+5;line=Math.max(line,height)

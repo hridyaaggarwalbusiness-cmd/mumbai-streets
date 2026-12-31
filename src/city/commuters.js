@@ -508,13 +508,28 @@ export function commuters(plan, cars, peds, birds, cow, green) {
         u.edge = e.id;
         u.home = at;
         u.start = time;
+        u.hold = null;
         u.dir = rand() < 0.5 ? -1 : 1;
         u.side = i % 2 ? 1 : -1;
         u.active = true;
       }
-      const e = plan.edges[u.edge],
-        phase = (time - u.start) * (i % 3 ? 1 : 0.15);
+      const e = plan.edges[u.edge];
+      // Pause the walking clock at the driveway while the auto crosses.
+      // Resume at the same footfall even after a long stop.
+      if (u.hold != null) {
+        u.start += time - u.hold;
+        u.hold = null;
+      }
+      const phase = (time - u.start) * (i % 3 ? 1 : 0.15);
       const at = u.home + u.dir * 11 * Math.sin(phase / 11);
+      if (e.id === 168 && u.side < 0 && plan.society) {
+        const site = plan.society.local(player.x, player.z);
+        const approaching = (at - 87) * u.dir * Math.cos(phase / 11) < 0;
+        const distance = Math.abs(at - 87);
+        if (approaching && distance > 3.8 && distance < 4.8 &&
+            Math.abs(site.x - 353) < 132 && Math.abs(site.z - 1725) < 145)
+          u.hold = time;
+      }
       const q = plan.sample(
         u.edge,
         at,

@@ -1,0 +1,291 @@
+{
+  "blueprint": {
+    "path": "docs/gokul/blueprint/Gokuldham-Entrance.html",
+    "bytes": 3106968,
+    "sha256": "b6cb4b5b55147e97071f2beb87700cdb27d1016b51981983999ba8d59fad85ed"
+  },
+  "survey": {
+    "path": "public/society/society-layout.json",
+    "bytes": 93960,
+    "sha256": "baf95ba1ed7d80f7e8a3b2b004991a65fd58c8941c5f06617394b85a8764714d"
+  },
+  "shells": [
+    {
+      "model": {
+        "path": "public/society/entrance.glb",
+        "bytes": 1532096,
+        "sha256": "7e51b3c170042335a373c443780d046e1ec60fdbd65d0808850ba1f925280678"
+      },
+      "source": {
+        "path": "blender/society/entrance.blend",
+        "bytes": 1005054,
+        "sha256": "a0fdb3fcec36ba751d6113ad9334346c163e3687c5b9e3f6f12409c818a12005"
+      },
+      "script": {
+        "path": "blender/society/entrance.py",
+        "bytes": 16573,
+        "sha256": "8f25c9eb16db3d454873f06dbc479066def8606629ca3c773e202faec436c74a"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        56832,
+        52688,
+        34316,
+        4504
+      ],
+      "signage": 353,
+      "instances": {
+        "jar": 63,
+        "can": 423,
+        "bottle": 91,
+        "box": 273,
+        "pouch": 47,
+        "slat": 242,
+        "packet": 74
+      },
+      "metadata": {
+        "path": "public/society/entrance.json",
+        "bytes": 130842,
+        "sha256": "8ae426bcccfa70266d145ce18f5f888a8440de5ff5ea38126c657f1324cade37"
+      }
+    },
+    {
+      "model": {
+        "path": "public/society/a.glb",
+        "bytes": 2133876,
+        "sha256": "b2bee35105f5742cd0b4379df1824dc4f4bb1c1b44035537bf62def2175a398b"
+      },
+      "source": {
+        "path": "blender/society/a.blend",
+        "bytes": 1099051,
+        "sha256": "b9e35c47420ddbaa83636af4c331e7fd78b4e9642e36b519a61ff6ff0d0d791d"
+      },
+      "script": {
+        "path": "blender/society/a.py",
+        "bytes": 30869,
+        "sha256": "7827d7ffcfecf60f1457f81422936c1d7b51ae96940256fd295a0994f14d963f"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        75554,
+        49570,
+        14420,
+        3664
+      ],
+      "signage": 9,
+      "instances": {
+        "flower": 32
+      },
+      "metadata": {
+        "path": "public/society/a.json",
+        "bytes": 3426,
+        "sha256": "9c69207d574d3427f1f156d3210a3ea73e3efc4bc154ad2467defd7ce6d69443"
+      }
+    },
+    {
+      "model": {
+        "path": "public/society/b.glb",
+        "bytes": 1735696,
+        "sha256": "7dd50a2c0a9ab54d666f07f89ddf10aa7f94d447300d27cd0398e146c413366a"
+      },
+      "source": {
+        "path": "blender/society/b.blend",
+        "bytes": 838541,
+        "sha256": "dfe8e556a0400e3f77fc37e46f13a22064c58fda4e38fc35341c1bac91d779d3"
+      },
+      "script": {
+        "path": "blender/society/b.py",
+        "bytes": 27471,
+        "sha256": "30a3c7e880a82a4b5227e6ea2c73e28c4ffaa5c804d0709b39ccfca4a265c7c8"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        58604,
+        43592,
+        27958,
+        2640
+      ],
+      "signage": 2,
+      "instances": {
+        "leaf": 761,
+        "pot": 10,
+        "flower": 50
+      },
+      "metadata": {
+        "path": "public/society/b.json",
+        "bytes": 74038,
+        "sha256": "3cabb69e36e4e22c46c177348823ceeafdd01b56409183a54ea13a86377a870c"
+      }
+    },
+    {
+      "model": {
+        "path": "public/society/cd.glb",
+        "bytes": 2212960,
+        "sha256": "697c3ee0b199ef0377e29bbeef3f85b8946f136d83db1875cce063bf1b5f91de"
+      },
+      "source": {
+        "path": "blender/society/cd.blend",
+        "bytes": 946934,
+        "sha256": "ad5d59030810da3b4dd2cc5175f94417e15aee4c23650fa8f0ecb05771548608"
+      },
+      "script": {
+        "path": "blender/society/cd.py",
+        "bytes": 27976,
+        "sha256": "b5c1e11661438115c521aab52737fa67eea5ca561d849c969bed41b1df73e117"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        76136,
+        67280,
+        34154,
+        15336
+      ],
+      "signage": 10,
+      "instances": {
+        "leaf": 360,
+        "flower": 169,
+        "pot": 16
+      },
+      "metadata": {
+        "path": "public/society/cd.json",
+        "bytes": 45771,
+        "sha256": "b520fdb4261641930e4d3134c33a1009e92ef7c55b86e9b99cdf13c0fc97ccc1"
+      }
+    },
+    {
+      "model": {
+        "path": "public/society/court.glb",
+        "bytes": 1951312,
+        "sha256": "c04f6eae8813843f845efce7741898c0c38a8f4ca3d50e07b29212911677a7d2"
+      },
+      "source": {
+        "path": "blender/society/court.blend",
+        "bytes": 1041283,
+        "sha256": "6efc43a8ed97893e2f79ced170d2a2d9dd714e2da38bea29496db4e51d467593"
+      },
+      "script": {
+        "path": "blender/society/court.py",
+        "bytes": 37692,
+        "sha256": "7dccd6e4190bc9ec97841cb02fc5ef488d80046abe1d48fe41688d395cc6b53f"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        65151,
+        57083,
+        29947,
+        7988
+      ],
+      "signage": 19,
+      "instances": {},
+      "metadata": {
+        "path": "public/society/court.json",
+        "bytes": 1863,
+        "sha256": "5aa654d96ff927cf10056b1bb20e5e01937b27d6d4c02cd10f9f264287b4bddb"
+      }
+    },
+    {
+      "model": {
+        "path": "public/society/garden.glb",
+        "bytes": 10912936,
+        "sha256": "e76ca6306159895e2d5e8785b7f8522fd48b6becaa34c81180e1775da72637ed"
+      },
+      "source": {
+        "path": "blender/society/garden.blend",
+        "bytes": 9060843,
+        "sha256": "e67b93a97ab52f669ddb7a9f16ad8807566c6ec60dc479c3aee59ada1604b6a5"
+      },
+      "script": {
+        "path": "blender/society/garden.py",
+        "bytes": 28007,
+        "sha256": "e4b7f8f30ce1e4e1c12765f2667e1a6eb497d763a3b2347b55d57510e1e51166"
+      },
+      "compression": [
+        "EXT_meshopt_compression"
+      ],
+      "cumulativeMeshTriangles": [
+        300374,
+        266778,
+        127708,
+        64660
+      ],
+      "signage": 1,
+      "instances": {
+        "grass": 16424,
+        "rock": 125
+      },
+      "metadata": {
+        "path": "public/society/garden.json",
+        "bytes": 1437039,
+        "sha256": "a5e882abdf26eb434d4a4eaa2a2c970e3fe5df08812f8dd0b6cfd43f4dadfa1e"
+      }
+    }
+  ],
+  "textures": [
+    {
+      "path": "public/society/textures/casts.ktx2",
+      "bytes": 1249010,
+      "sha256": "25c1de344ec89dfb8e9b670eea459b936ac27044cf9d569d2097b8108e6f713b",
+      "width": 1024,
+      "height": 1024,
+      "mipLevels": 11
+    },
+    {
+      "path": "public/society/textures/court-light.png",
+      "bytes": 178435,
+      "sha256": "254d427b007b74d1b4d99acc93d7c9459d12df222909dc0b961f3b5244b5cbe2"
+    },
+    {
+      "path": "public/society/textures/finishes-n.ktx2",
+      "bytes": 566275,
+      "sha256": "c3bd1513122640d7f2a34c860be688700ea520be9413808ee14871d188036955",
+      "width": 1024,
+      "height": 1024,
+      "mipLevels": 11
+    },
+    {
+      "path": "public/society/textures/finishes.ktx2",
+      "bytes": 961996,
+      "sha256": "991f8a4af4b73f6e40b6e8b6f4e460307a96a39f8bde2ae750e9f41f9eaf5387",
+      "width": 1024,
+      "height": 1024,
+      "mipLevels": 11
+    },
+    {
+      "path": "public/society/textures/relief.ktx2",
+      "bytes": 184053,
+      "sha256": "c1ed49e7f0a7cd01098e1001bbae0d3d2b56d35852df124f75b64931fb6bbc20",
+      "width": 1024,
+      "height": 1024,
+      "mipLevels": 11
+    }
+  ],
+  "decoding": [
+    {
+      "path": "public/society/textures/basis/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "public/society/textures/basis/basis_transcoder.js",
+      "bytes": 62337,
+      "sha256": "48a0ef319a28bf0224ee88ded34f74eaf97c175bba9eb18b47fb9720510ad6c4"
+    },
+    {
+      "path": "public/society/textures/basis/basis_transcoder.wasm",
+      "bytes": 499935,
+      "sha256": "79ae97d781e10a566659c689b7bb1de91726453f55f9f5e3bcc07a4e3904070f"
+    }
+  ],
+  "files": 21,
+  "bytes": 25979214
+}

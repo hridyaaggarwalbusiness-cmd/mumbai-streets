@@ -284,6 +284,20 @@ class Wing:
                 B(s*67.5,-12+3*j,29,5+j*1.7,3,9+6*j,'e5d7c0')
             self.potted(s*61,7,25,8+(s==side)*2,level==1)
             self.lod(2)
+        if side<0 and level==2:
+            self.lod(1)
+            # Air-conditioner cage, discharge line and a rolled bamboo shade.
+            B(-50,63,8,32,18,12,'cacbc3','metal',.58)
+            for j in range(8):B(-50,65+j*1.7,14,28,.83,1.3,'706f64','metal')
+            k.path([(-64,63,6),(-68,59,7),(-68,8,7)],.63,'b7a595')
+            k.rod((32,80,28),(71,80,28),3.4,'b48a57','wood',12)
+            for j in range(20):B(51,59+j,29,38,.86,.58,'ad8747' if j%3 else 'd3b684','wood')
+            for x in (35,66):B(x,59,29.5,.46,21,.32,'8e5e33','fabric')
+        if side>0 and level==1:
+            self.lod(1)
+            B(-43,7,28,36,13,12,'7c5236','wood',.4)
+            for x in (-54,-42,-30):self.plant(x,19,29,7,True)
+            for y in (10,17):B(-43,y,34,.0+37,1.1,1.3,'b48951','wood')
         self.frieze()
         self.rail()
         self.lod(1)
@@ -353,8 +367,8 @@ class Wing:
                 self.balcony(side,level)
                 bhide = side == -1 and level == 1
                 label = ('A. M. BHIDE' if bhide else 'R. S. SODHI') if side < 0 else ''
-                self.door(0,5,1,'94563a' if level==1 else '9d6843',label,
-                          bhide or side>0,bhide)
+                self.door(0,5,1,('94563a' if side<0 else '476963') if level==1 else ('73432c' if side<0 else 'a97340'),label,
+                          bhide or (side>0 and level==2),bhide)
                 for s in BOTH:
                     self.window(58*s,35,('748589','53606a') if side*level<1 else ('646a6b','858677'))
                     self.lantern(s*32,58,0)
@@ -515,6 +529,16 @@ class Wing:
         k = self.k
         B = k.box
         self.lod(2)
+        # A dark stairwell behind the cast glass, with a diagonal rail
+        # visible in silhouette and a diffuser above each half landing.
+        B(0,5,-48,125,72,3,'485c67')
+        B(0,58,-42,27,3,3,'f5e4b4','lightWarm')
+        for i in range(11):
+            x=(i-5)*10
+            h=31+i*3.5*(1 if level==2 else -1)
+            B(x,5,-18,9.96,h+9,8,'7f7771','stone')
+            B(x,h+14,-11,.6,16,1,'574445','metal')
+        k.path([(-55,61-19*(1 if level==2 else -1),-11),(55,61+19*(1 if level==2 else -1),-11)],.96,'60412f','wood')
         for i in range(6):
             for j in range(3):
                 x = (i-2.5)*20

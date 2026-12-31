@@ -322,7 +322,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  }
  let viewAll=false,last,stats={},changed=-1;
  function update(pos,mode,time,q,force=false){
-   const enclosed=pos.inside&&api.plan.society.local(pos.x,pos.z).z<1210;
+   const enclosed=pos.inside&&api.plan.society.local(pos.x,pos.z).z<1670;
    const radius=enclosed&&q<3?170:mode===8?190:[420,720,990,1350][q];
    if(viewAll)return;
    const now=performance.now();
@@ -341,8 +341,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
      visible++;
      if(d>cellSize*.72+380)continue;
      for(const l of c.lots){
-       const d=distance(l,pos),range=enclosed&&q<3?23:l.landmark?310:[28,49,90,148][q];
-       if(d<(enclosed&&q<3?38:[75,115,145,199][q]))mid.push([l,d]);
+       const d=distance(l,pos),range=enclosed&&q<3?(pos.y>14?82:23):l.landmark?310:[28,49,90,148][q];
+       if(d<(enclosed&&q<3?(pos.y>14?105:38):[75,115,145,199][q]))mid.push([l,d]);
        if(d<range+18)want.push({d,l,range})
      }
    }

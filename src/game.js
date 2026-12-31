@@ -212,8 +212,8 @@ function draw() {
   }
   sun.shadow.normalBias=.018-.008*within
   sun.shadow.bias=-.000095+.000042*within
-  sun.intensity=mode===8?.48-.44*within:mode===9?.24*(1-within):2.9
-  hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.49*within:1.15
+  sun.intensity=mode===8?.48*(1-within):mode===9?.24*(1-within):2.9
+  hemi.intensity=mode===8?1.25+.20*within:mode===9?.59+.57*within:1.15
   if(driver)cockpitRoot.userData.grip(mode!==7||contact.inside)
   road.update(x,-z,mode,time,quality);
   town.update(focus,mode,time,quality);

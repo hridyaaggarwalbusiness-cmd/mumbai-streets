@@ -41,11 +41,16 @@ function makeRain() {
     vec3 p = vec3(seed.x*14.-7., mod(seed.y*7.-seconds*(6.+2.*seed.w),7.), seed.z*27.);
     float drift = .10+.09*seed.x;
     p.x += drift*(p.y-3.);
-    p.xz+=lamp.xy-vec2(0.,13.5); p.y+=eye.y-1.5;
+    // Wrap in world space around the walking camera in the society.
+    // A balcony observer can be many metres from the parked auto.
+    vec2 size=vec2(22.,22.);
+    vec2 local=mod(seed.xz*size-eye.xz+.5*size,size)-.5*size;
+    p.xz=mix(p.xz+lamp.xy-vec2(0.,13.5),eye.xz+local+vec2(drift*(p.y-3.),0.),streetRain);
+    p.y+=mix(eye.y-1.5,max(eye.y-1.5,cameraPosition.y-3.),streetRain);
     vec4 q = viewMatrix*vec4(p,1.);
     float d = -q.z;
     // Light fades above each fascia and outside the turning headlamp cone.
-    vec3 offset = vec3(abs(p.x-eye.x)-6.8, p.y-2.55, mod(p.z,6.)-3.);
+    vec3 offset = vec3(abs(p.x-eye.x)-6.8, p.y-eye.y-1.1, mod(p.z,6.)-3.);
     float lamps = 1./(1.+.26*dot(offset,offset));
     vec2 forward = vec2(sin(lamp.z),-cos(lamp.z));
     vec2 rel = p.xz-lamp.xy;
@@ -54,7 +59,7 @@ function makeRain() {
     float beam = smoothstep(1.,2.8,along)*(1.-smoothstep(6.,15.,along))
                * (1.-smoothstep(.6,1.65,p.y-eye.y+1.5))*exp(-across*across/max(.01,.11*along*along));
     warmth = clamp(lamps*1.8+.65*beam,0.,1.);
-    intensity = (.021+.084*streetRain+.195*lamps+.095*beam)*(.32+.90*seed.w)
+    intensity = (.021+.154*streetRain+.195*lamps+.095*beam)*(.32+.90*seed.w)
               * smoothstep(.92,2.3,d)*(1.-smoothstep(8.,19.,d));
     q.xyz += mat3(viewMatrix)*vec3(drift,1.,0.)*corner.y*(.027+.037*seed.w);
     q.x += corner.x * max(.0018,.00155*d);
@@ -70,6 +75,7 @@ function makeRain() {
     vec2 site = fract(seed.xy+floor(age)*vec2(.618034,.414214));
     float radius = .022 + phase*(.051+.053*seed.w);
     vec3 p = vec3(lamp.x+(site.x-.5)*12., eye.y-1.5+.015,lamp.y+site.y*16.-8.);
+    p.xz=mix(p.xz,eye.xz+(site-.5)*vec2(16.),streetRain);
     vec4 q = viewMatrix*vec4(p,1.);
     warmth = clamp(.28*p.x,-1.,1.);
     intensity = smoothstep(.04,.18,phase)*(1.-smoothstep(.38,.96,phase))

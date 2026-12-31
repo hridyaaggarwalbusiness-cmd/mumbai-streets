@@ -8,7 +8,7 @@ const root='./society/textures/';
 const atlas={wood:0,tile:1,metal:2,brass:2,fabric:3};
 const finishes={
   plaster:[.98],tile:[.93],paving:[1],stone:[.87],wood:[.91],
-  metal:[.88,.67],vitreous:[.21,.34,.79],glass:[.11,.08,.083],bottle:[.16,.12,.39],
+  metal:[.88,.67],vitreous:[.21,.34,.79],glass:[.095,.13,.145],bottle:[.16,.12,.39],
   light:[.27],lightWarm:[.35],lightBlue:[.24],leaf:[.88],canopy:[.84],
   fabric:[1],sign:[.51],soil:[1],brass:[.63,.96],water:[.12,.09,.67]
 };
@@ -53,19 +53,19 @@ function relief(shader,key){
     float bed=smoothstep(.4,.84,height);
     float blemish=smoothstep(.46,.69,grit*.69+track*.29)*smoothstep(.15,.81,repairs);
     diffuseColor.rgb=mix(vec3(.154,.066,.032),diffuseColor.rgb,.40+.60*bed);
-    diffuseColor.rgb*=1.-.56*blemish;
+    diffuseColor.rgb*=1.-.263*blemish;
     float weathering=texture2D(societyGrain,societyUV*.76).g;
     float erosion=smoothstep(.42,.67,weathering+repairs*.083-.081);
     float touch=step(.865,repairs)*smoothstep(.32,.61,age);
-    diffuseColor.rgb*=.93+.09*repairs-.155*touch;
+    diffuseColor.rgb*=.916+.139*repairs-.074*touch;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.177,.096),.18*erosion);
     diffuseColor.rgb*=pigment.r*vec3(1.14,1.035+.12*pigment.b,.918+.22*pigment.b);
     diffuseColor.rgb*=.91+.116*age;
     float societyWet=0.;
     if(societyRain>.5){
       vec2 q=societyPoint.xz;
-      float low=(weathering-.5)*3.1+sin(q.x*.59+.37*sin(q.y*1.84))+sin(q.y*.85)+.29*cos(q.x*1.7+q.y);
-      societyWet=clamp(.05+smoothstep(.69,1.73,low+.12-age*.18)*.85+.23*(1.-height),0.,1.);
+      float low=(weathering-.5)*3.5+sin(q.x*.59+.37*sin(q.y*1.84))+sin(q.y*.85)+.29*cos(q.x*1.7+q.y);
+      societyWet=clamp(.17+smoothstep(-.55,1.1,low+.16-age*.18)*.78+.11*(1.-height),0.,1.);
       // Staggered impacts, locally expanding across the packed relief.
       vec2 cell=floor(q*1.69),at=fract(q*1.69)-.5;
       float seed=fract(sin(dot(cell,vec2(31.1,71.8)))*131.14);
@@ -73,12 +73,12 @@ function relief(shader,key){
       float t=fract(societyTime*.78+seed);
       float delta=(length(at)-t*.38)*68.;
       reliefNormal.xy+=3.7*at*sin(delta)*exp(-.052*delta*delta)*societyWet*(1.-t);
-      diffuseColor.rgb*=.84-.24*societyWet;
+      diffuseColor.rgb*=.91-.19*societyWet;
     }
     vec2 grain=texture2D(societyGrain,societyUV*5.5).xy-.5;
     reliefNormal.xy+=grain*.46*nearField;
     reliefNormal.xy=mat2(.8660254,-.5,.5,.8660254)*reliefNormal.xy;
-    reliefNormal.xy*=1.-societyWet*.31;
+    reliefNormal.xy*=1.-societyWet*.60;
   `:`
     vec2 local=vMapUv*${key==='fabric'?'2.25':'1.'};
     vec2 societyUV=vec2(${(index%2)*.5},${Math.floor(index/2)*.5})+
@@ -197,10 +197,10 @@ export function materials(renderer,worldToSite){
     const [roughness]=finishes[key];
     m.envMapIntensity=rain?.27:fog?.54:.79;
     if(key==='vitreous'){
-      m.opacity=.45;m.color.setHex(0x83c5ce);m.emissive.setHex(0xffb66a);m.emissiveIntensity=rain?.18:.0;
+      m.opacity=.38;m.color.setHex(0x83c5ce);m.emissive.setHex(0xffb66a);m.emissiveIntensity=rain?.31:fog?.035:0;
     }
     if(key==='fabric'){
-      m.emissive.setHex(0xffb973);m.emissiveIntensity=rain?.28:fog?.025:0;
+      m.emissive.setHex(0xffb973);m.emissiveIntensity=rain?.49:fog?.061:0;
     }
     if(key==='leaf'||key==='canopy'||key==='soil'){
       m.color.setScalar(rain?.59:1);
@@ -266,6 +266,13 @@ export function materials(renderer,worldToSite){
             vec2 loc=(courtyard.xz-vec2(-6.4,4.5))/vec2(76.8,48.);
             vec4 field=texture2D(societySpill,loc);
             float nearGround=1.-smoothstep(.02,.85,courtyard.y);
+            // Soften the edges of fixture pools between occlusion samples.
+            if(societyRain>.5&&courtyard.y<4.1){
+              vec2 m=vec2(.008,.013);
+              field.gb=field.gb*.28+.18*(texture2D(societySpill,loc+m).gb+
+                texture2D(societySpill,loc-m).gb+texture2D(societySpill,loc+vec2(m.x,-m.y)).gb+
+                texture2D(societySpill,loc+vec2(-m.x,m.y)).gb);
+            }
             vec2 planAt=courtyard.xz/.03;
             float storey=mod(courtyard.y+.04,3.);
             float facade=min(abs(planAt.y-306.),min(abs(planAt.y-1106.),abs(planAt.x-2110.)));
@@ -277,11 +284,19 @@ export function materials(renderer,worldToSite){
             outgoingLight*=1.-porch*(.18+.31*ceiling);
             outgoingLight*=mix(1.,pow(max(field.r,.47),1.31),nearGround);
             outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*nearGround*cityDay;
-            vec3 lamp=field.g*vec3(1.54,.99,.5)+field.b*vec3(1.37,1.98,2.75);
+            vec3 lamp=field.g*vec3(1.05,.72,.48)+field.b*vec3(1.37,1.98,2.75);
             vec2 scoot=courtyard.xz-vec2(60.72,16.2);
             vec2 tyre=vec2(dot(scoot,vec2(.92106,-.38942)),abs(dot(scoot,vec2(.38942,.92106)))-.57);
-            outgoingLight*=1.-nearGround*.67*exp(-dot(tyre*vec2(12.,5.),tyre*vec2(12.,5.)));
-            outgoingLight*=1.-nearGround*.31*exp(-dot(scoot,scoot)*2.4);
+            outgoingLight*=1.-nearGround*.86*exp(-dot(tyre*vec2(9.,4.),tyre*vec2(9.,4.)));
+            outgoingLight*=1.-nearGround*.47*exp(-dot(scoot,scoot)*2.4);
+            // Amber sconces in the A Wing bays and downlight in the stairwell.
+            if(societyRain>.5 && planAt.x>1992.){
+              float dx=.03*(planAt.x-2100.);
+              float dy=mod(courtyard.y-0.23,3.)-1.50;
+              float dz=.03*(abs(abs(planAt.y-706.)-195.)-32.);
+              float warm=1./(1.+dot(vec3(dx,dy,dz),vec3(dx,dy,dz))*4.);
+              outgoingLight+=vec3(1.36,.69,.25)*diffuseColor.rgb*warm;
+            }
             outgoingLight+=lamp*diffuseColor.rgb*(1.-smoothstep(2.3,4.1,courtyard.y))*max(societyRain,(1.-cityDay)*.53);
             #include <output_fragment>
           `);

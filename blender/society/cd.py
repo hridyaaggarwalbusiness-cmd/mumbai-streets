@@ -253,6 +253,12 @@ class Wing:
                             [2.25,1.95,1.23,1.95,1.04,1.82,2.1],WHITE,'stone',7,False)
                 else:b(x,5,28,.81,26,.81,'595249','metal')
             return
+        b(0,5,-31,124,65,3,'475864')
+        for i in range(6):
+            for j in range(4):
+                x=i*20-58+4*j
+                if i==floor or (i==3 and floor==2):continue
+                b(x,6,-16+j%2,4,58,2,'b3a882' if j%2 else '7a8381','fabric')
         # Cast green glass and pale enamel petals, separated by cement muntins.
         for i in range(6):
             for j in range(3):
@@ -387,6 +393,10 @@ class Wing:
         tone = self.seed.choice((TEAK, '8b4a30', '815036', '975f3f'))
         if lobby:
             tone = '8a4f30'
+        elif self.name=='D' and side<0:
+            tone = '4a766d'
+        elif self.name=='C' and side>0:
+            tone = '985f38'
         b(x,y,z-.6,36 if lobby else 35,66,4,DARK,'wood')
         b(x,y+.5,z+1.4,34,65.2,1.3,tone,'wood',.23)
         for j in SIDES:
@@ -400,7 +410,7 @@ class Wing:
             b(x,y,z+2,38,2.7,8,'d3bd99','stone',.24)
         self.level(1)
         # Raised fields in stepped mouldings.
-        for h, height in ((4,22),(30,32)):
+        for h, height in (((4,16),(23,17),(43,18)) if not lobby and self.name=='C' and side>0 else ((4,22),(30,32))):
             for i in ([0] if lobby else [-1,1]):
                 w = 28 if lobby else 13
                 centre = x+i*7.3

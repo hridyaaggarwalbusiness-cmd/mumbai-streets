@@ -1,0 +1,16 @@
+
+> test
+> node tests/network.mjs && node tests/traffic.mjs
+
+{
+  length: 87217.97791068003,
+  edges: 187,
+  junctions: 104,
+  signals: 56,
+  grade: 0.08941342789641286,
+  high: 21,
+  samples: 174533,
+  sides: 892,
+  paths: 198916
+}
+Traffic regression checks passed

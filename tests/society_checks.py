@@ -19,6 +19,13 @@ with sync_playwright() as w:
   data[k]=v
   print(k,str(v)[:300],flush=True)
   (out/'play.json').write_text(json.dumps(data,indent=2)+'\n')
+ # A live first frame has a hailer even before the player moves.
+ p.evaluate("G.update(1/45)")
+ assert p.evaluate("G.shift.candidate?.from.name==='Manik Tailors' && !G.shift.ride")
+ p.keyboard.press('g')
+ p.locator('#visitSite').click()
+ assert p.evaluate('G.state.inside && !G.shift.candidate && !G.shift.ride')
+ record('startShortcut',True)
  for i in range(2):
   ride=p.evaluate('roadTest()')
   record('roundTrip'+str(i+1),ride)

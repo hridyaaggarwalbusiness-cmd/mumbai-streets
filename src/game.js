@@ -30,8 +30,13 @@ function enterSite(px=330,pz=1640,angle=0){
   dirty=true;return true
 }
 gps.visit=()=>{
-  if(shift.ride||shift.locked()||shift.candidate)return shift.toast("Finish your passenger stop first.")
-  if(enterSite())shift.toast("T to explore on foot · O to move the gate",5)
+  // The starting bay is 18 m from a hailer. A wave alone is not a
+  // booked ride. Keep active negotiations and trips protected.
+  if(shift.ride||shift.locked())return shift.toast("Finish your passenger stop first.")
+  if(enterSite()){
+    shift.people.tick(0)
+    shift.toast("T to explore on foot · O to move the gate",5)
+  }
 }
 function exitCab(){
   if(walker){walker=drag=null;shift.toast("Back in the auto");return}

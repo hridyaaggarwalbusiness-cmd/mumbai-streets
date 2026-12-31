@@ -1,0 +1,113 @@
+{
+  "totals": {
+    "day": 1,
+    "savings": 1612,
+    "fuel": 1.975939758468826,
+    "completed": 6,
+    "cancelled": 0,
+    "reputation": 60,
+    "stars": 24,
+    "best": 0,
+    "active": true,
+    "cash": 242,
+    "upi": 750,
+    "tips": 21,
+    "rides": 6,
+    "distance": 14690.00844887287,
+    "consumed": 1.0240602415313422,
+    "expenses": 0,
+    "bonuses": 120,
+    "clean": 5,
+    "dailyStars": 24,
+    "highRating": false,
+    "capacity": 3,
+    "goals": [
+      {
+        "label": "Complete 5 rides",
+        "target": 5,
+        "reward": 50,
+        "done": true,
+        "progress": 5
+      },
+      {
+        "label": "Earn \u20b9300",
+        "target": 300,
+        "reward": 40,
+        "done": true,
+        "progress": 300
+      },
+      {
+        "label": "3 collision-free rides",
+        "target": 3,
+        "reward": 30,
+        "done": true,
+        "progress": 3
+      },
+      {
+        "label": "Above 4.5\u2605 after 4 rides",
+        "target": 4,
+        "reward": 40,
+        "done": false,
+        "progress": 4
+      }
+    ],
+    "rating": 4,
+    "dailyRating": 4,
+    "earnings": 1112,
+    "profit": 1112
+  },
+  "fully_driven": 6,
+  "restaged": 0,
+  "passengers": 12,
+  "driven_m": 14673.462425180402,
+  "cross_district": 4,
+  "collisions": 1,
+  "reload": true,
+  "errors": [],
+  "checks": {
+    "before": -1276.7115897395595,
+    "after": -1286.9467879260837,
+    "levels": [
+      [
+        130,
+        511.7177423163356,
+        19
+      ],
+      [
+        40,
+        271.79031620889685,
+        2
+      ]
+    ],
+    "kerb": 1.2204113699905952,
+    "cameras": true,
+    "map": true,
+    "pause": true,
+    "cinema": true,
+    "alternatives": [
+      {
+        "edges": [
+          15
+        ],
+        "driven": 2840.6367066367693,
+        "endpointError": 2.9456615460725373
+      },
+      {
+        "edges": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "driven": 3394.92559997575,
+        "endpointError": 3.111624944094401
+      }
+    ]
+  }
+}

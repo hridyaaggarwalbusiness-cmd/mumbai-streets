@@ -1,0 +1,107 @@
+{
+  "modelFiles": 118,
+  "tiles": 105,
+  "lots": 16273,
+  "propSites": 4108,
+  "forecourtSites": 118,
+  "probes": 12,
+  "stops": 446,
+  "districts": [
+    {
+      "district": 1,
+      "name": "Gulmohar Market",
+      "stops": 42,
+      "edge": 182,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 2,
+      "name": "Central Station",
+      "stops": 36,
+      "edge": 161,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 3,
+      "name": "Neem Colony",
+      "stops": 41,
+      "edge": 168,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 18.0
+    },
+    {
+      "district": 4,
+      "name": "Naral Point",
+      "stops": 59,
+      "edge": 123,
+      "approachErrorM": 0.01,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 5,
+      "name": "Crescent Drive",
+      "stops": 34,
+      "edge": 169,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 6,
+      "name": "Mill Junction",
+      "stops": 22,
+      "edge": 117,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 21.0
+    },
+    {
+      "district": 7,
+      "name": "Koli Lanes",
+      "stops": 18,
+      "edge": 143,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 6.0
+    },
+    {
+      "district": 8,
+      "name": "Iron Wharf",
+      "stops": 48,
+      "edge": 163,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 9,
+      "name": "Lake Campus",
+      "stops": 39,
+      "edge": 84,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 10,
+      "name": "Depot Road",
+      "stops": 46,
+      "edge": 158,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 11,
+      "name": "East Rise",
+      "stops": 29,
+      "edge": 153,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    },
+    {
+      "district": 12,
+      "name": "Creek Hills",
+      "stops": 32,
+      "edge": 94,
+      "approachErrorM": 0.0,
+      "footprintOffsetM": 0.0
+    }
+  ]
+}

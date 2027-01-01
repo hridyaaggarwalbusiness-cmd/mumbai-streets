@@ -181,7 +181,7 @@ function makeWeather() {
     for(const m of tails)m.emissiveIntensity=value===7?1:value===8?43:47;
     
   }
-  function draw(driver) {
+  function draw(driver,focus=contact) {
     const value=mode.value;
     if(value!==7)uniforms.flare.value.z=0;
     lens.visible=value!==7;
@@ -195,12 +195,16 @@ function makeWeather() {
       }
     }
     umbrellas(value===9);
-    rain(value===9&&!plan.covered(contact),driver);
+    rain(value===9&&!(walker?walker.sheltered:plan.covered(focus)),driver);
   }
-  function reflect(){
+  function reflect(focus){
     if(mode.value!==9)return;
-    up.set(-Math.sin(contact.heading)*contact.grade,1,Math.cos(contact.heading)*contact.grade).normalize();
-    point.set(x,contact.y,-z);
+    // The parked cab may be on another street, or even another level.
+    // A jump must never move the reflection plane into the air.
+    const deck=walker?plan.project(focus.x,focus.z,walker.floor??focus.y,null,1.5):contact
+    const grade=deck?.grade||0,h=deck?.heading||0
+    up.set(-Math.sin(h)*grade,1,Math.cos(h)*grade).normalize();
+    point.set(focus.x,focus.inside?site.height:deck?.y??walker?.floor??focus.y,focus.z);
     puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot,estate.ground].filter(Boolean),quality,time,view,still||cinema);
   }
   return {draw, reflect, set, puddles, get captures(){return puddles.captures}};

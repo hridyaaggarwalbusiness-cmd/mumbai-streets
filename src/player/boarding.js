@@ -15,10 +15,14 @@ export function pose(x,y,z,angle){
 }
 export function boarding(control){
   const hands=[new Vector3(),new Vector3()],feet=[new Vector3(),new Vector3()]
+  const braceGrip=new Vector3()
+  const sides=[-1,1]
   function controls(w,car){
     const a=(car.turn||0)*.29
-    for(const [i,k] of [[0,-1],[1,1]]){
-      point(car,k*.278*Math.cos(a),.608-k*.28*Math.sin(a),1.016,hands[i])
+    const c=Math.cos(a),s=Math.sin(a)
+    for(let i=0;i<2;i++){
+      const k=sides[i]
+      point(car,k*.278*c-.11358*s,.72-.11358*c-k*.278*s,1.017,hands[i])
       point(car,k*.164,.551,.405,feet[i])
     }
     w.handL=hands[0];w.handR=hands[1];w.footL=feet[0];w.footR=feet[1]
@@ -37,6 +41,9 @@ export function boarding(control){
       const h=control.ground(end.x,end.z,test)
       if(h==null||Math.abs(car.y-h)>.34||!control.clear(end.x,end.z,test,car))continue
       end.y=h
+      // Both soles and the space between the kerb and the sill must fit.
+      const sill=point(car,sign*1.025,.376)
+      if(!control.clear(sill.x,sill.z,test,car))continue
       if(w){
         if(Math.hypot(w.x-end.x,w.z-end.z)>1.68||Math.abs(w.y-end.y)>.45)continue
         let clear=true
@@ -45,6 +52,7 @@ export function boarding(control){
         }
         if(!clear)continue
       }
+      if(control.sweepDoor&&!control.sweepDoor(car,end,test))continue
       return {end,sign}
     }
     return null
@@ -85,8 +93,11 @@ export function boarding(control){
     const arm=sign<0?'handR':'handL'
     // Transfer the grip from the frame to the handlebar while settling in.
     const brace=1-ease(u,.55,.76)
-    if(brace)w[arm].lerp(point(car,sign*.52,.71,1.20),brace)
+    if(brace)w[arm].lerp(point(car,sign*.52,.71,1.20,braceGrip),brace)
     w.reach=ease(u,.05,.25)*brace
+    // Only the inner arm braces on the pillar. Release the other arm
+    // for balance until the pelvis actually starts sliding onto the seat.
+    if(u<.43)w[sign<0?'handL':'handR']=null
     if(u<.055)w.handL=w.handR=null
     for(let i=0;i<2;i++){
       const k=i?1:-1,f=feet[i],outside=k===sign
@@ -96,7 +107,9 @@ export function boarding(control){
       const d=outside?ease(u,.64,.97):ease(u,.49,.73)
       const right=blend(blend(sign*1.14+k*.12,sign*.588,a),k*.164,d)
       const h=blend(blend(end.y-car.y,.254,a),.405,d)
-      point(car,right,blend(.376,.551,d),
+      // Stagger the feet along the short running board as the hips pivot.
+      const front=blend(.376,outside?.25:.465,a)
+      point(car,right,blend(front,.551,d),
           h+Math.sin(a*Math.PI)*.14+Math.sin(d*Math.PI)*.102,f)
     }
     if(t<1)return false

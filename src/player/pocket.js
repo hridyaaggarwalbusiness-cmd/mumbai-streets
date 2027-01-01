@@ -34,9 +34,15 @@ export function pocket({money,gps,site,toast,parked}) {
   let hintKey='e'
   prompt.onclick=()=>tap(hintKey)
   const stick=pad.querySelector('div'),nub=stick.firstChild
-  let held=new Set()
+  const held=new Set(), stickAxis={x:0,z:0}
+  let walking=false
+  function release(){steer(0,0)}
+  window.addEventListener('blur',release)
   function steer(x,z){
-    for(const [k,pressed] of [['a',x<-.22],['d',x>.22],['s',z>.22],['w',z<-.22]]){
+    const r=Math.hypot(x,z)
+    const gain=walking&&r>.12?Math.min(1,(r-.12)/.88)/r:0
+    stickAxis.x=x*gain;stickAxis.z=z*gain
+    if(!walking)for(const [k,pressed] of [['a',x<-.22],['d',x>.22],['s',z>.22],['w',z<-.22]]){
       if(pressed===held.has(k))continue
       if(pressed)held.add(k);else held.delete(k)
       send(k,pressed)
@@ -49,7 +55,7 @@ export function pocket({money,gps,site,toast,parked}) {
   }
   stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);move(e)}
   stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))move(e)}
-  stick.onlostpointercapture=()=>steer(0,0)
+  stick.onlostpointercapture=stick.onpointercancel=release
   const buttons=[]
   for(const [k,name] of [['f','Exit'],['g','Map'],['e','Use'],['v','View'],['c','Zoom'],['p','Phone'],['control','Duck'],['shift','Run'],[' ','Jump']]){
     const b=document.createElement('button');buttons.push(b);b.textContent=name;pad.lastChild.append(b)
@@ -64,6 +70,7 @@ export function pocket({money,gps,site,toast,parked}) {
     setBottle(bottle+1);toast('Lime soda in bag · ₹15')
   }
   function show(id){
+    release()
     page=id
     panel.hidden=!page
     if(!page)return
@@ -100,6 +107,10 @@ export function pocket({money,gps,site,toast,parked}) {
   const help=document.querySelector('#hud .keys'),driveHelp=help.innerHTML
   let last
   function update(w,label,k,hide){
+    if(walking!==!!w||hide&&(stickAxis.x||stickAxis.z||held.size)){
+      release()
+      walking=!!w
+    }
     const visible=!!label&&!page&&!hide
     const tag=[!!w,label,k,hide,page].join('|')
     if(last===tag)return
@@ -111,5 +122,5 @@ export function pocket({money,gps,site,toast,parked}) {
     buttons.forEach((b,i)=>b.hidden=i>=3&&!w)
     buttons[0].textContent=w?'Enter':'Exit'
   }
-  return {show,buy,update,get page(){return page},get quiet(){return quiet}}
+  return {show,buy,update,stickAxis,release,get page(){return page},get quiet(){return quiet}}
 }

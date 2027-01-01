@@ -76,6 +76,19 @@ export function protagonist(options){
     return root
   }).finally(()=>ktx.dispose())
   const cashGrip=new T.Vector3()
+  const tiltFrame=new T.Quaternion(),yawUndo=new T.Quaternion(),vertical=new T.Vector3(0,1,0)
+  const base=new T.Vector3()
+  function alignCab(subject,car){
+    // Physics positions lie on a horizontal plane. Transform all anchors
+    // together into the chassis frame on slopes and while cornering.
+    const vehicle=options.vehicle
+    base.set(car.x,car.y,car.z)
+    tiltFrame.copy(vehicle.quaternion).multiply(yawUndo.setFromAxisAngle(vertical,car.heading))
+    function align(p){if(p)p.sub(base).applyQuaternion(tiltFrame).add(vehicle.position)}
+    align(root.position)
+    root.quaternion.premultiply(tiltFrame)
+    align(subject.handL);align(subject.handR);align(subject.footL);align(subject.footR)
+  }
   const start=new T.Vector3(),rot=new T.Quaternion()
   let blendAge=1,blendFov
   function transition(){
@@ -83,7 +96,8 @@ export function protagonist(options){
   }
   function toggle(w,car){
     if(!animate){toast('Getting ready to walk…');return w}
-    if(w&&(w.board||w.busy||w.seat>.01||!w.grounded||w.balcony))return w
+    if(w&&(w.board||w.busy||w.windup||w.seat>.01||!w.grounded||w.balcony))return w
+    objects.scan(w||car)
     const exit=cab.door(car,w)
     if(!exit){toast(w?'Stand beside the driver opening':'No clear exit · park with more space');return w}
     const target=cab.start(car,w,exit)
@@ -93,14 +107,17 @@ export function protagonist(options){
     return target
   }
   function balcony(w){
-    if(!w||w.board||w.busy||w.seat>.01||!site.overlaps(w.x,w.z))return
+    if(!w||!w.grounded||w.windup||w.board||w.busy||w.seat>.01||!site.overlaps(w.x,w.z))return
     if(!w.balcony)w.landing={x:w.x,y:w.y,z:w.z,angle:w.angle,yaw:w.yaw}
     const list=site.layout.balconies,b=list[w.balcony?list.indexOf(w.balcony)+1:0]
     if(b){
       const [x,h,z]=b.stand,angle=Math.atan2(b.view[0],-b.view[2])-site.yaw
       Object.assign(w,site.world(x,z,h),{angle,yaw:angle,tilt:-.15,balcony:b})
       toast(b.group+' · '+(list.indexOf(b)+1)+' / '+list.length)
-    }else{Object.assign(w,w.landing);w.balcony=null;toast('Back downstairs')}
+    }else{
+      if(objects.leaveBalcony(w,options.parked()))toast('Back downstairs')
+      return
+    }
     w.vx=w.vz=w.vy=w.speed=0;w.floor=w.y;w.grounded=true
   }
   function tick(w,car,keys,dt){
@@ -110,17 +127,19 @@ export function protagonist(options){
       if(cab.advance(w,car,dt)){transition();return null}
       if(!w.board)transition()
     }else if(!objects.tick(w,dt,car)){
-      control.move(w,keys,dt,car)
+      control.move(w,keys,dt,car,ui.stickAxis)
     }
     return w
   }
   const state={}
-  let animationAge=0,previousWalker
+  let animationAge=0,previousWalker,breathClock=0,stepClock=0
   const tread=stairs(site)
   const ground=(x,z)=>tread(x,z,control.ground(x,z,previous)??previous.floor??previous.y)
   function draw(w,car,mode,quality,hidden,hideUI,external=false){
     const dt=elapsed;elapsed=0
     const subject=w||driver
+    breathClock=(breathClock+dt*1.67)% (Math.PI*2)
+    stepClock=(stepClock+dt*subject.speed*4.25)% (Math.PI*2)
     previous=subject
     if(!w)cab.ride(driver,car)
     if(w){
@@ -137,7 +156,8 @@ export function protagonist(options){
           const reach=.132+.124*T.MathUtils.smoothstep(-w.tilt,.28,1.18)
           camera.position.x+=Math.sin(w.yaw)*reach
           camera.position.z-=Math.cos(w.yaw)*reach
-          camera.position.y+=Math.sin(w.speed*1.8+performance.now()*.002)*.006
+          camera.position.y+=Math.sin(breathClock)*.004+
+            (w.grounded&&!w.tread?Math.sin(stepClock*2)*Math.min(.01,w.speed*.005):0)
         }
       }else{
         const a=car.heading+w.board.sign*1.21
@@ -152,23 +172,35 @@ export function protagonist(options){
       camera.position.lerp(start,t);camera.quaternion.slerp(rot,t)
       camera.fov=T.MathUtils.lerp(camera.fov,blendFov,t);camera.updateProjectionMatrix()
     }
+    if(w?.board)control.boardCamera(camera,w,car)
     const label=w&&!w.board?objects.prompt(w,car):''
     const near=w&&!w.board&&!w.busy&&!w.balcony&&w.seat<.01&&Math.abs(w.y-car.y)<.48&&Math.hypot(w.x-car.x,w.z-car.z)<2.3
-    const available=near&&w.grounded&&Math.abs((w.x-car.x)*Math.cos(car.heading)+(w.z-car.z)*Math.sin(car.heading))>.8
+    const available=near&&w.grounded&&!w.windup&&!!cab.door(car,w)
     ui.update(w,label||(available?'Enter auto':''),label?'e':'f',hideUI)
     if(!animate)return
     root.visible=!hidden
+    if(hidden&&!w){
+      // The driving POV has its own animated cockpit. Skip the unseen rig
+      // and reset the pose throttle before the next exterior frame.
+      previousWalker=undefined
+      shade(null,mode,dt)
+      audio.update(dt,null,empty,mode,true,animate.feet)
+      return
+    }
     root.position.set(subject.x,subject.y,subject.z)
     root.rotation.set(0,Math.PI-subject.angle,0)
+    if(!w)alignCab(subject,car)
     selectDetail?.(quality,camera.position.distanceToSquared(root.position),state.first||external)
     root.updateMatrixWorld()
-    const rain=mode===9
-    if(rain!==wet){
-      wet=rain
-      for(const [m,c,r] of cloth){m.color.copy(c).multiplyScalar(rain?.76:1);m.roughness=rain?r*.63:r}
+    const exposed=mode===9&&!!w&&!w.sheltered
+    // Fabric darkens in the open and dries more slowly under the canopy.
+    const level=T.MathUtils.damp(Math.max(0,wet),Number(exposed),exposed?1.7:.25,dt)
+    if(Math.abs(wet-level)>.00001){
+      wet=level
+      for(const [m,c,r] of cloth){m.color.copy(c).multiplyScalar(1-.24*wet);m.roughness=r*(1-.37*wet)}
     }
     const {speed,turn,seat,drive,crouch,vy,grounded,handL,handR,footL,footR,reach}=subject
-    Object.assign(state,{snapTread:tread.center,tread:subject.tread||0,bench:!!subject.busy&&!subject.busy.gesture,speed,turn,seat,drive,crouch,vy,grounded,handL,handR,footL,footR,reach,quality,ground,
+    Object.assign(state,{board:subject.board,snapTread:tread.center,tread:subject.tread||0,bench:!!subject.busy&&!subject.busy.gesture,speed,turn,seat,drive,crouch,vy,grounded,handL,handR,footL,footR,reach,quality,ground,
       forward:(subject.forward||0)*speed,right:(subject.right||0)*speed,
       lookYaw:Math.atan2(Math.sin(subject.yaw-subject.angle),Math.cos(subject.yaw-subject.angle)),lookPitch:subject.tilt})
     if(!w){
@@ -179,15 +211,15 @@ export function protagonist(options){
     // Retain contact fidelity in motion. On low settings throttle only
     // steady idle or seated poses. Camera, physics and root still run each frame.
     animationAge+=dt
-    const steady=!speed&&!subject.busy&&!subject.board&&!vy&&!turn&&!reach
+    const steady=!speed&&!subject.busy&&!subject.board&&!vy&&!turn&&!reach&&!car.turn&&!options.shift.cashHand
     const interval=quality===0&&steady?(w?1/36:1/24):0
     let contacts=null
     if(animationAge>=interval||w!==previousWalker||animate.first!==state.first){
-      contacts=animate(Math.min(animationAge,.1),state)
+      contacts=animate(Math.min(animationAge,.16),state)
       animate.first=state.first;animationAge=0;previousWalker=w
     }
     shade(w,mode,dt)
-    audio.update(dt,w,contacts||empty,mode,ui.quiet||hidden,animate.feet)
+    audio.update(dt,w,contacts||empty,w?.sheltered?8:mode,ui.quiet||hidden,animate.feet)
   }
   return {root,control,ready,ui,toggle,tick,draw,balcony,objects,
     spawn:pose,zoom(){distance=(distance+1)%3},swap(){shoulder=-shoulder},

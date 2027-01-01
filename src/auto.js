@@ -675,10 +675,16 @@ function auto(p, root) {
   round(p, vinyl, 0, 0.624, -0.135, 0.659, 0.121, 0.455, 0.06);
   round(p, black, 0, 0.878, 0.1, 0.629, 0.469, 0.109, 0.048).rotation.x = 0.101;
   rod(p, gun, [0, 0.428, -0.845], [0, 0.99, -0.72], 0.038);
-  rod(p, chrome, [-0.339, 1.014, -0.61], [0, 0.99, -0.72], 0.015);
-  rod(p, chrome, [0.339, 1.014, -0.61], [0, 0.99, -0.72], 0.015);
-  round(p, paint, 0, 0.99, -0.728, 0.243, 0.136, 0.156, 0.059);
-  for (let k of [-1, 1]) rod(p, rubber, [k * 0.22, 1.017, -0.628], [k * 0.349, 1.017, -0.58], 0.02);
+  // Keep the steering assembly independent of the baked body. The two
+  // grasp targets are on the centre lines of these rubber sleeves.
+  const bars=group(root,0,0,-.72);
+  bars.name="Handlebar";
+  round(bars,paint,0,.99,-.008,.243,.136,.156,.059);
+  for(const k of [-1,1]){
+    rod(bars,chrome,[k*.339,1.014,.11],[0,.99,0],.015);
+    rod(bars,rubber,[k*.22,1.017,.092],[k*.349,1.017,.14],.02);
+  }
+  bake(bars);
   if (!rocketModels) loadRocketModels();
   const buf = new DataView(BIN.seated.buffer),
     cnt = buf.getUint16(0, true),

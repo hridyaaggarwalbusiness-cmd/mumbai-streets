@@ -2,6 +2,7 @@ const hero = group(scene),
   car = group(hero);
 const wheels = [];
 auto(car, hero);
+const handlebar=hero.getObjectByName("Handlebar");
 bake(car);
 const feet = new Map();
 function footprint(p, w, d, patches) {

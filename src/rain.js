@@ -159,7 +159,7 @@ function makeRain() {
     streaks.visible = ripples.visible = active;
     streetRain.value=walker?1:uniforms.siteFilm.value;
     clock.value = time;
-    location.value.copy(camera.position);location.value.y=(walker||contact).y+1.5;
+    location.value.copy(camera.position);location.value.y=(walker?.floor??walker?.y??contact.y)+1.5;
     lamp.value.set(x,-z,heading);
     pane.value.set(active && driver ? time : -1, Math.tan(camera.fov * PI / 360));
     const angle = active ? .985 * (1 - Math.cos(time * 3.1 + .85)) : 0;

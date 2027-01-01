@@ -51,6 +51,14 @@ for(const [x,z,h,count] of [[722,343,5,4],[1449,335,3,5],[2078,706,5,4],[1812,10
     actions.use(w,car)
   }
   assert.equal(w.balcony,first)
+  for(let i=0;i<count;i++){
+    const last=w.balcony
+    tick(w,{a:true},76)
+    assert.notEqual(actions.prompt(w),'Return downstairs',last.id)
+    actions.use(w,car)
+    assert.notEqual(w.balcony,last)
+  }
+  assert.equal(w.balcony,first)
   actions.use(w,car)
   assert.equal(w.balcony,null)
   assert.deepEqual(local(w),origin)
@@ -61,6 +69,13 @@ const gate=spawn(304,1422)
 actions.use(gate,car)
 tick(gate,{},95)
 assert.equal(site.gate,1)
+// Simulate a saved shortcut landing which became blocked by the gate.
+const b=layout.balconies[0]
+const [x,h,z]=b.stand
+const visitor={...pose(0,0,0,0),...site.world(x,z,h),balcony:b,landing:site.world(353,1345)}
+actions.use(visitor,car)
+assert(!visitor.balcony&&control.clear(visitor.x,visitor.z,visitor,car))
+assert(Math.abs(local(visitor).z-1345)>9)
 const walker=spawn(353,1440)
 tick(walker,{w:true},140)
 assert(local(walker).z>1345)
@@ -90,3 +105,59 @@ tick(club,{w:true},303)
 tick(club,{d:true},410)
 assert(club.y>site.height+2.9)
 console.log('Gada ascent and descent and two-flight clubhouse ascent passed.')
+
+// Reuse the same surveyed walk targets as tests/society_checks.py.
+for(const [x,z,points,expected] of [
+  [321,1525,[[381,1520],[449,1520],[490,1520]],8],
+  [349,455,[[294,451],[174,450],[-63,450],[-63,339]],14],
+  [672,965,[[673,1040],[673,1156]],20],
+  [1529,505,[[1524,411],[1524,313],[1524,237]],106],
+  [1476,875,[[1478,957],[1478,1064],[1302,1064]],106]
+]){
+  const w=spawn(x,z)
+  for(const [u,v] of points){
+    const goal=site.world(u,v)
+    for(let i=0;i<920;i++){
+      const d=Math.hypot(w.x-goal.x,w.z-goal.z)
+      if(d<.069)break
+      assert(i<919,JSON.stringify({u,v,p:local(w)}))
+      w.yaw=Math.atan2(goal.x-w.x,w.z-goal.z)
+      tick(w,{w:true,alt:d<.4})
+    }
+    tick(w,{},14)
+  }
+  assert(Math.abs(1+(w.y-site.height)/.03-expected)<1)
+}
+console.log('Survey routes passed for the store, garden, office and both staircases.')
+
+// Test landing clearance on either side with two real vehicle collision boxes.
+const {boarding,point}=await import('../src/player/boarding.js')
+const {PerspectiveCamera}=await import('three')
+const cab=boarding(control)
+function bike(side,distance=1.35){
+  const position=point(car,side*distance,.376)
+  return {g:{position,rotation:{y:0},visible:true},n:2}
+}
+const traffic=[bike(-1),bike(1)]
+const nearby=controller({plan,site,vehicles:traffic})
+const opening=boarding(nearby)
+assert.equal(opening.door(car),null)
+traffic[1].g.visible=false
+assert.equal(opening.door(car).sign,1)
+traffic[0].g.visible=false
+assert.equal(opening.door(car).sign,-1)
+const shoulder=new PerspectiveCamera()
+const origin=cab.door(car).end
+shoulder.position.set(car.x-3.4,car.y+1.43,car.z-.38)
+traffic.push(bike(-1,2.23))
+nearby.boardCamera(shoulder,origin,car)
+assert(shoulder.position.x>car.x-1.85&&shoulder.position.x<car.x-1.3)
+console.log('Alternate dismount, blocked doors and boarding camera sweep passed.')
+
+const analog=spawn(850,610)
+for(let i=0;i<70;i++)control.move(analog,{},1/90,car,{x:.3,z:-.4})
+assert(Math.abs(analog.speed-.75)<.01)
+assert(Math.abs(analog.vx**2+analog.vz**2-.75**2)<.01)
+for(let i=0;i<50;i++)control.move(analog,{},1/90,car,{x:0,z:0})
+assert(analog.speed<.001)
+console.log('Analog walking speed and release passed.')

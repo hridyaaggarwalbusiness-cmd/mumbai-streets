@@ -14,7 +14,7 @@ export function controller(options) {
     const y = ground(x, z, w);
     return y !== null && !blocked(x, z, y, radius, 1.79);
   }
-  function move(w, keys, dt, car) {
+  function move(w, keys, dt, car, stick) {
     if (!(dt > 0)) return;
     dt = Math.min(0.1, dt);
     prepare(w, car);
@@ -28,13 +28,13 @@ export function controller(options) {
     let r =
       Number(!!(keys.d || keys.arrowright)) -
       Number(!!(keys.a || keys.arrowleft));
+    if(stick&&(stick.x||stick.z)){f=-stick.z;r=stick.x}
     const length = Math.hypot(f, r);
     if (length) {
       f /= length;
       r /= length;
     }
-    w.forward = f;
-    w.right = r;
+
     const crouch = !!(keys.ctrl || keys.control);
     w.crouch = approach(w.crouch || 0, Number(crouch), 14, dt);
     const jump = !!(w.jumpQueued || keys.space || keys[" "]);
@@ -66,8 +66,9 @@ export function controller(options) {
       crouch || keys.alt ? 0.8 : running ? 3 + 2.45 * w.sprint : 1.5;
     const sin = Math.sin(w.yaw),
       cos = Math.cos(w.yaw);
-    const dx = f * sin + r * cos,
-      dz = -f * cos + r * sin;
+    const magnitude = Math.min(1,length)
+    const dx = (f * sin + r * cos) * magnitude,
+      dz = (-f * cos + r * sin) * magnitude;
     const heading = w.yaw + (!w.first && f > 0 ? r * 0.46 : 0);
     const delta=wrap(heading-w.angle);
     if (!length && !w.first && Math.abs(delta)>1.27) w.pivot=true;
@@ -121,7 +122,15 @@ export function controller(options) {
         }
       }
     }
-    w.speed = Math.hypot(w.x - startX, w.z - startZ) / (count*step);
+    const vx=(w.x-startX)/(count*step),vz=(w.z-startZ)/(count*step)
+    w.speed=Math.hypot(vx,vz)
+    // Drive blend weights from the resolved velocity. Pushing along a wall
+    // or coasting after a diagonal turn must not keep the old input angle.
+    if(w.speed>.015){
+      const c=Math.cos(w.angle),s=Math.sin(w.angle)
+      w.forward=(vx*s-vz*c)/w.speed
+      w.right=(vx*c+vz*s)/w.speed
+    }
   }
   let boom = 0,
     boomSpeed = 0,
@@ -202,5 +211,36 @@ export function controller(options) {
     );
     return boom;
   }
-  return { move, ground, clear, camera, setParked };
+  // The normal capsule includes the auto. Omit only that box while
+  // checking the opening itself. Restore it before walking resumes.
+  function sweepDoor(car,end,w) {
+    prepare(end,null);
+    try {
+      for(let i=0;i<=6;i++){
+        const t=.49+i*.085;
+        const x=car.x+t*(end.x-car.x), z=car.z+t*(end.z-car.z);
+        if(blocked(x,z,end.y+.08,.24,1.62))return false;
+      }
+      return true;
+    } finally {prepare(end,car)}
+  }
+  function boardCamera(cam,w,car) {
+    const aimX=(w.x+car.x)*.5, aimZ=(w.z+car.z)*.5;
+    const y=car.y+.93;
+    prepare(w,null);
+    const dx=cam.position.x-aimX, dy=cam.position.y-y, dz=cam.position.z-aimZ;
+    const count=Math.ceil(Math.hypot(dx,dy,dz)/.11);
+    for(let i=1;i<=count;i++){
+      const t=i/count, x=aimX+dx*t,z=aimZ+dz*t;
+      const h=floor(x,z,w,0);
+      if(blocked(x,z,y+dy*t-.18,.18,.36)||
+         (h===null&&options.site?.overlaps(x,z))||(h!==null&&h+.18>y+dy*t)){
+        const safe=(i-1)/count;
+        cam.position.set(aimX+dx*safe,y+dy*safe,aimZ+dz*safe);
+        break;
+      }
+    }
+    prepare(w,car);
+  }
+  return { move, ground, clear, camera, setParked, sweepDoor, boardCamera };
 }

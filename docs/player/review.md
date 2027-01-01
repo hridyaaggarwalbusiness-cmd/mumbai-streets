@@ -34,7 +34,7 @@ An additional third-person and first-person session found that the shirt collar 
 
 The base character is adapted from Rocketbox. It retains some angular features and textured rather than individually modelled hairs and lashes. Clothing is skinned, with sculpted folds rather than simulated fabric. There is no live speech or dialogue. Foot placement, grip, seat transitions and directional movement can still slide or intersect geometry. The city uses simplified collision shapes. Small props, upper-storey interiors and all street segments have not been exhaustively tested on foot. Some balcony access uses the existing viewpoint shortcut. Controls were checked in Chromium including touch emulation, not on physical phones. Browser output and simulation checks cannot verify speaker quality. See the [test procedure](../driver-notes.md) and the recorded [controls](controls.json), [routes](routes.json) and [passenger regression](fares.json).
 
-## Final capture and performance
+## First release performance
 
 [Front close-up](face.jpg) · [Rear inspection](back.jpg) · [Looking down in first person](first.jpg)
 
@@ -49,3 +49,21 @@ The cloud test did not meet 30 FPS. Chromium 156.0.8078.79 used ANGLE (Mesa, llv
 | Rain | 1.23 | 1.35 | 1.38 | 1.15 | 1.21 |
 
 Aggregate rate across the timed frames was 1.42 FPS. See the [raw timings, calls and triangles](performance.json).
+
+## Follow-up release
+
+The new build switches the player mesh without restarting the rig. Play Low uses the lighter character in third person and a shorter detail range for distant decorations. Inside the courtyard it reuses static building shadows between updates. The moving driver's contact layer still updates separately. The [integration test](integration.json) checked shadow reuse and restoration, steering, mesh switching and wet clothing under shelter.
+
+Before the last change to relax the trailing arm during entry and exit, the same 60-frame test in the same software renderer measured **1.65 FPS** overall. The first run measured 1.42 FPS. Mean submitted triangles for the main camera fell from 569,072 to 295,951 per frame, a 48.0% reduction. Those counts exclude the mirror, shadow and reflection passes. The timings include those passes when active. Individual cells contain only four samples and vary with host load. Sunny driving and rainy sprinting regressed in this run. This test missed the 30 FPS target. Dedicated graphics and physical mobile devices remain untested.
+
+| FPS | Driving | Exit | Walk | Sprint | Enter |
+|---|---:|---:|---:|---:|---:|
+| Sun | 0.99 | 1.63 | 1.76 | 2.16 | 1.73 |
+| Fog | 1.42 | 2.63 | 2.63 | 1.71 | 2.98 |
+| Rain | 1.80 | 1.56 | 1.73 | 0.84 | 1.95 |
+
+[Release measurements](performance-release.json) · [Steering](steering.jpg) · [Face](face.jpg) · [First person](first.jpg)
+
+The handlebar rotates with the front wheel. A test measured both middle knuckles within 4.3 cm of the rubber grip centres at left lock, neutral and right lock. The mesh test sampled vertices in the cab's width every third frame during entry and exit on both sides with each driver model. They stayed below the 1.68 m roof seam threshold in the sampled level-ground poses. This does not rule out limb or clothing intersections elsewhere.
+
+The access test visits all 19 balcony stops in both directions, checks the rail limits and verifies a safe return after a gate closes. It also exercises both public staircases, both blocked and alternate exit positions, the boarding camera near traffic, and the walking pad at half deflection. The balcony links switch between surveyed positions. They do not add fully modelled stairwells inside every wing.

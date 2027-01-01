@@ -15,7 +15,7 @@ let x = -1.22,
   mirrorTick = 0,
   rec = null;
 const mod = (a, b) => ((a % b) + b) % b;
-let dirty=true,quality=1,automatic=true,travelling=0,touched=false,impactSpeed=0;
+let dirty=true,quality=1,automatic=true,manualPreset=false,slowWindows=0,travelling=0,touched=false,impactSpeed=0;
 const startBay=plan.sample(168,177,1,-1.65);
 const site=plan.society;
 let contact,walker=null,inspection=null;
@@ -45,7 +45,7 @@ function exitCab(){
   if(shift.ride||shift.locked())return shift.toast("Finish your passenger stop first")
   if(Math.abs(v)>.3||paused)return shift.toast("Stop the auto to get out")
   walker=player.toggle(walker,cabPose())
-  if(walker){turn=v=0;orbit=drag=null;keys={}}
+  if(walker){turn=v=0;orbit=drag=null;keys={};player.ui.release()}
 }
 function locate(pt){
   inspection=walker=null;
@@ -80,7 +80,7 @@ const shift = makeShift();
 const weather = makeWeather();
 const estate=api.society(scene,renderer,camera,site,weather.puddles);
 const player=api.protagonist({
-  scene,renderer,plan,site,camera,gps,shift,money:shift.money,toast:shift.toast,
+  scene,renderer,plan,site,camera,gps,shift,vehicle:hero,money:shift.money,toast:shift.toast,
   parked:()=>({...contact,x,z:-z,heading,parked:true,name:'Parked auto'}),
   legacy:car.children.find(o=>o.geometry?.attributes.position.count===auto.driver.attributes.position.count),
   terrain:api.terrain,tiles:api.tiles,vehicles:population.vehicles
@@ -153,7 +153,9 @@ function update(dt) {
   }else{x+=dx;z-=dz;contact=next}
   travelling+=Math.sign(v)*Math.hypot(x-ox,z-oz);
   } else v=0;
-  population.step(walker?footRoad():contact,walker||cabPose(),dt,time,walker?cabPose():null);
+  // Reserve the outer landing through the exposed part of an exit.
+  const person=walker?.board&&!walker.board.enter?walker.board.end:walker
+  population.step(walker?footRoad():contact,person||cabPose(),dt,time,walker?cabPose():null);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
 }
@@ -174,6 +176,7 @@ const glass=renderer.domElement;
 glass.addEventListener('pointerdown',e=>{
   if((view!==1&&!walker)||gps.open||shift.panel||e.button!==0)return;
   glass.setPointerCapture(e.pointerId);
+  if(walker?.board||player.ui.page)return;
   if(walker){drag={x:e.clientX,y:e.clientY,walk:true,angle:walker.yaw,tilt:walker.tilt};return}
   drag={x:e.clientX,y:e.clientY,angle:orbit?.angle||0,tilt:orbit?.tilt||0};
 });
@@ -183,7 +186,7 @@ glass.addEventListener('pointermove',e=>{
     walker.tilt=clamp(walker.tilt-e.movementY*.003,-1.26,1.23)
     dirty=true
   }
-  if(!drag)return;
+  if(!drag||walker?.board||player.ui.page)return;
   if(drag.walk&&walker){
     walker.yaw=drag.angle+(e.clientX-drag.x)*.005;
     walker.tilt=clamp(drag.tilt-(e.clientY-drag.y)*.005,-1.26,1.23);dirty=true;return
@@ -202,7 +205,25 @@ glass.addEventListener('wheel',e=>{
   dirty=true;
 },{passive:false});
 glass.addEventListener('dblclick',()=>{orbit=null;dirty=true});
-let shadowTime=-1,shadowMode,shadowView;
+let shadowTime=-1,shadowMode,shadowView,shadowGate,shadowDoor,shadowGroups,shadowCourt
+const dynamicCasters=[]
+function deferCaster(o){
+  if(o.castShadow&&!o.isLight){dynamicCasters.push(o);o.castShadow=false}
+}
+// In the walled courtyard, cache just the building shadows in Play Low.
+// The moving character has a live bone projection and the cab has a contact
+// patch. Neither should leave a stale silhouette in the cached depth map.
+function drawWorld(keepStatic,eye=camera){
+  if(!keepStatic)return renderer.render(scene,eye)
+  for(const child of scene.children){
+    if(child!==estate.root&&!child.isLight)child.traverseVisible(deferCaster)
+  }
+  try{renderer.render(scene,eye)}
+  finally{
+    for(const o of dynamicCasters)o.castShadow=true
+    dynamicCasters.length=0
+  }
+}
 function draw() {
   const pos={...contact,x,z:-z,heading};
   const foot=walker?{x:walker.x,y:walker.y,z:walker.z,heading:walker.yaw}:inspection;
@@ -237,6 +258,7 @@ function draw() {
   for (let wheel of wheels) wheel.rotation.x = -travelling / 0.23;
   wheels[0].rotation.order = "YXZ";
   wheels[0].rotation.y = -turn * 0.29;
+  handlebar.rotation.y=wheels[0].rotation.y;
   hero.position.set(x, contact.y+bob * 0.32, -z);
   const grade=contact.grade*Math.cos(contact.heading-heading);
   hero.rotation.set(Math.atan(grade),-heading,-turn*v*.002,"YXZ");
@@ -292,14 +314,28 @@ function draw() {
       }
     }
   }
+  if(walker){
+    const q=focus.inside&&site.local(walker.x,walker.z)
+    const roadBelow=plan.project(walker.x,walker.z,walker.floor??walker.y,null,2)
+    walker.sheltered=plan.covered({...focus,edge:roadBelow?.edge,s:roadBelow?.s})||!!(q&&(
+      (q.x>536&&q.x<866&&q.z>1136&&q.z<1230)||
+      (q.x>478&&q.x<581&&q.z>1390&&q.z<1628)))
+  }
   player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection,still&&!!window.G?.lens)
   if(still&&window.G?.lens)window.G.lens(camera,player.root)
   const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
+  const court=quality===0&&focus.inside&&within>.99&&!inspection&&!walker?.tread&&!walker?.balcony
+  const expired=court
+    ? time-shadowTime>.85||shadowGroups!==estate.root.children.length||
+      Math.abs(shadowGate-site.gate)>.09||Math.abs(shadowDoor-site.door)>.15
+    : time-shadowTime>=1/[15,24,45][quality]-.0001
   const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
-    time-shadowTime>=1/[15,24,45][quality]-.0001||sun.target.position.distanceToSquared(aim)>.13;
+    shadowCourt!==court||expired||sun.target.position.distanceToSquared(aim)>(court?16:.13);
   if(refresh){
     sun.target.position.copy(aim);
     shadowTime=time;shadowMode=mode;shadowView=view;
+    shadowCourt=court;shadowGroups=estate.root.children.length
+    shadowGate=site.gate;shadowDoor=site.door
   }
   sun.position.copy(sun.target.position).addScaledVector(sunDir, 56);
   sky.position.copy(camera.position);
@@ -307,7 +343,7 @@ function draw() {
   const a = sunDir.clone().multiplyScalar(85).add(camera.position).project(camera);
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = refresh;
-  weather.draw(driver);
+  weather.draw(driver,focus);
   if (driver && (cinema || mirrorTick++ % 5 === 0)) {
     cockpitRoot.visible = false;
     rear.position.copy(follow(0,1.64,-.84));
@@ -324,15 +360,15 @@ function draw() {
       rear.lookAt(new V(0,1.34,.7).applyMatrix4(hero.matrixWorld));
     }
     renderer.setRenderTarget(reflection);
-    renderer.render(scene, rear);
+    drawWorld(court&&refresh,rear);
     hero.visible=lining.visible=false;
     cockpitRoot.visible = true;
     renderer.shadowMap.autoUpdate = false;
   }
   terrainView.reflect(renderer,camera,cockpitRoot,mode,quality,time,still||cinema);
-  weather.reflect();
+  weather.reflect(focus);
   renderer.setRenderTarget(rt);
-  renderer.render(scene, camera);
+  drawWorld(court&&renderer.shadowMap.autoUpdate);
   stats={...renderer.info.render,...renderer.info.memory,...town.stats,roads:road.stats,heap:performance.memory?.usedJSHeapSize};
   if(!perf.hidden){
     const a=history.slice().sort((a,b)=>a-b);
@@ -427,8 +463,8 @@ addEventListener("keydown", (e) => {
   if(gps.open)return;
   if(k==="f3")e.preventDefault()
   if(k==="f2"){e.preventDefault();perf.hidden=!perf.hidden;dirty=true;return}
-  if(!e.repeat&&!rec&&k==="l"){quality=(quality+1)%4;cinema=quality===3;scale=1;resize();dirty=true;}
-  if(!e.repeat&&k==="u"){automatic=!automatic;scale=1;resize();shift.toast(automatic?"Adaptive resolution":"Fixed resolution")}
+  if(!e.repeat&&!rec&&k==="l"){manualPreset=true;quality=(quality+1)%4;cinema=quality===3;scale=1;resize();dirty=true;}
+  if(!e.repeat&&k==="u"){automatic=!automatic;manualPreset=!automatic;slowWindows=0;scale=1;resize();shift.toast(automatic?"Adaptive resolution":"Fixed resolution")}
   if (k.startsWith("arrow")||k==="tab")e.preventDefault();
   if(!shift.panel&&(k==="f"||k==="t")){
     if(!e.repeat){exitCab();dirty=true}
@@ -490,9 +526,9 @@ let last = 0,
   ticks = 0;
 addEventListener("resize", () => (dirty = true));
 function frame(now) {
-  let delta = (now - last) * 0.001;
+  let delta = last ? (now - last) * 0.001 : 1/60;
   last = now;
-  if (dirty || (!paused && !shift.panel && !gps.open)) {
+  if (dirty || (!paused && !shift.panel && !gps.open && !player.ui.page)) {
     if(last&&delta>0&&delta<20){history.push(delta*1000);if(history.length>240)history.shift()}
     let dt=clamp(delta,.001,.16);
     while(dt>0){update(Math.min(dt,1/45));dt-=1/45}
@@ -504,6 +540,12 @@ function frame(now) {
       let rate = ticks / total;
       el("fps").textContent = Math.round(rate) + " FPS";
       if (!cinema && !paused && !shift.panel && automatic && ticks > 0 && delta>0 && delta<6) {
+        // Require repeated sustained misses. Never override a preset selected
+        // with L or a cinematic recording. Ignore one-off loading stalls.
+        slowWindows=rate<27&&quality===1&&!manualPreset?slowWindows+1:0
+        if(slowWindows>=3){
+          quality=0;slowWindows=0;resize();dirty=true
+        }
         let s = clamp(scale + (rate < 32 ? -0.1 : rate > 47 ? 0.05 : 0), 0.56, 1);
         if (Math.abs(s - scale) > 0.01) {
           scale = s;

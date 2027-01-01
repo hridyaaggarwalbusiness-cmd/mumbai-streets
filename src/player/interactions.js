@@ -142,13 +142,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
     if(w.balcony){
       const b=adjoining(w)
       if(b)return visit(w,b)
-      if(w.landing){
-        const landing=downstairs(w.landing,car)
-        if(!landing)return toast('Wait for space downstairs')
-        Object.assign(w,landing);w.floor=w.y;w.grounded=true;stop(w)
-      }
-      w.landing=w.balcony=null
-      return
+      return leaveBalcony(w,car)
     }
     if(w.busy){
       if(w.busy.rest){
@@ -171,9 +165,12 @@ export function interactions({site,scene,control,toast,buy,audio}){
       w.busy={p,before,angle,age:0,gesture:true}
     }
   }
+  function scan(w){
+    parkedNearby(w);control.setParked(parked);refresh=.35
+  }
   function tick(w,dt,car){
     refresh-=dt
-    if(refresh<=0){parkedNearby(w);control.setParked(parked);refresh=.35}
+    if(refresh<=0)scan(w)
     const b=w.busy
     if(!b)return false
     if(b.rest)return true
@@ -217,5 +214,12 @@ export function interactions({site,scene,control,toast,buy,audio}){
     }
     return true
   }
-  return {tick,prompt,use}
+  function leaveBalcony(w,car){
+    const landing=w.landing&&downstairs(w.landing,car)
+    if(!landing){toast('Wait for space downstairs');return false}
+    Object.assign(w,landing);w.floor=w.y;w.grounded=true;stop(w)
+    w.landing=w.balcony=null
+    return true
+  }
+  return {tick,prompt,use,leaveBalcony,scan}
 }

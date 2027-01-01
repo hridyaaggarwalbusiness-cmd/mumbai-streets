@@ -161,7 +161,7 @@ export function motion(root, clips = []) {
   const entries=Object.entries(actions), events=[];
   const update = (dt, s = {}) => {
     vi=qi=events.length=0;solving=true;
-    dt = clamp(dt, 0, 0.1);
+    dt = clamp(dt, 0, 0.16);
     time += dt;
     const damp = (a, b, k = 12) => MathUtils.damp(a, b, k, dt);
     const seat = s.seat || 0,
@@ -367,7 +367,7 @@ export function motion(root, clips = []) {
       airborne.addScaledVector(axis(Z),tuck*(.115*sign-.08));
       ankle.lerp(airborne, air);
       const sit = pedal
-        ? V().copy(pedal).addScaledVector(Y, 0.102)
+        ? V().copy(pedal).addScaledVector(axis(Y), 0.102)
         : toWorld(V(0.14 * sign, 0.102, 0.39));
       const entry = pedal
         ? 1
@@ -447,13 +447,14 @@ export function motion(root, clips = []) {
         add(f.arm[1],X,-air*.55);
       }
       const hand = s["hand" + f.side];
-      const amount = hand ? Math.max(reach, drive, seat) : seat;
+      const trailing = s.board?.sign === -f.s;
+      const amount = hand ? Math.max(trailing ? 0 : reach, drive, seat) : seat;
       if (amount < .001) continue;
       // The bars angle back at the ends. Build a frame from both anchors
       // so palms rotate with steering while the elbow stays free to bend.
       const bar = s.handL && s.handR ? V().copy(s.handL).sub(s.handR) : null;
       const holding = drive && bar && Math.abs(bar.length()-.556)<.026 &&
-        Math.abs(bar.y)<.02 && bar.dot(axis(X))>.45;
+        Math.abs(bar.dot(axis(Y)))<.02 && bar.dot(axis(X))>.45;
       const grip = holding ? smoothstep(drive, .12, .94) : 0;
       const rest = s.bench ? smoothstep(seat, .2, .98) : 0;
       const wrist = hand ? V().copy(hand).addScaledVector(axis(Z),-.069)
@@ -461,11 +462,11 @@ export function motion(root, clips = []) {
       let palm;
       if (grip || rest) {
         const across = grip ? bar.normalize() : axis(X);
-        const aim = V().crossVectors(across,Y).normalize();
+        const up=axis(Y),aim = V().crossVectors(across,up).normalize();
         const cant = grip ? .35*f.s : .11*f.s;
-        across.applyAxisAngle(Y,cant);
-        aim.applyAxisAngle(Y,cant);
-        if (grip) wrist.lerp(V().copy(hand).addScaledVector(aim,-.062).addScaledVector(Y,.027), grip);
+        across.applyAxisAngle(up,cant);
+        aim.applyAxisAngle(up,cant);
+        if (grip) wrist.lerp(V().copy(hand).addScaledVector(aim,-.062).addScaledVector(up,.027), grip);
         // Rocketbox hand +X follows the middle finger, +Y faces the palm.
         palm = Q().setFromRotationMatrix(basis.makeBasis(aim,V().crossVectors(across,aim),across));
         if(rest)palm.multiply(Q().setFromAxisAngle(Z,.31));

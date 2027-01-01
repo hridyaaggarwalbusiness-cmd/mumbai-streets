@@ -1,4 +1,4 @@
-import {BufferAttribute} from 'three'
+import {BufferAttribute,BufferGeometry} from 'three'
 import {MeshoptSimplifier as simplify} from 'meshoptimizer'
 
 // Share positions, UVs and normals. Bound collapse error in metres to
@@ -17,7 +17,9 @@ export function cabDetail(hero){
       const [indices]=simplify.simplify(new Uint32Array(g.index.array),p.array,3,
         3*Math.floor(g.index.count*.13),.006,['ErrorAbsolute'])
       if(indices.length<.9*g.index.count){
-        const low=g.clone()
+        const low=new BufferGeometry()
+        low.boundingSphere=g.boundingSphere
+        low.boundingBox=g.boundingBox
         low.attributes=g.attributes
         low.setIndex(new BufferAttribute(new g.index.array.constructor(indices),1))
         pairs.push({o,g,low})

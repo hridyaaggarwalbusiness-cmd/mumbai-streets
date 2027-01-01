@@ -221,7 +221,7 @@ export function protagonist(options){
     shade(w,mode,dt)
     audio.update(dt,w,contacts||empty,w?.sheltered?8:mode,ui.quiet||hidden,animate.feet)
   }
-  return {root,control,ready,ui,toggle,tick,draw,balcony,objects,
+  return {root,control,ready,get rigReady(){return !!animate},ui,toggle,tick,draw,balcony,objects,
     spawn:pose,zoom(){distance=(distance+1)%3},swap(){shoulder=-shoulder},
     use(w,car){if(!w.board)objects.use(w,car)}}
 }

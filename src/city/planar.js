@@ -7,7 +7,7 @@ export function planar(type=T.UnsignedByteType){
  const vp=new T.Matrix4(),deck=new T.Plane(),clip=new T.Vector4(),corner=new T.Vector4(),dir=new T.Vector3();
  const previous=new T.Vector3(),rotation=new T.Quaternion();
  let stamp=-1,lastKey,captures=0;
- function capture(renderer,scene,camera,normal,point,hidden,quality,time,key,force){
+ function capture(renderer,scene,camera,normal,point,hidden,quality,time,key,force,estate){
    const w=[192,384,544,800][quality],h=Math.round(w/camera.aspect);
    if(!force&&key===lastKey&&target.width===w&&target.height===h&&time>=stamp&&
       time-stamp<1/[9,18,28,60][quality]&&rotation.angleTo(camera.quaternion)<.025&&previous.distanceToSquared(camera.position)<.25)return;
@@ -34,10 +34,12 @@ export function planar(type=T.UnsignedByteType){
      hidden.forEach(o=>o.visible=false);
      renderer.shadowMap.autoUpdate=false;
      renderer.setRenderTarget(target);
+     estate?.preparePass(eye,true,false);
      renderer.render(scene,eye);
      previous.copy(camera.position);rotation.copy(camera.quaternion);
      stamp=time;lastKey=key;captures++;
    }finally{
+     estate?.restorePass();
      renderer.setRenderTarget(saved);
      renderer.shadowMap.autoUpdate=auto;
      hidden.forEach((o,i)=>o.visible=flags[i]);

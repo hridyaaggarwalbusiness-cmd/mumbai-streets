@@ -205,7 +205,7 @@ function makeWeather() {
     const grade=deck?.grade||0,h=deck?.heading||0
     up.set(-Math.sin(h)*grade,1,Math.cos(h)*grade).normalize();
     point.set(focus.x,focus.inside?site.height:deck?.y??walker?.floor??focus.y,focus.z);
-    puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot,estate.ground].filter(Boolean),quality,time,view,still||cinema);
+    puddles.capture(renderer,scene,camera,up,point,[asphalt,cockpitRoot,estate.ground].filter(Boolean),quality,time,view,still||cinema,quality===0?estate:null);
   }
   return {draw, reflect, set, puddles, get captures(){return puddles.captures}};
 }

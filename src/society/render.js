@@ -316,7 +316,44 @@ export function society(scene,renderer,camera,site,reflection){
       hinge.rotation.y=id==='officeDoor'?-site.door*1.55:(id==='gateWest'?-1:1)*1.2627963*site.gate
     }
   }
-  return {root,update,hit:shell.hit,get ground(){return ground},get ready(){return ready},get stats(){
+  // Three tests spheres by default. Long thin facades and planting bands
+  // need a second, tighter local box test. Restrict this to one pass at a
+  // time so a culled batch can still cast shadows or appear in a mirror.
+  const planes=new T.Frustum(),clip=new T.Matrix4(),omitted=[],trimmed=[]
+  function preparePass(eye,reflected,shadow){
+    if(!root.visible)return
+    clip.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).multiply(root.matrix)
+    planes.setFromProjectionMatrix(clip)
+    for(const group of pools.values()){
+      if(!group.visible||pivots[group.name])continue
+      for(const o of group.children){
+        if(!o.visible||shadow&&o.castShadow)continue
+        const data=o.userData
+        if(!planes.intersectsBox(data.bounds)){
+          omitted.push(o)
+          o.visible=false
+        }else if(reflected&&data.layers){
+          // Wet paving blurs subpixel details. Keep the actual shell and
+          // balcony layer and leave the close fixtures to the direct view.
+          const count=data.layers[2]
+          if(!count){
+            omitted.push(o)
+            o.visible=false
+          }else if(count<o.geometry.drawRange.count){
+            data.savedCount=o.geometry.drawRange.count
+            trimmed.push(o)
+            o.geometry.setDrawRange(0,count)
+          }
+        }
+      }
+    }
+  }
+  function restorePass(){
+    for(const o of omitted)o.visible=true
+    for(const o of trimmed)o.geometry.setDrawRange(0,o.userData.savedCount)
+    omitted.length=trimmed.length=0
+  }
+  return {root,update,preparePass,restorePass,hit:shell.hit,get ground(){return ground},get ready(){return ready},get stats(){
     return {live,errors,groups:pools.size,visible:[...pools.values()].filter(g=>g.visible).length}
   }}
 }

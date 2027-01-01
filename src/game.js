@@ -41,9 +41,17 @@ gps.visit=()=>{
 }
 function cabPose(){return {x,z:-z,y:contact.y,heading,turn}}
 function footRoad(){return plan.project(walker.x,walker.z,walker.y,null,24)||contact}
+let queuedExit=null
 function exitCab(){
+  if(queuedExit){queuedExit=null;return shift.toast('Exit cancelled')}
   if(shift.ride||shift.locked())return shift.toast("Finish your passenger stop first")
   if(Math.abs(v)>.3||paused)return shift.toast("Stop the auto to get out")
+  // On a cold visit, the gate can finish streaming before the rig.
+  // Honor one request only while the same auto remains stopped.
+  if(!player.rigReady){
+    queuedExit={x,z}
+    return shift.toast('Getting ready to walk…')
+  }
   walker=player.toggle(walker,cabPose())
   if(walker){turn=v=0;orbit=drag=null;keys={};player.ui.release()}
 }
@@ -87,7 +95,13 @@ const player=api.protagonist({
   legacy:car.children.find(o=>o.geometry?.attributes.position.count===auto.driver.attributes.position.count),
   terrain:api.terrain,tiles:api.tiles,vehicles:population.vehicles
 })
-player.ready.then(()=>dirty=true).catch(e=>{console.error(e);shift.toast("Driver model failed to load")})
+player.ready.then(()=>{
+  dirty=true
+  const request=queuedExit
+  queuedExit=null
+  if(request&&!walker&&!gps.open&&!shift.panel&&!player.ui.page&&
+      request.x===x&&request.z===z&&!paused)exitCab()
+}).catch(e=>{queuedExit=null;console.error(e);shift.toast("Driver model failed to load")})
 const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
@@ -390,9 +404,14 @@ function draw() {
   terrainView.reflect(renderer,camera,cockpitRoot,mode,quality,time,still||cinema);
   weather.reflect(focus);
   renderer.setRenderTarget(rt);
-  if(court)api.occludeTraffic(site,camera.position,population.vehicles)
-  drawWorld(court&&renderer.shadowMap.autoUpdate);
-  if(court)api.restoreTraffic();
+  try{
+    if(court)api.occludeTraffic(site,camera.position,population.vehicles)
+    estate.preparePass(camera,false,renderer.shadowMap.autoUpdate)
+    drawWorld(court&&renderer.shadowMap.autoUpdate)
+  }finally{
+    estate.restorePass()
+    if(court)api.restoreTraffic()
+  }
   stats={...renderer.info.render,...renderer.info.memory,...town.stats,roads:road.stats,heap:performance.memory?.usedJSHeapSize};
   if(!perf.hidden){
     const a=history.slice().sort((a,b)=>a-b);

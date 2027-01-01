@@ -83,7 +83,7 @@ const perf=document.createElement('pre');perf.id='perf';perf.hidden=true;documen
 const history=[];let stats={};
 const shift = makeShift();
 const weather = makeWeather();
-const estate=api.society(scene,renderer,camera,site,weather.puddles);
+const estate=api.society(scene,renderer,site,weather.puddles);
 const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
@@ -505,6 +505,7 @@ async function prepare(){
   // Three r152 has no compileAsync. The covered draw also primes variants
   // missed by compile, including shadows and the film passes.
   draw();
+  estate.prime(rt);
   const gl=renderer.getContext();
   if(gl.fenceSync){
     const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);

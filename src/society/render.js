@@ -103,7 +103,7 @@ function drips(root){
   const lines=new T.LineSegments(g,m);lines.frustumCulled=false;root.add(lines)
   return (t,mode)=>{lines.visible=mode===9;clock.value=t}
 }
-export function society(scene,renderer,camera,site,reflection){
+export function society(scene,renderer,site,reflection){
   const root=new T.Group(),loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const base=site.world(0,0)
   root.name='Gokuldham Society';root.position.set(base.x,base.y,base.z);root.rotation.y=site.yaw
@@ -178,21 +178,34 @@ export function society(scene,renderer,camera,site,reflection){
         await new Promise(r=>setTimeout(r,2))
       }
     }
-    ready=Promise.all([lib.ready,worker(),worker()]).then(()=>{
-      if(generation!==version)return
-      // Prime one mesh per shader while approaching from the city. Reuse
-      // the same light configuration and target as the production renderer.
-      const cache=new Set(),warm=new T.Scene()
-      warm.environment=scene.environment;warm.fog=scene.fog
-      warm.children=scene.children.filter(o=>o.isLight)
-      for(const g of pools.values())for(const m of g.children){
-        const signature=m.material.name+'-'+!!m.isInstancedMesh
-        if(cache.has(signature))continue
-        cache.add(signature);warm.children.push(m)
-      }
-      if(!location.hash.includes('still')&&'requestIdleCallback' in window)
-        requestIdleCallback(()=>{if(generation===version)renderer.compile(warm,camera)},{timeout:1800})
-    }).catch(e=>{errors.push('textures');console.error(e)})
+    ready=Promise.all([lib.ready,worker(),worker()]).catch(e=>{errors.push('textures');console.error(e)})
+  }
+  // The street camera starts with the entire estate behind it. Prime its
+  // actual buffers and linear shader variants once while the loader is up.
+  // Reuse world matrices from the covered draw without reparenting meshes.
+  function prime(target){
+    if(!live)return
+    const warm=new T.Scene()
+    warm.matrixWorldAutoUpdate=false
+    warm.environment=scene.environment;warm.fog=scene.fog
+    warm.children=scene.children.filter(o=>o.isLight)
+    for(const group of pools.values())warm.children.push(...group.children)
+    const eye=new T.OrthographicCamera(-80,80,80,-80,.1,200)
+    const {x,y,z}=site.center
+    eye.position.set(x,y+100,z);eye.up.set(0,0,-1);eye.lookAt(x,y,z)
+    const previous=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate
+    const rect=target.scissor.clone(),test=target.scissorTest
+    try{
+      // No second shadow pass or full-screen shading for the upload pass.
+      renderer.shadowMap.autoUpdate=false
+      target.scissor.set(0,0,1,1);target.scissorTest=true
+      renderer.setRenderTarget(target)
+      renderer.render(warm,eye)
+    }finally{
+      target.scissor.copy(rect);target.scissorTest=test
+      renderer.shadowMap.autoUpdate=shadows
+      renderer.setRenderTarget(previous)
+    }
   }
   function close(){
     version++;live=false
@@ -237,7 +250,7 @@ export function society(scene,renderer,camera,site,reflection){
       hinge.rotation.y=id==='officeDoor'?-site.door*1.55:(id==='gateWest'?-1:1)*1.2627963*site.gate
     }
   }
-  return {root,update,get ground(){return ground},get ready(){return ready},get stats(){
+  return {root,update,prime,get ground(){return ground},get ready(){return ready},get stats(){
     return {live,errors,groups:pools.size,visible:[...pools.values()].filter(g=>g.visible).length}
   }}
 }

@@ -405,6 +405,7 @@ async function record() {
   document.title = "Recording • V to save";
 }
 addEventListener("keydown", (e) => {
+  if(!still&&el("load").style.display!=="none")return;
   let k = e.key.toLowerCase();
   if(!e.repeat&&((k==="g"&&!shift.panel)||(k==="escape"&&gps.open))){
     keys={};gps.toggle();dirty=true;return
@@ -487,10 +488,41 @@ const initial={...contact,x,z:-z,heading};
 population.step(contact,initial,0,0);
 road.update(x,-z,7,time,quality);
 estate.update(initial,7,0,quality);
-await town.start(initial);
-el("load").style.display="none";
+// Keep the first real frame covered through decoding, shadow and environment
+// setup, post-processing and GPU completion. Never block on a readback.
+async function prepare(){
+  lighting.update(initial,7);
+  await Promise.all([town.settle(initial,quality),road.ready,estate.ready,rail.ready,terrainView.ready,plazas.ready]);
+  await lighting.ready();
+  el("task").textContent="Preparing the first frame";
+  el("line").style.width="96%";
+  await new Promise(requestAnimationFrame);
+  shift.people.tick(0);
+  if(renderer.compileAsync){
+    renderer.setRenderTarget(rt);
+    try{await renderer.compileAsync(scene,camera)}finally{renderer.setRenderTarget(null)}
+  }
+  // Three r152 has no compileAsync. The covered draw also primes variants
+  // missed by compile, including shadows and the film passes.
+  draw();
+  const gl=renderer.getContext();
+  if(gl.fenceSync){
+    const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(!fence)throw Error("Could not prepare the first frame. Reload to retry.");
+    gl.flush();
+    try{
+      let status;
+      while((status=gl.clientWaitSync(fence,0,0))===gl.TIMEOUT_EXPIRED)await new Promise(requestAnimationFrame);
+      if(status===gl.WAIT_FAILED)throw Error("Could not finish the first frame. Reload to retry.");
+    }finally{gl.deleteSync(fence)}
+  }
+  if(gl.isContextLost())throw Error("WebGL context lost. Reload to retry.");
+  await new Promise(requestAnimationFrame);
+}
 if(still){
-  window.G={site,estate,camera,get walker(){return walker},enterSite,
+  // The test harness can inspect partially loaded models before settling.
+  await town.start(initial);
+  window.G={prepare,site,estate,camera,get walker(){return walker},enterSite,
    survey(id,mode=7){
      const c=typeof id==='object'?id:site.layout.cameras.find(c=>c.id===id)
      const [px,h,pz]=c.eye
@@ -528,4 +560,9 @@ if(still){
      return shot;
    }
   }
-}else requestAnimationFrame(frame);
+}else{
+  await prepare();
+  last=performance.now();
+  requestAnimationFrame(frame);
+}
+el("load").style.display="none";

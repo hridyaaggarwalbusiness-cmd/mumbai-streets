@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-const maps=new Map(),jobs=new Set(),loader=new T.TextureLoader();
+const maps=new Map(),loader=new T.TextureLoader();
 const panorama={value:null},day={value:1},bounce={value:null};
 let probe=-1,request=-1;
 export function sheet(name,color=false,rx=1,ry=1){
@@ -8,9 +8,8 @@ export function sheet(name,color=false,rx=1,ry=1){
  if(maps.has(key))return maps.get(key);
  let done;
  const task=new Promise(r=>done=r);
- jobs.add(task);
- const tex=loader.load('./models/light/'+name+'.webp',()=>{jobs.delete(task);done(tex)},undefined,()=>{
-   jobs.delete(task);console.warn('Texture unavailable',name);done(null);
+ const tex=loader.load('./models/light/'+name+'.webp',()=>done(tex),undefined,()=>{
+   console.warn('Texture unavailable',name);done(null);
  });
  tex.name=name;tex.userData.shared=true;tex.userData.loaded=task;
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(rx,ry);
@@ -47,7 +46,13 @@ export function lighting(plan){
  bounce.value=sheet('bounce');
  bounce.value.flipY=false;
  bounce.value.wrapS=bounce.value.wrapT=T.ClampToEdgeWrapping;
- return {update,async ready(){await Promise.all(jobs)},get stats(){
+ return {update,async ready(){
+   // A failed TextureLoader request also leaves an empty sampler.
+   await Promise.all([...maps.values()].map(async t=>{
+     if(!await t.userData.loaded)throw Error('Could not load '+t.name+'.webp. Reload to retry.');
+     await t.image.decode?.();
+   }));
+ },get stats(){
   return {probe,bounce:!!bounce.value.image,loaded:[...maps.values()].filter(t=>t.image).map(t=>t.name)}
  }};
 }

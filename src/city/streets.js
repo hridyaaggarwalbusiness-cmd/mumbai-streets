@@ -54,7 +54,9 @@ function release(group){
 }
 export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  const streetKit=furniture(scene,api.plan.society);
- const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(),files=new Set(catalog);
+ const atlases=new T.LoadingManager();
+ const atlasReady=new Promise(resolve=>{atlases.onLoad=resolve});
+ const loader=new GLTFLoader(),textureLoader=new T.TextureLoader(atlases),files=new Set(catalog);
  const cells=new Map(),tiles=new Map(),models=new Map(),loading=new Map(),near=new Map(),vegetation=new Map();
  const data=new Set(api.tiles.map(a=>a.join('_')));
  const signs=textureLoader.load('./city/signs.webp');signs.anisotropy=8;signs.colorSpace=T.SRGBColorSpace;
@@ -385,7 +387,11 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    stats={furniture:streetKit.count,chunks:visible,cached:tiles.size,models:models.size,detailed:near.size,pending:loading.size};
  }
  async function settle(pos,q=1){
-   await Promise.all([streetKit.ready(pos),ornaments.ready]);
+   await Promise.all([atlasReady,streetKit.ready(pos),ornaments.ready]);
+   await Promise.all([signs,walls.map,booths].map(async t=>{
+     if(!t.image)throw Error('Street textures unavailable. Reload to retry.');
+     await t.image.decode?.();
+   }));
    await Promise.all(tileJobs(pos,[420,720,990,1350][q]+160).map(t=>load(t.key)));
    for(let j=0;j<28;j++){update(pos,7,0,q,true);if(!loading.size)break;await Promise.all(loading.values())}
  }

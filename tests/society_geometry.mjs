@@ -46,3 +46,15 @@ assert.ok(root.children[0].visible)
 rails(4,360,true)
 assert.ok(!root.children[0].visible)
 console.log('Structural camera sweep, spatial cells, coverage and railing proxy passed.')
+
+import {plantingBatch} from '../src/society/cells.js'
+const plants=geom.clone()
+const batch=plantingBatch(plants,[3,1].map(lod=>({lod,g:{index:{count:3}}})))
+const select=d=>d>10?3:0
+const eye=new T.Vector3(0,3,0)
+assert.deepEqual(batch(eye,1,[],select,0),[3,3,3,3])
+const version=plants.index.version
+batch(eye,1,[],select,0)
+assert.equal(plants.index.version,version,'stationary view uploaded again')
+assert.deepEqual(batch(eye,1,null,select,0),[6,6,3,3])
+assert.deepEqual(plants.index.array,geom.index.array)

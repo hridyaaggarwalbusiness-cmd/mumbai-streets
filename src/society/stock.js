@@ -41,7 +41,8 @@ function geometry(kind){
 export function stock({instances,signs},lib,register){
   const groups=new Map(),dummy=new T.Object3D(),shapes=new Map()
   for(const row of instances){
-    const [id,lod,kind,,,,,,,,mat]=row,key=[id,lod,kind,mat].join('/')
+    // Slats and cartons share the exact same unit box and transform.
+    const [id,lod,kind,,,,,,,,mat]=row,key=[id,lod,kind==='slat'?'box':kind,mat].join('/')
     if(!groups.has(key))groups.set(key,[])
     groups.get(key).push(row)
   }

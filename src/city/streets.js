@@ -66,12 +66,15 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  const boothMat=new T.MeshLambertMaterial({map:booths});
  const boothPanels=api.shops.map((s,i)=>atlasTile(i,5,6,5.71,3.16));
  const trim=new T.BoxGeometry(),baseMat=new T.MeshLambertMaterial({color:0xa59882});
+ const tileBounds=Array.from(data,key=>{
+   const [i,j]=key.split('_').map(Number);
+   return {key,x:(i+.5)*512,z:(j+.5)*512}
+ });
  const paint=[0xd9c2a4,0xf1e6da,0xe6c2ad,0xaab8b7,0xe5d4b6,0xccc1ab,0xd2d9d2];
  function tileJobs(pos,radius){
    const jobs=[];
-   for(const key of data){
-     const [i,j]=key.split('_').map(Number);
-     const dist=Math.hypot(Math.max(0,Math.abs((i+.5)*512-pos.x)-256),Math.max(0,Math.abs((j+.5)*512-pos.z)-256));
+   for(const {key,x,z} of tileBounds){
+     const dist=Math.hypot(Math.max(0,Math.abs(x-pos.x)-256),Math.max(0,Math.abs(z-pos.z)-256));
      if(dist<=radius)jobs.push({dist,key});
    }
    return jobs.sort((a,b)=>a.dist-b.dist)
@@ -114,7 +117,16 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  function load(key){
    if(!tiles.has(key)){
      const t={};
-     t.promise=fetch('./city/'+key+'.json').then(r=>r.json()).then(rows=>t.ids=build(rows,key)).catch(e=>{tiles.delete(key);console.warn(e)});
+     t.abort=new AbortController();
+     t.promise=fetch('./city/'+key+'.json',{signal:t.abort.signal})
+       .then(r=>r.json()).then(rows=>{
+         if(tiles.get(key)!==t)return;
+         t.ids=build(rows,key);
+         changed=-1;
+       }).catch(e=>{
+         if(tiles.get(key)===t)tiles.delete(key);
+         if(e.name!=='AbortError')console.warn(e);
+       });
      tiles.set(key,t);
    }
    return tiles.get(key).promise;
@@ -135,7 +147,7 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
  }
  function unload(k){
    const t=tiles.get(k);
-   if(!t?.ids)return;
+   if(!t?.ids){t?.abort.abort();tiles.delete(k);return}
    for(const id of t.ids){const c=cells.get(id);for(const l of c.lots)drop(l);c.low.removeFromParent();c.low.dispose();c.low.geometry.dispose();cells.delete(id)}
    tiles.delete(k)
  }
@@ -374,6 +386,8 @@ export function streets(scene,api,catalog,IMG,park,tree,person,stand,bus,road){
    for(const [key,m] of models){
      if(used.has(key))m.last=now;
      if(!used.has(key)&&models.size>46&&now-m.last>8500){release(m.scene);models.delete(key);continue}
+     if(m.mode===mode)continue;
+     m.mode=mode;
      m.scene.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=mode===9?.11:mode===8?.42:.78;
         if(key.startsWith('shops/')&&o.material.emissive&&o.material.name==='Weathered'){
           o.material.emissive.setHex(0xffce7c);o.material.emissiveIntensity=mode===9?.068:0

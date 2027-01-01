@@ -39,7 +39,11 @@ export function controller(options) {
     w.crouch = approach(w.crouch || 0, Number(crouch), 14, dt);
     const jump = !!(w.jumpQueued || keys.space || keys[" "]);
     w.jumpQueued=false;
-    if (jump && !w.jumpHeld && w.grounded && !crouch && !w.balcony) {
+    // Accept an early press just before landing, once per key edge.
+    w.jumpBuffer = jump && !w.jumpHeld ? .12 : Math.max(0,(w.jumpBuffer||0)-dt);
+    if(crouch||w.balcony)w.jumpBuffer=0;
+    if (w.jumpBuffer && w.grounded && w.windup===undefined) {
+      w.jumpBuffer=0;
       w.windup=.14;
     }
     if(w.windup>0){
@@ -174,7 +178,9 @@ export function controller(options) {
     // then use a critically damped spring for zoom and occlusion recovery.
     let limit = distance;
     const size = 0.19;
-    for (let t = 0.09; t < distance + 0.09; t += 0.12) {
+    const samples = Math.ceil(distance / .11);
+    for (let i = 1; i <= samples; i++) {
+      const t = distance * i / samples;
       const x = w.x + ux * t,
         z = w.z + uz * t,
         y = eyeY - d * t;
@@ -194,7 +200,7 @@ export function controller(options) {
         (h !== null && h + size > y) ||
         wall
       ) {
-        limit = Math.max(0.025, t - 0.14);
+        limit = Math.max(0.025, t - distance / samples - .015);
         break;
       }
     }
@@ -209,19 +215,16 @@ export function controller(options) {
       boom = Math.min(limit, limit + (p + q * dt) * decay);
       boomSpeed = (boomSpeed - k * q * dt) * decay;
     }
-    if (boom < .30) {
-      const eye = eyeY + .27;
-      cam.position.set(w.x+a*.09,eye,w.z-b*.09);
-      cam.lookAt(w.x+a*(c+.09),eye+d,w.z-b*(c+.09));
-      return 0;
-    }
-    cam.position.set(w.x + ux * boom, eyeY - d * boom, w.z + uz * boom);
+    // Move continuously along the swept segment when the arm folds.
+    // An abrupt jump to a point ahead of the pivot can cross a wall.
+    const reach = boom * clamp((boom-.10)/.34,0,1);
+    cam.position.set(w.x + ux * reach, eyeY - d * reach, w.z + uz * reach);
     cam.lookAt(
       cam.position.x + a * c,
       cam.position.y + d,
       cam.position.z - b * c,
     );
-    return boom;
+    return reach < .30 ? 0 : reach;
   }
   // The normal capsule includes the auto. Omit only that box while
   // checking the opening itself. Restore it before walking resumes.

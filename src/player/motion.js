@@ -201,10 +201,11 @@ export function motion(root, clips = []) {
       run = smoothstep(speed, 1.65, 3.2),
       sprint = smoothstep(speed, 3.5, 5.6),
       walk = smoothstep(speed, 0.75, 1.48);
-    const hz = s.tread ? clamp(raw/(2*s.tread),.75,1.58) :
+    // On stairs phase follows distance even during acceleration or braking.
+    const hz = s.tread ? clamp(raw/(2*s.tread),.01,1.58) :
       lerp(0.62 + speed * 0.26, 1.31 + 0.17 * (speed - 2.8), run) +
       0.33 * Math.abs(sideways);
-    const step = dt * hz * (1 - seat) * (moving + pivot) * (1 - 0.65 * air);
+    const step = dt * hz * (1 - seat) * (s.tread && raw>.015 ? 1 : moving + pivot) * (1 - 0.65 * air);
     phase = (phase + step) % 1;
     const weights = {
       jump: 0,
@@ -344,7 +345,7 @@ export function motion(root, clips = []) {
         // Give the planted leg a reach envelope. Move only the excess
         // distance on sudden reversals instead of resetting the whole foot.
         const radius=s.tread?.32:.24
-        if(f.lock&&!s.tread){
+        if(f.lock){
           const error=f.lock.distanceTo(ankle)
           if(error>radius&&error<.65)f.lock.lerp(ankle,1-radius/error)
         }

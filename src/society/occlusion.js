@@ -20,20 +20,24 @@ export function restoreTraffic(){
   for(const g of hidden)g.visible=true
   hidden.length=0
 }
-export function occludeTraffic(site,eye,cars){
+export function occludeTraffic(site,eye,cars,pedestrians){
   if(eye.y>site.height+7||eye.y<site.height)return
   const p=site.local(eye.x,eye.z)
-  for(const car of cars){
-    if(!car.g.visible)continue
-    const pos=car.g.position
-    if(pos.y>site.height+3||pos.y<site.height-.5)continue
-    const q=site.local(pos.x,pos.z),r=car.n===0?190:car.n===1?150:55
-    for(const [east,plane,left,right] of walls){
-      if(east?behind(p.x,p.z,q.x,q.z,r,plane,left,right):
-        behind(p.z,p.x,q.z,q.x,r,plane,left,right)){
-        hidden.push(car.g)
-        car.g.visible=false
-        break
+  hide(cars)
+  if(pedestrians)hide(pedestrians)
+  function hide(actors){
+    for(const car of actors){
+      if(!car.g.visible)continue
+      const pos=car.g.position
+      if(pos.y>site.height+3||pos.y<site.height-.5)continue
+      const q=site.local(pos.x,pos.z),r=car.n===0?190:car.n===1?150:55
+      for(const [east,plane,left,right] of walls){
+        if(east?behind(p.x,p.z,q.x,q.z,r,plane,left,right):
+          behind(p.z,p.x,q.z,q.x,r,plane,left,right)){
+          hidden.push(car.g)
+          car.g.visible=false
+          break
+        }
       }
     }
   }

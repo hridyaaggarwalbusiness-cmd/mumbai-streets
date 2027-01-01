@@ -304,12 +304,15 @@ function draw() {
     camera.rotateX(-0.122);
     instrument(Math.abs(v) * 3.6, turn, time);
   } else {
+    let returning=0;
     if(!drag&&Math.abs(v)>1&&orbit){
       const decay=Math.exp(-6*armDt)
       orbit.angle=-.071+Math.atan2(Math.sin(orbit.angle+.071),Math.cos(orbit.angle+.071))*decay
       orbit.tilt*=decay
       orbit.radius=5.4+((orbit.radius??5.4)-5.4)*decay
-      if(Math.abs(orbit.angle+.071)+Math.abs(orbit.tilt)+Math.abs(orbit.radius-5.4)<.015)orbit=null
+      const error=Math.abs(orbit.angle+.071)+Math.abs(orbit.tilt)+Math.abs(orbit.radius-5.4)
+      returning=1-T.MathUtils.smoothstep(error,.015,.42)
+      if(error<.015)orbit=null
     }
     camera.position.copy(follow(.4,2.45+bob*.4,-5.6));
     camera.lookAt(follow(0,1.23,3.2));
@@ -318,7 +321,9 @@ function draw() {
       const arm=Math.min(radius,(plan.edges[contact.edge].width/2+1)/Math.max(.1,Math.abs(Math.sin(angle))));
       const centre=1.58-.212*(5.4-radius)+tilt*arm;
       camera.position.copy(follow(-arm*Math.sin(angle),Math.max(.32,centre+.115*radius),-arm*Math.cos(angle)));
-      camera.lookAt(follow(0,centre,0));
+      // Converge on both the chase eye and its aim before releasing orbit.
+      camera.position.lerp(follow(.4,2.45+bob*.4,-5.6),returning);
+      camera.lookAt(follow(0,centre,0).lerp(follow(0,1.23,3.2),returning));
     }
   }
   if(inspection){
@@ -405,7 +410,7 @@ function draw() {
   weather.reflect(focus);
   renderer.setRenderTarget(rt);
   try{
-    if(court)api.occludeTraffic(site,camera.position,population.vehicles)
+    if(court)api.occludeTraffic(site,camera.position,population.vehicles,population.pedestrians)
     estate.preparePass(camera,false,renderer.shadowMap.autoUpdate)
     drawWorld(court&&renderer.shadowMap.autoUpdate)
   }finally{

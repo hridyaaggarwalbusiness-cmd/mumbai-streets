@@ -246,7 +246,8 @@ export function materials(renderer,worldToSite){
         reliefNormal.xy*=normalScale;`);
       if(key==='glass'||key==='vitreous'||key==='water'||key==='bottle')reflective(shader);
       if(key==='glass'||key==='vitreous')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
-        float grazingPane=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.);
+        // Schlick reflectance for architectural glass (IOR 1.52).
+        float grazingPane=.043+.957*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),5.);
         diffuseColor.a+=grazingPane*.29;
         outgoingLight+=vec3(.18,.29,.42)*grazingPane*(1.-societyRain*.94);
         #include <output_fragment>
@@ -262,6 +263,9 @@ export function materials(renderer,worldToSite){
         float through=pow(max(0.,dot(-normalize(vViewPosition),sunView)),4.);
         outgoingLight+=diffuseColor.rgb*vec3(.46,.59,.18)*through*wrap*(1.-societyRain);
         outgoingLight+=diffuseColor.rgb*(.07+.23*wrap)*(1.-.83*societyRain);
+        // Coherent crown tint without another texture or a per-leaf draw.
+        float canopyMix=smoothstep(-.8,.8,sin(dot(societyPoint.xz,vec2(.84,1.13)))+.34*sin(societyPoint.y*2.1));
+        outgoingLight*=mix(vec3(.91,.96,1.01),vec3(1.09,1.04,.89),canopyMix);
         #include <output_fragment>
       `);
       if(lightColours[key]||key==='sign'){
@@ -296,8 +300,10 @@ export function materials(renderer,worldToSite){
             float porch=step(975.,planAt.x)*step(planAt.x,1340.)*smoothstep(1035.,1082.,planAt.y)*step(planAt.y,1233.);
             outgoingLight*=1.-soffit*(.21+.35*ceiling+.17*skirting);
             outgoingLight*=1.-porch*(.18+.31*ceiling);
+            // Let the baked bounce reach the wall base above the contact shadow.
+            float bounce=1.-smoothstep(.04,1.65,courtyard.y);
             outgoingLight*=mix(1.,pow(max(field.r,.47),1.31),nearGround);
-            outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*nearGround*cityDay;
+            outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*bounce*cityDay;
             vec3 lamp=field.g*vec3(1.05,.72,.48)+field.b*vec3(1.37,1.98,2.75);
             vec2 scoot=courtyard.xz-vec2(60.72,16.2);
             vec2 tyre=vec2(dot(scoot,vec2(.92106,-.38942)),abs(dot(scoot,vec2(.38942,.92106)))-.57);

@@ -13,12 +13,20 @@ export function shellIndex(root){
       tri.setFromAttributeAndIndices(p,idx[i],idx[i+1],idx[i+2])
       box.setFromPoints([tri.a,tri.b,tri.c])
       if(box.max.y<.4||tri.getArea()<.04)continue
-      const item=tri.clone()
+      // Retain offsets into the streamed geometry, grouped by cell.
+      // A tall facade can span many floors, reject other floors cheaply.
+      const bottom=box.min.y,top=box.max.y
       for(let x=Math.floor((box.min.x-.25)/2);x<=Math.floor((box.max.x+.25)/2);x++)
         for(let z=Math.floor((box.min.z-.25)/2);z<=Math.floor((box.max.z+.25)/2);z++){
           const key=x+128*z
           if(!grid.has(key))grid.set(key,[])
-          grid.get(key).push(item)
+          const cell=grid.get(key)
+          let batch=cell.at(-1)
+          if(batch?.idx!==idx||batch.p!==p){
+            batch={idx,p,entries:[]}
+            cell.push(batch)
+          }
+          batch.entries.push(i,bottom,top)
         }
     }
   }
@@ -26,8 +34,14 @@ export function shellIndex(root){
   function hit(x,y,z,r){
     point.set(x,y,z).applyMatrix4(inverse)
     const list=grid.get(Math.floor(point.x/2)+128*Math.floor(point.z/2))
-    if(list)for(const t of list)
-      if(t.closestPointToPoint(point,nearest).distanceToSquared(point)<r*r)return true
+    if(list)for(const {idx,p,entries} of list){
+      for(let j=0;j<entries.length;j+=3){
+        if(point.y+r<entries[j+1]||point.y-r>entries[j+2])continue
+        const i=entries[j]
+        tri.setFromAttributeAndIndices(p,idx[i],idx[i+1],idx[i+2])
+        if(tri.closestPointToPoint(point,nearest).distanceToSquared(point)<r*r)return true
+      }
+    }
     return false
   }
   root.updateMatrix()

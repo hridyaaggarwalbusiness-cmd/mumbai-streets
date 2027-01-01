@@ -1,5 +1,5 @@
 import {shellIndex} from './sweep'
-import {perimeter} from './cells'
+import {perimeter,plantingBatch} from './cells'
 import {scrollwork} from './rail'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -9,7 +9,7 @@ import {materials} from './materials'
 import {stock} from './stock'
 const units=.03
 const pivots={gateWest:[270,1345],gateEast:[436,1345],officeDoor:[656,1136]}
-const chunks=['entrance','cd','a','b','court','garden']
+const chunks=['entrance','a','cd','b','court','garden']
 // Each level is additive. Keep the surveyed shells and balcony rails across
 // the courtyard, but avoid submitting individual jars, flowers and fittings
 // from the opposite wing in Play Low. Distances are in metres.
@@ -110,6 +110,11 @@ function packMeshes(scene,lib,register){
     }
     mesh.userData.layers=counts
     register(id,list[0].lod,mesh)
+    if((id==='garden'||id==='verges')&&['canopy','wood','leaf'].includes(finish)&&g.index.count>9000){
+      // Shell queries keep the original wood indices while the GPU prefix changes.
+      if(finish==='wood')g.setIndex(g.index.clone())
+      mesh.userData.plants=plantingBatch(g,list)
+    }
   }
 }
 function drips(root){
@@ -221,7 +226,7 @@ export function society(scene,renderer,camera,site,reflection){
     async function worker(){
       while(queue.length&&generation===version){
         const chunk=queue.shift()
-        try{await load(chunk,generation)}catch(e){errors.push(chunk);console.error(chunk,e)}
+        try{await load(chunk,generation)}catch(e){if(generation===version){errors.push(chunk);console.error(chunk,e)}}
         await new Promise(r=>setTimeout(r,2))
       }
     }
@@ -239,7 +244,7 @@ export function society(scene,renderer,camera,site,reflection){
       }
       if(!location.hash.includes('still')&&'requestIdleCallback' in window)
         requestIdleCallback(()=>{if(generation===version)renderer.compile(warm,camera)},{timeout:1800})
-    }).catch(e=>{errors.push('textures');console.error(e)})
+    }).catch(e=>{if(generation===version){errors.push('textures');console.error(e)}})
   }
   function close(){
     version++;live=false;shell.clear()
@@ -267,7 +272,7 @@ export function society(scene,renderer,camera,site,reflection){
     if(!live&&d<240+closing*2)open()
     if(live&&d>304)close()
     root.visible=live&&d<225
-    if(!live)return
+    if(!live||!root.visible)return
     lib.update(mode,time);rain(time,mode)
     const q=site.local(pos.x,pos.z)
     point.set(q.x*units,Math.max(1,pos.y-site.height),q.z*units)
@@ -281,9 +286,14 @@ export function society(scene,renderer,camera,site,reflection){
       const data=group.userData
       const limits=low?data.low:detailRanges[quality]
       const wing=group.name==='aWing'
-      const distance=data.box.distanceToPoint(point)/density
+      // Protect the balcony silhouette in metres, independent of the
+      // dynamic resolution. Keep fine hardware on screen-space LOD.
+      const distance=data.box.distanceToPoint(point)/(wing?Math.max(.95,density):density)
       let level=detail(distance,limits,data.quality===quality?data.level:4,low?1.25:2.8)
-      if(wing&&distance<115)level=Math.min(level,2)
+      if(wing){
+        data.keep=distance<(data.keep?122:115)
+        if(data.keep)level=Math.min(level,2)
+      }
       group.visible=level<=data.lod
       // Re-evaluate every child when switching presets, even when the
       // previous group's level matches. A hidden group may reopen later.
@@ -297,7 +307,7 @@ export function society(scene,renderer,camera,site,reflection){
         // facade. Keep moving gate and office-door batches on their hinge.
         const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point)/density:distance
         let wanted=low?Math.max(m.minimum,detail(d,limits,m.level??4,1.25)):level
-        if(wing&&distance<115){
+        if(wing&&data.keep){
           wanted=Math.min(wanted,2)
           if(mesh.material.name==='society/metal'&&wanted<=1)tubes=true
         }
@@ -308,7 +318,11 @@ export function society(scene,renderer,camera,site,reflection){
         // details. Never spend a second pass on blades of grass or groceries.
         mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&limits===detailRanges[0])))
         if(m.grass)mesh.count=low?Math.ceil(m.instances*.25):m.instances
-        if(m.layers)mesh.geometry.setDrawRange(0,m.layers[wanted])
+        if(m.plants){
+          m.layers=m.plants(point,density,low?limits:null,detail,wanted)
+          mesh.visible=m.layers[0]>0
+          mesh.geometry.setDrawRange(0,m.layers[0])
+        }else if(m.layers)mesh.geometry.setDrawRange(0,m.layers[wanted])
       }
     }
     rails(point.distanceTo(at),focal,tubes)

@@ -566,6 +566,7 @@ export function commuters(plan, cars, peds, birds, cow, green) {
   }
   return {
     vehicles:cars,
+    pedestrians:peds,
     step,
     draw,
     proximity,

@@ -1,3 +1,5 @@
+import {occludeTraffic,restoreTraffic} from './society/occlusion'
+import {cabDetail} from './cabDetail'
 import {protagonist} from './player'
 import {location as sitePlan} from './society/site'
 import {societyFloor} from './city/societyFloor'
@@ -42,6 +44,6 @@ async function start(){
   const [stops,terrain,tiles,shops]=await base;
   const plan=network(data,stops);
   plan.society=sitePlan(plan,await survey);
-  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{protagonist,societyFloor,society,lighting,sheet,scan,coachwork,filmLab,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
+  return launch(THREE,RoundedBoxGeometry,IMG,BIN,el,fail,{occludeTraffic,restoreTraffic,cabDetail,protagonist,societyFloor,society,lighting,sheet,scan,coachwork,filmLab,planar,plazas,plan,terrain,tiles,shops,streets,atlas,railway,landscape,commuters,createRoads,green,offset,distance});
 }
 start().catch(fail)

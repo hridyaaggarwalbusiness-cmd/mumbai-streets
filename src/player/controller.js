@@ -52,6 +52,14 @@ export function controller(options) {
       w.grounded = false;
     }
     w.jumpHeld = jump;
+    // Recenter only once the player has released the orbit control.
+    if(w.lastYaw!==undefined&&w.yaw!==w.lastYaw)w.orbitDelay=1.2
+    w.orbitDelay=Math.max(0,(w.orbitDelay||0)-dt)
+    if(!w.first&&f>.9&&Math.abs(r)<.05&&w.speed>1&&!w.orbitDelay){
+      const drift=wrap(w.angle-w.yaw)
+      if(Math.abs(drift)<.7)w.yaw+=drift*(1-Math.exp(-2.3*dt))
+    }
+    w.lastYaw=w.yaw
     const running = keys.shift && length && !crouch && !keys.alt;
     w.sprint = running ? Math.min(1, (w.sprint || 0) + dt) : 0;
     // Measured nosing spacing in the two public stairwells.
@@ -74,7 +82,9 @@ export function controller(options) {
     if (!length && !w.first && Math.abs(delta)>1.27) w.pivot=true;
     if (Math.abs(delta)<.085) w.pivot=false;
     const turn = w.first || length || w.pivot ? delta : 0;
-    w.turn = clamp(turn * 13, -10, 10);
+    const desired=clamp(turn*11,-7.8,7.8)
+    w.turn=approach(w.turn||0,desired,21,dt)
+    if(Math.abs(turn)<.002)w.turn=0
     w.angle = w.first ? w.yaw : w.angle + w.turn * dt;
     const step=1/90;
     w.remainder=(w.remainder||0)+dt;
@@ -102,7 +112,8 @@ export function controller(options) {
       return true;
     }
     for (let i = 0; i < count; i++) {
-      const response = w.grounded ? (length ? 10 : 17) : 3;
+      const braking=(w.vx||0)*dx+(w.vz||0)*dz<0
+      const response = w.grounded ? (length ? braking?12:running?6.8:9 : 13) : 3;
       w.vx = approach(w.vx || 0, dx * speed, response, step);
       w.vz = approach(w.vz || 0, dz * speed, response, step);
       const x = w.x + w.vx * step,
@@ -148,7 +159,7 @@ export function controller(options) {
       0.47 * (w.crouch || 0) -
       0.44 * (w.seat || 0);
     const reset = w !== previous || Math.abs(eyeY - target) > 1;
-    eyeY = reset ? target : approach(eyeY, target, w.grounded ? 19 : 38, dt);
+    eyeY = reset ? target : approach(eyeY, target, w.tread ? 9 : w.grounded ? 17 : 32, dt);
     previous = w;
     side = reset ? shoulder : approach(side, shoulder, 12, dt);
     if (first || distance <= 0) {
@@ -178,6 +189,7 @@ export function controller(options) {
             (q.x>1451&&q.x<1502&&q.z>835&&q.z<1087)) wall=false;
       }
       if (
+        options.shellHit?.(x,y,z,size) ||
         blocked(x, z, y - size, size, 2 * size) ||
         (h !== null && h + size > y) ||
         wall
@@ -233,7 +245,7 @@ export function controller(options) {
     for(let i=1;i<=count;i++){
       const t=i/count, x=aimX+dx*t,z=aimZ+dz*t;
       const h=floor(x,z,w,0);
-      if(blocked(x,z,y+dy*t-.18,.18,.36)||
+      if(options.shellHit?.(x,y+dy*t,z,.18)||blocked(x,z,y+dy*t-.18,.18,.36)||
          (h===null&&options.site?.overlaps(x,z))||(h!==null&&h+.18>y+dy*t)){
         const safe=(i-1)/count;
         cam.position.set(aimX+dx*safe,y+dy*safe,aimZ+dz*safe);
@@ -242,5 +254,5 @@ export function controller(options) {
     }
     prepare(w,car);
   }
-  return { move, ground, clear, camera, setParked, sweepDoor, boardCamera };
+  return { prepare, blocked, move, ground, clear, camera, setParked, sweepDoor, boardCamera };
 }

@@ -48,17 +48,10 @@ function surfaces() {
   return { add, at };
 }
 
-function box(x, z, a, w, d, bottom, height) {
-  return {
-    x,
-    z,
-    c: Math.cos(a),
-    s: Math.sin(a),
-    u: w / 2,
-    v: d / 2,
-    bottom,
-    top: bottom + height,
-  };
+function box(x,z,a,w,d,bottom,height,out={}){
+  out.x=x;out.z=z;out.c=Math.cos(a);out.s=Math.sin(a)
+  out.u=w/2;out.v=d/2;out.bottom=bottom;out.top=bottom+height
+  return out
 }
 // Capsule segment against a yawed box, including both rounded caps.
 function touch(b, x, z, y, r, height) {
@@ -124,6 +117,11 @@ export function collisions({
         buildings.get(k).push(b);
       }
   }
+  const pool=[]
+  function dynamic(x,z,a,w,d,bottom,height){
+    const target=pool[moving.length]??={}
+    moving.push(box(x,z,a,w,d,bottom,height,target))
+  }
   function prepare(w, car) {
     // Preload before crossing the renderer's 512 metre lot boundaries.
     for (
@@ -151,13 +149,12 @@ export function collisions({
       }
     moving.length = 0;
     if (car)
-      moving.push(box(car.x, car.z, -car.heading, 1.48, 2.85, car.y, 1.87));
+      dynamic(car.x,car.z,-car.heading,1.48,2.85,car.y,1.87);
     for (const { g, n } of vehicles) {
       if (!g.visible) continue;
       const { x, z, y } = g.position;
       if (Math.abs(w.x - x) > 22 || Math.abs(w.z - z) > 22) continue;
-      moving.push(
-        box(
+      dynamic(
           x,
           z,
           g.rotation.y,
@@ -165,7 +162,6 @@ export function collisions({
           n === 0 ? 10.2 : n === 1 ? 7.6 : 2,
           y,
           n < 2 ? 3.4 : 1.58,
-        ),
       );
     }
     if (!site || Math.abs(w.x-site.center.x)>80 || Math.abs(w.z-site.center.z)>80) return;
@@ -173,16 +169,14 @@ export function collisions({
     // it is opening. This also stops the camera from clipping the panel.
     const door = -1.55 * site.door;
     const panel = site.world(656 + 17*Math.cos(door), 1136 - 17*Math.sin(door), 20);
-    moving.push(box(panel.x, panel.z, site.yaw + door, 1.017, .0654, panel.y, 2));
+    dynamic(panel.x,panel.z,site.yaw+door,1.017,.0654,panel.y,2);
     const theta = 1.2627963 * (1 - site.gate);
     for (const sign of [-1, 1]) {
       const p = site.world(
         353 - sign * (83 - 41 * Math.cos(theta)),
         1345 - 41 * Math.sin(theta),
       );
-      moving.push(
-        box(p.x, p.z, site.yaw + sign * theta, 2.46, 0.105, p.y, 2.46),
-      );
+      dynamic(p.x,p.z,site.yaw+sign*theta,2.46,.105,p.y,2.46);
     }
   }
   if (site)

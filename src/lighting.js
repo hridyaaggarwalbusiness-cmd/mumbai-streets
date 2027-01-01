@@ -154,13 +154,13 @@ vec3 develop(vec3 rgb){
  float lift=1.-smoothstep(.025,.22,y);
  float gain=smoothstep(.20,1.36,y);
  vec3 shade=vec3(.81,1.01,1.14),key=vec3(1.14,1.012,.854);
- float saturation=.967;
+ float saturation=.955;
  if(season==8.){
    shade=vec3(.89,1.015,1.098); key=vec3(1.018,1.,.977);
    saturation=.84;
  }else if(season==9.){
    shade=vec3(.83,1.018,1.16); key=vec3(1.115,1.,.878);
-   saturation=.99;
+   saturation=.955;
  }else{
    // Hold yellows in foliage back without shifting skin or traffic reds.
    float leaf=smoothstep(.01,.19,min(rgb.g-rgb.b,rgb.g-rgb.r*.91));
@@ -199,7 +199,7 @@ void main(){
  c=soft/17.;c*=1.-min(.56,occ*.064)*(1.-smoothstep(14.,42.,d));
 
  }
- if(hi<.5&&preset>.5){
+ if(hi<.5&&(preset>.5||siteFilm>.6)){
    // Restrict edge smoothing to high contrast edges. Preserve small lettering.
    vec2 k=stepUV*.72;
    vec3 east=texture2D(pic,v+vec2(k.x,0.)).rgb,west=texture2D(pic,v-vec2(k.x,0.)).rgb;

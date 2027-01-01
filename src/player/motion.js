@@ -341,7 +341,14 @@ export function motion(root, clips = []) {
         : (s.ground?.(ankle.x, ankle.z) ?? origin.y);
       ankle.y += clamp(floor - origin.y, -0.25, 0.3) * stand;
       if (planted) {
-        if (!f.lock || f.lock.distanceToSquared(ankle) > (s.tread?.32:.24)**2 ||
+        // Give the planted leg a reach envelope. Move only the excess
+        // distance on sudden reversals instead of resetting the whole foot.
+        const radius=s.tread?.32:.24
+        if(f.lock&&!s.tread){
+          const error=f.lock.distanceTo(ankle)
+          if(error>radius&&error<.65)f.lock.lerp(ankle,1-radius/error)
+        }
+        if (!f.lock || f.lock.distanceToSquared(ankle) > (radius+.0001)**2 ||
             f.heading.angleTo(world)>1.08) {
           f.lock = f.anchor.copy(ankle);
           f.heading.copy(world);

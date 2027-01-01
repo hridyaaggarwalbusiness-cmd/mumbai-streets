@@ -14,10 +14,14 @@ const chunks=['entrance','a','cd','b','court','garden']
 // the courtyard, but avoid submitting individual jars, flowers and fittings
 // from the opposite wing in Play Low. Distances are in metres.
 const detailRanges=[[4.5,9,43,135],[17,42,92,180],[22,55,115,210],[47,89,165,225]]
+// Retain the recessed window frames, lamps, shade and planter boxes
+// across the entrance view. The much denser iron scrolls have a line proxy.
+const wingRanges=[5,18,43,135]
 const plantingRanges=[3.5,7,15,135]
 const vergeRanges=[4,12,27,135]
 const hardwareRanges=[4.5,9,21,135]
 function rangesFor(id){
+  if(id==='aWing')return wingRanges
   if(id==='verges')return vergeRanges
   if(id==='garden'||id==='setbacks')return plantingRanges
   if(id==='entrance'||id==='store')return hardwareRanges
@@ -92,6 +96,14 @@ function packMeshes(scene,lib,register){
     const [id,finish]=key.split('/')
     list.sort((a,b)=>b.lod-a.lod)
     const g=list.length>1?mergeGeometries(list.map(e=>e.g)):list[0].g
+    // After applying the GLB transform normals are unit vectors. Keep
+    // positions and survey UVs full precision, halve the normal stream.
+    const normal=g.attributes.normal
+    if(normal?.array instanceof Float32Array&&!normal.isInterleavedBufferAttribute){
+      const packed=new Int16Array(normal.array.length)
+      for(let i=0;i<packed.length;i++)packed[i]=Math.round(T.MathUtils.clamp(normal.array[i],-1,1)*32767)
+      g.setAttribute('normal',new T.BufferAttribute(packed,3,true))
+    }
     if(id==='setbacks'&&g.index.count>3600){
       for(const part of perimeter(g,list)){
         const mesh=new T.Mesh(part,lib.get(finish))
@@ -292,7 +304,7 @@ export function society(scene,renderer,camera,site,reflection){
       let level=detail(distance,limits,data.quality===quality?data.level:4,low?1.25:2.8)
       if(wing){
         data.keep=distance<(data.keep?122:115)
-        if(data.keep)level=Math.min(level,2)
+        if(data.keep)level=Math.min(level,distance<65?1:2)
       }
       group.visible=level<=data.lod
       // Re-evaluate every child when switching presets, even when the
@@ -305,10 +317,13 @@ export function society(scene,renderer,camera,site,reflection){
         const m=mesh.userData
         // Store stock and flower pots have much tighter bounds than the
         // facade. Keep moving gate and office-door batches on their hinge.
-        const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point)/density:distance
+        const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point)/(wing?Math.max(.95,density):density):distance
         let wanted=low?Math.max(m.minimum,detail(d,limits,m.level??4,1.25)):level
         if(wing&&data.keep){
-          wanted=Math.min(wanted,2)
+          // These finishes carry the balcony furniture and window reveals.
+          const trim=['society/wood','society/fabric','society/lightWarm'].includes(mesh.material.name)
+          wanted=Math.min(wanted,trim&&distance<(m.trim?65:60)?1:2)
+          m.trim=trim&&wanted<=1
           if(mesh.material.name==='society/metal'&&wanted<=1)tubes=true
         }
         m.level=low?wanted:undefined
@@ -316,7 +331,7 @@ export function society(scene,renderer,camera,site,reflection){
         if(!mesh.visible)continue
         // The court-light sheet supplies baked contact occlusion for distant
         // details. Never spend a second pass on blades of grass or groceries.
-        mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&limits===detailRanges[0])))
+        mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&(wing||limits===detailRanges[0]))))
         if(m.grass)mesh.count=low?Math.ceil(m.instances*.25):m.instances
         if(m.plants){
           m.layers=m.plants(point,density,low?limits:null,detail,wanted)

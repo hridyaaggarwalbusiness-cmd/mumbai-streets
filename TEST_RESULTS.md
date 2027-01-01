@@ -151,3 +151,7 @@ python tools/package_web.py --check-url http://127.0.0.1:4179/
 ```
 
 For the evidence gallery, place the original nine captures under test-output/before as 71.png through 93.png. Put the report files at the root, the renderer results under profile and run `python tools/gallery.py test-output`. The old 600 m tests and docs/validation.md remain historical.
+
+## Playable driver
+
+See the [driver verification report](docs/player/review.md) for the three character review rounds, control and traversal checks, saved-account checks, six-trip passenger regression, corrected close-ups, remaining limitations and final benchmark. The cloud renderer missed the 30 FPS target.

@@ -137,7 +137,7 @@ function surface(site,plan,p){
 }
 
 export function effects({scene,site,camera,plan}){
-  const {play,mute}=sound(camera)
+  const {play,mute}=sound(camera),ground=groundEffects(scene)
   let effort=0,breath=0,board,stage=0
   function cue(name,w){
     if(name==='enter'||name==='exit'){
@@ -145,7 +145,8 @@ export function effects({scene,site,camera,plan}){
       play('cloth',w,.74)
     }else if(['bell','sit','knock'].includes(name))play(name,w,.65)
   }
-  function update(dt,w,contacts,mode,quiet){
+  function update(dt,w,contacts,mode,quiet,feet){
+    ground(dt,w,contacts,mode,feet)
     mute(!!quiet)
     if(!w){effort=breath=0;board=null;return}
     if(board&&board===w.board){
@@ -173,4 +174,60 @@ export function effects({scene,site,camera,plan}){
     }
   }
   return {cue,update}
+}
+
+// Reuse a small pool of rings and ballistic drops. Contact darkening follows
+// each sole independently, including where a tread splits the support plane.
+function groundEffects(scene){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=64
+  const c=canvas.getContext('2d'),r=c.createRadialGradient(32,32,1,32,32,32)
+  r.addColorStop(0,'#100907');r.addColorStop(.56,'#10090778');r.addColorStop(1,'#10090700')
+  c.fillStyle=r;c.fillRect(0,0,64,64)
+  const map=new T.CanvasTexture(canvas),quad=new T.PlaneGeometry(.44,.62)
+  const sole=['L','R'].map(()=>{
+    const shadow=new T.Mesh(quad,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+    shadow.rotation.order='YXZ';shadow.rotation.x=-Math.PI/2
+    shadow.visible=false;scene.add(shadow)
+    return shadow
+  })
+  const ring=new T.RingGeometry(.89,1,22)
+  const rings=Array.from({length:4},()=>{
+    const m=new T.Mesh(ring,new T.MeshBasicMaterial({color:0xb4d6ee,transparent:true,depthWrite:false}))
+    m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m)
+    return {m,age:1}
+  })
+  const dots=new T.BufferGeometry(),position=new T.BufferAttribute(new Float32Array(4*9*3),3)
+  dots.setAttribute('position',position)
+  const spray=new T.Points(dots,new T.PointsMaterial({size:.017,color:0xd7ebff,transparent:true,opacity:.72,depthWrite:false}))
+  spray.frustumCulled=spray.visible=false;scene.add(spray)
+  let next=0
+  return (dt,w,contacts,mode,feet)=>{
+    for(let i=0;i<2;i++){
+      const p=feet?.[i],m=sole[i]
+      m.visible=!!(w&&p&&p.weight>.01&&!w.board)
+      if(!m.visible)continue
+      m.position.set(p.x,p.y+.016,p.z);m.rotation.y=-w.angle
+      m.material.opacity=(mode===7?.77:.82)*p.weight
+    }
+    if(w&&mode===9&&!w.board)for(const p of contacts){
+      const s=rings[next++%4]
+      s.age=0;s.m.position.set(p.x,p.y+.016,p.z);s.force=p.strength
+    }
+    spray.visible=false
+    for(let i=0;i<4;i++){
+      const s=rings[i],t=s.age+=dt,m=s.m
+      m.visible=t<.34&&mode===9
+      if(m.visible){
+        m.scale.setScalar(.038+.62*t);m.material.opacity=.48*(1-t/.34)
+        spray.visible=true
+      }
+      if(t>1)continue
+      for(let j=0;j<9;j++){
+        const a=j*2.4+i*1.8,b=t*(.36+.042*j),y=t*(.65+s.force*.47+.07*(j%4)-4.9*t)
+        position.setXYZ(i*9+j,m.position.x+b*Math.sin(a),m.visible&&y>0?m.position.y+y:-100,m.position.z+b*Math.cos(a))
+      }
+    }
+    if(spray.visible)position.needsUpdate=true
+  }
 }

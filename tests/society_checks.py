@@ -13,6 +13,7 @@ with sync_playwright() as w:
  p.on('console',lambda m:errors.append(m.text[:300]) if m.type=='error' else None)
  p.goto('http://127.0.0.1:4221/#still')
  p.wait_for_function('window.G||window.failed',timeout=120000)
+ p.evaluate('G.player.ready.then(()=>true)')
  p.add_script_tag(path='tests/society-drive.js')
  data={}
  def record(k,v):
@@ -60,13 +61,14 @@ with sync_playwright() as w:
  for (label,pt),poi in zip(parking.items(),p.evaluate('G.site.poi')):
   x,z=poi['local']
   assert (pt['x']-x)**2+(pt['z']-z)**2<85**2 and abs(pt['v'])<.01,label
- p.evaluate("G.enterSite(353,754);key('t')")
+ p.evaluate("G.enterSite(353,754);key('f');tick(93)")
  assert p.evaluate('!!G.walker')
  record('walking',p.evaluate("""()=>{const w=G.walker;G.controls.w=true;tick(45);G.controls.w=false;
  const locs=[];for(let i=0;i<19;i++){key('y');locs.push(w.balcony.id)}key('y')
- return {floor:w.h,z:w.z,balconies:locs}}"""))
+ return {floor:w.y,z:G.site.local(w.x,w.z).z,balconies:locs}}"""))
  assert len(set(data['walking']['balconies']))==19 and data['walking']['z']<730
- p.evaluate("key('t')")
+ p.evaluate("key('f');tick(177)")
+ assert p.evaluate("!G.walker")
  p.evaluate("key('g')")
  assert p.evaluate('G.gps.open')
  p.locator('#visitSite').click()

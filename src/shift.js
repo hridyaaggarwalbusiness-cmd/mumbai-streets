@@ -166,7 +166,7 @@ function makeShift() {
     if(S.clock>speechEnd)S.speech="";
     if(S.clock>noticeEnd)S.notice="";
     if(S.clock>summaryEnd)S.summary=null;
-    if(walker){S.candidate=null;S.canStop=false;return}
+    if(walker){if(S.candidate||S.leaving)S.people.clear();return}
     nearby();
     S.money.tick(dt);
     const r=S.ride;
@@ -296,6 +296,7 @@ function makeDriverGesture(S){
     const t=S.phase==="PAYMENT"?S.age:0, cash=S.ride?.payment==="cash";
     const reach=smooth(.21,1.52,t)*(1-smooth(2.05,3.39,t));
     if(!reach&&!previous)return;
+    S.driverLook=reach;
     previous=reach;
     // Sweep the forearm out to the side before bringing the palm behind the driver.
     const pivot=target.set(.267+.125*Math.sin(reach*PI),1.024+.092*reach,-.277+.164*reach);
@@ -305,6 +306,8 @@ function makeDriverGesture(S){
     note.visible=cash&&t>=1.96&&t<3.28;
     note.position.copy(pivot).add(forward);
     note.rotation.y=-angle;
+    S.cashHand=note.visible||cash&&reach>0?note.position:null;
+    if(!driver.visible)return;
     for(let i=0;i<pos.count;i++){
       vtx.fromArray(rest,3*i);
       if(vtx.y>1.25){

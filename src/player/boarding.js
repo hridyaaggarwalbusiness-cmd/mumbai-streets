@@ -72,26 +72,32 @@ export function boarding(control){
       return false
     }
     const t=Math.min(1,(b.age-lead)/1.86),u=enter?t:1-t
-    const step=ease(u,.17,.72),lower=ease(u,.53,.93),pivot=ease(u,.05,.37)
+    const step=ease(u,.19,.69),lower=ease(u,.43,.82),pivot=ease(u,.015,.29)
     const yaw=b.aligned??before.angle
-    const inward=car.heading-sign*1.2
-    w.angle=car.heading+shortest(yaw-car.heading)*(1-pivot)+shortest(inward-car.heading)*pivot*(1-ease(u,.36,.84))
+    const inward=car.heading-sign*.94
+    w.angle=car.heading+shortest(yaw-car.heading)*(1-pivot)+shortest(inward-car.heading)*pivot*(1-ease(u,.28,.73))
     point(car,sign*(1.14-step*.87-.27*lower),.376+.055*Math.sin(Math.PI*u)-.231*lower,0,w)
     w.y=blend(end.y,car.y+.189,step)
-    w.crouch=Math.sin(Math.PI*ease(u,.1,.91))*.89
-    w.seat=lower;w.drive=ease(u,.33,.94)
+    w.crouch=1.28*ease(u,.04,.34)*(1-ease(u,.67,.94))
+    w.seat=lower;w.drive=ease(u,.63,.95)
     w.speed=w.forward=w.right=0
     controls(w,car)
     const arm=sign<0?'handR':'handL'
     // Transfer the grip from the frame to the handlebar while settling in.
-    const brace=1-ease(u,.49,.74)
-    if(brace)w[arm].lerp(point(car,sign*.40,.67,1.13),brace)
-    w.reach=ease(u,.13,.42)*brace
-    if(u<.13)w.handL=w.handR=null
+    const brace=1-ease(u,.55,.76)
+    if(brace)w[arm].lerp(point(car,sign*.52,.71,1.20),brace)
+    w.reach=ease(u,.05,.25)*brace
+    if(u<.055)w.handL=w.handR=null
     for(let i=0;i<2;i++){
-      const k=i?1:-1,f=feet[i],v=k===sign?ease(u,.44,.88):ease(u,.16,.57)
-      point(car,blend(sign*1.14+k*.12,k*.164,v),blend(.376,.551,v),
-          blend(end.y-car.y,.405,v)+Math.sin(v*Math.PI)*.14,f)
+      const k=i?1:-1,f=feet[i],outside=k===sign
+      // Brace the leading boot on the sill. Let the trailing foot push
+      // from the ground before crossing the lip into the footwell.
+      const a=outside?ease(u,.39,.68):ease(u,.09,.32)
+      const d=outside?ease(u,.64,.97):ease(u,.49,.73)
+      const right=blend(blend(sign*1.14+k*.12,sign*.588,a),k*.164,d)
+      const h=blend(blend(end.y-car.y,.254,a),.405,d)
+      point(car,right,blend(.376,.551,d),
+          h+Math.sin(a*Math.PI)*.14+Math.sin(d*Math.PI)*.102,f)
     }
     if(t<1)return false
     delete w.board

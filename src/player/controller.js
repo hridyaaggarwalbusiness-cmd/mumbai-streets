@@ -7,7 +7,7 @@ const approach = (x, target, k, dt) =>
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
 export function controller(options) {
-  const { floor, blocked, prepare, slide } = collisions(options);
+  const { floor, blocked, prepare, slide, setParked } = collisions(options);
   const ground = (x, z, w) => floor(x, z, w, radius);
   function clear(x, z, w, car) {
     prepare({ x, z }, car);
@@ -37,26 +37,49 @@ export function controller(options) {
     w.right = r;
     const crouch = !!(keys.ctrl || keys.control);
     w.crouch = approach(w.crouch || 0, Number(crouch), 14, dt);
-    const jump = !!(keys.space || keys[" "]);
+    const jump = !!(w.jumpQueued || keys.space || keys[" "]);
+    w.jumpQueued=false;
     if (jump && !w.jumpHeld && w.grounded && !crouch && !w.balcony) {
-      w.vy = 5.1;
+      w.windup=.14;
+    }
+    if(w.windup>0){
+      w.windup-=dt;
+      w.crouch=.91*Math.sin(Math.PI*(1-Math.max(0,w.windup)/.14));
+    }
+    if(w.windup!==undefined&&w.windup<=0){
+      delete w.windup;
+      w.vy = 4.12;
       w.grounded = false;
     }
     w.jumpHeld = jump;
     const running = keys.shift && length && !crouch && !keys.alt;
     w.sprint = running ? Math.min(1, (w.sprint || 0) + dt) : 0;
-    const speed =
+    // Measured nosing spacing in the two public stairwells.
+    w.tread=0;
+    if(options.site?.overlaps(w.x,w.z)){
+      const q=options.site.local(w.x,w.z);
+      if(q.x>1500&&q.x<1547&&q.z>248&&q.z<388)w.tread=.21;
+      if(q.x>1447&&q.x<1507&&q.z>978&&q.z<1044)w.tread=.315;
+      if(q.x>1315&&q.x<1457&&q.z>1038&&q.z<1089)w.tread=.3168;
+    }
+    const speed = w.tread ? w.tread*(running?3.12:2.08) :
       crouch || keys.alt ? 0.8 : running ? 3 + 2.45 * w.sprint : 1.5;
     const sin = Math.sin(w.yaw),
       cos = Math.cos(w.yaw);
     const dx = f * sin + r * cos,
       dz = -f * cos + r * sin;
     const heading = w.yaw + (!w.first && f > 0 ? r * 0.46 : 0);
-    const turn = w.first || length ? wrap(heading - w.angle) : 0;
+    const delta=wrap(heading-w.angle);
+    if (!length && !w.first && Math.abs(delta)>1.27) w.pivot=true;
+    if (Math.abs(delta)<.085) w.pivot=false;
+    const turn = w.first || length || w.pivot ? delta : 0;
     w.turn = clamp(turn * 13, -10, 10);
     w.angle = w.first ? w.yaw : w.angle + w.turn * dt;
-    const count = Math.ceil(dt * 90),
-      step = dt / count;
+    const step=1/90;
+    w.remainder=(w.remainder||0)+dt;
+    const count=Math.floor((w.remainder+1e-9)/step);
+    w.remainder-=count*step;
+    if(!count)return;
     const startX = w.x,
       startZ = w.z;
     w.floor ??= ground(w.x, w.z, w) ?? w.y;
@@ -98,7 +121,7 @@ export function controller(options) {
         }
       }
     }
-    w.speed = Math.hypot(w.x - startX, w.z - startZ) / dt;
+    w.speed = Math.hypot(w.x - startX, w.z - startZ) / (count*step);
   }
   let boom = 0,
     boomSpeed = 0,
@@ -135,11 +158,20 @@ export function controller(options) {
       const x = w.x + ux * t,
         z = w.z + uz * t,
         y = eyeY - d * t;
+      // The navigation surface excludes bench seats and switches levels at
+      // stair landings. Sweep above these with the actual rail / wall boxes.
       const h = floor(x, z, w, 0);
+      let wall = h === null && options.site?.overlaps(x, z);
+      if (wall) {
+        const q = options.site.local(x,z);
+        if ((q.x>374&&q.x<439&&Math.abs(Math.abs(q.z-1508)-86)<14) ||
+            (q.x>1499&&q.x<1551&&q.z>235&&q.z<530) ||
+            (q.x>1451&&q.x<1502&&q.z>835&&q.z<1087)) wall=false;
+      }
       if (
         blocked(x, z, y - size, size, 2 * size) ||
         (h !== null && h + size > y) ||
-        (h === null && options.site?.overlaps(x, z))
+        wall
       ) {
         limit = Math.max(0.025, t - 0.14);
         break;
@@ -156,6 +188,12 @@ export function controller(options) {
       boom = Math.min(limit, limit + (p + q * dt) * decay);
       boomSpeed = (boomSpeed - k * q * dt) * decay;
     }
+    if (boom < .30) {
+      const eye = eyeY + .27;
+      cam.position.set(w.x+a*.09,eye,w.z-b*.09);
+      cam.lookAt(w.x+a*(c+.09),eye+d,w.z-b*(c+.09));
+      return 0;
+    }
     cam.position.set(w.x + ux * boom, eyeY - d * boom, w.z + uz * boom);
     cam.lookAt(
       cam.position.x + a * c,
@@ -164,5 +202,5 @@ export function controller(options) {
     );
     return boom;
   }
-  return { move, ground, clear, camera };
+  return { move, ground, clear, camera, setParked };
 }

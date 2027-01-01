@@ -180,6 +180,10 @@ function makeShiftUI(S){
     const d=S.money.data,r=S.ride;
     update(panel,S.panel?dashboard(d):"");
     if(S.panel){update(left,"");update(right,"");return;}
+    if(walker){
+      update(left,"");update(right,S.notice?tile(safe(S.notice),"talk"):"")
+      return
+    }
     let a=button("tab","Shift · "+cash(d.earnings),"Tab");
     if(S.showMeter&&S.view!==2)a+=tile(tag(S.meter.status)+big(cash(S.meter.amount))+(r&&S.meter.status!=="VACANT"?dim(r.fixed!=null?"Fixed":"Meter"):""));
     if(d.fuel<d.capacity*.18)a+=tile('<b class="alert">'+(d.fuel>0?"Low fuel":"Empty")+'</b>'+dim("Tab · Refuel"));

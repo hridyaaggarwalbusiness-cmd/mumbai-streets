@@ -36,26 +36,25 @@ window.roadTest=()=>{
   return {entered,exit,trace}
 }
 
-// Park by a doorway. Steer the walker using real inputs and the surveyed
-// floor queries. A discontinuity in a tread or jamb stalls the walk.
+// Start at the surveyed approach point. The vehicle is parked away from
+// the approach to keep the new vehicle capsule clear of pedestrian paths.
 window.onFoot=(x,z,points)=>{
-  if(!G.enterSite(x,z))throw Error('Parking bay blocked')
-  key('t')
+  G.enterSite(1120,690)
+  G.walkAt(x,z)
   const w=G.walker,k=G.controls
-  if(!w)throw Error('No space to dismount')
   const trace=[]
   for(const [u,v] of points){
-    for(let i=0;i<680;i++){
-      if(Math.hypot(w.x-u,w.z-v)<1.6)break
-      if(i===679)throw Error(JSON.stringify({u,v,w}))
-      const a=Math.atan2(u-w.x,w.z-v)-w.angle
-      const turn=Math.atan2(Math.sin(a),Math.cos(a))
-      k.a=turn<-.023;k.d=turn>.023;k.w=!k.a&&!k.d
+    const goal=G.site.world(u,v)
+    for(let i=0;i<920;i++){
+      const d=Math.hypot(w.x-goal.x,w.z-goal.z)
+      if(d<.069)break
+      if(i===919)throw Error(JSON.stringify({u,v,w,local:G.site.local(w.x,w.z)}))
+      w.yaw=Math.atan2(goal.x-w.x,w.z-goal.z)
+      k.w=true;k.alt=d<.4
       tick(1)
     }
-    k.a=k.d=k.w=false
-    trace.push({x:w.x,z:w.z,h:w.h})
+    k.alt=k.w=false;tick(14)
+    trace.push({...G.site.local(w.x,w.z),h:1+(w.y-G.site.height)/.03})
   }
-  key('t')
   return trace
 }

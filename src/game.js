@@ -80,8 +80,8 @@ const shift = makeShift();
 const weather = makeWeather();
 const estate=api.society(scene,renderer,camera,site,weather.puddles);
 const player=api.protagonist({
-  scene,renderer,plan,site,camera,gps,money:shift.money,toast:shift.toast,
-  parked:()=>({...contact,x,z:-z,heading,name:'Parked auto'}),
+  scene,renderer,plan,site,camera,gps,shift,money:shift.money,toast:shift.toast,
+  parked:()=>({...contact,x,z:-z,heading,parked:true,name:'Parked auto'}),
   legacy:car.children.find(o=>o.geometry?.attributes.position.count===auto.driver.attributes.position.count),
   terrain:api.terrain,tiles:api.tiles,vehicles:population.vehicles
 })
@@ -115,7 +115,9 @@ function update(dt) {
   if (paused || shift.panel || gps.open || player.ui.page) return;
   const ox=x, oz=z, ov=v, oh=heading;
   time += dt;
+  const wasWalking=!!walker
   walker=player.tick(walker,cabPose(),keys,dt)
+  if(wasWalking&&!walker&&gps.target?.parked)gps.select(null)
   site.animate(dt,{x,z:-z},walker?site.local(walker.x,walker.z):null)
   if (!shift.locked()&&!walker) {
   let steer = +!!(keys.d || keys.arrowright) - +!!(keys.a || keys.arrowleft);
@@ -290,7 +292,7 @@ function draw() {
       }
     }
   }
-  player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection)
+  player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection,still&&!!window.G?.lens)
   if(still&&window.G?.lens)window.G.lens(camera,player.root)
   const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
   const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
@@ -423,6 +425,7 @@ addEventListener("keydown", (e) => {
     keys={};gps.toggle();dirty=true;return
   }
   if(gps.open)return;
+  if(k==="f3")e.preventDefault()
   if(k==="f2"){e.preventDefault();perf.hidden=!perf.hidden;dirty=true;return}
   if(!e.repeat&&!rec&&k==="l"){quality=(quality+1)%4;cinema=quality===3;scale=1;resize();dirty=true;}
   if(!e.repeat&&k==="u"){automatic=!automatic;scale=1;resize();shift.toast(automatic?"Adaptive resolution":"Fixed resolution")}
@@ -436,6 +439,7 @@ addEventListener("keydown", (e) => {
     keys[k]=true
     if(e.repeat)return
     if(!walker.board){
+      if(k===" "&&!walker.busy)walker.jumpQueued=true
       if(k==="v")walker.first=!walker.first
       if(k==="c")player.zoom()
       if(k==="q")player.swap()

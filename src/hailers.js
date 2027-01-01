@@ -143,5 +143,5 @@ function makeHailers(S) {
     S.ready = approach && safe && movement >= duration + delay + 0.2;
     if (leaving && t === 1) clear();
   }
-  return {tick, dismiss, reset};
+  return {tick, dismiss, reset, clear};
 }

@@ -8,7 +8,7 @@ The gate opens onto Local 01 at 87 m along city road 168, 90 m behind the starti
 |---|---|
 | Visit from free drive | Press **G**, then choose **Visit Gokuldham Society**. A passing wave does not commit you to a ride. Finish any active fare or negotiation first. |
 | Drive | W and S accelerate and brake or reverse. A and D steer. Arrow keys work too. Turn right into the courtyard from the passage. |
-| Walk | Park without passengers, press **T**, then use W and S to walk, A and D to turn, Shift for faster walking. Drag to look around. Page Up and Page Down tilt the view. Press T to return to the cab. |
+| Walk | Park without passengers, press **F**, then walk with WASD or arrows. Mouse or swipe to look around. E uses nearby objects. Return to the driver opening and press F to drive. See the [walking tour](../driver-notes.md). |
 | Balcony access | While walking, **Y** cycles 19 surveyed positions. Move within a balcony, look across the court and cycle past the last position to return downstairs. The two exterior stairs can also be walked directly. |
 | Gate | **O** opens or closes the leaves while the player and auto are clear of the gate. The office door opens as the walker approaches. |
 | Camera, weather, display | **1 / 2 / 3** change the vehicle view. **7 / 8 / 9** select Sun, Fog or Rain. **C** switches between Play and Cinema. **L** cycles quality, **U** toggles adaptive resolution and **F2** opens frame statistics. |

@@ -106,7 +106,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
     const before=savedPose(w)
     if(p.action==='sit'){
       const sign=site.local(w.x,w.z).z>=site.local(p.x,p.z).z?1:-1
-      w.busy={p,before,angle:(sign>0?Math.PI:0)-site.yaw,age:0}
+      w.busy={p,before,soles:[new Vector3(),new Vector3()],angle:(sign>0?Math.PI:0)-site.yaw,age:0}
     }else{
       const angle=Math.atan2(p.x-w.x,w.z-p.z)
       touch.set(p.x,p.y+p.height,p.z)
@@ -115,7 +115,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
   }
   function tick(w,dt,car){
     refresh-=dt
-    if(refresh<=0){parkedNearby(w);refresh=.35}
+    if(refresh<=0){parkedNearby(w);control.setParked(parked);refresh=.35}
     const b=w.busy
     if(!b)return false
     if(b.rest)return true
@@ -132,20 +132,30 @@ export function interactions({site,scene,control,toast,buy,audio}){
       }
       if(t>=.82){w.handR=null;w.reach=0;w.busy=null}
     }else{
-      const align=smooth(t/.74)
+      const align=smooth(t/.67)
       const x=w.x,z=w.z
       w.angle=before.angle+turn(angle-before.angle)*align
       w.yaw=before.yaw+turn(angle-before.yaw)*align
-      w.seat=smooth((t-.46)/.65)
-      w.x=mix(before.x,p.x,align)
-      w.z=mix(before.z,p.z,align)
+      w.seat=smooth((t-.68)/.61)
+      w.crouch=.38*smooth((t-.45)/.45)*(1-w.seat)
+      w.x=mix(before.x,p.x,align)+Math.sin(angle)*.319*align*(1-w.seat)
+      w.z=mix(before.z,p.z,align)-Math.cos(angle)*.319*align*(1-w.seat)
       w.y=mix(before.y,p.y-.045,w.seat)
       const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz)
       w.speed=dt>0?d/dt:0
       w.forward=d?(dx*Math.sin(w.angle)-dz*Math.cos(w.angle))/d:0
       w.right=d?(dx*Math.cos(w.angle)+dz*Math.sin(w.angle))/d:0
-      if(t>=1.12){b.rest=true;b.age=1.12;audio.cue('sit',w)}
-      if(t<=0&&b.leaving){stop(w);w.busy=null;w.floor=w.y}
+      // Alternating backward plants. Keep each sole still as the hips lower.
+      for(let i=0;i<2;i++){
+        const dx=i?.125:-.125,foot=b.soles[i],q=smooth((t-.01-i*.305)/.304)
+        const a=before.angle+turn(angle-before.angle)*q
+        foot.set(mix(before.x,p.x,q)+dx*Math.cos(a)+q*.335*Math.sin(angle),
+          mix(before.y,p.y,q)+Math.sin(q*Math.PI)*.165,
+          mix(before.z,p.z,q)+dx*Math.sin(a)-q*.335*Math.cos(angle))
+      }
+      ;[w.footL,w.footR]=b.soles
+      if(t>=1.30){b.rest=true;b.age=1.30;audio.cue('sit',w)}
+      if(t<=0&&b.leaving){stop(w);w.footL=w.footR=null;w.busy=null;w.floor=w.y}
     }
     return true
   }

@@ -103,6 +103,14 @@ export function atlas(plan){
      if(Math.hypot(last.x-dest.x,last.z-dest.z)<4)trip.length=0
      api.instruction=last.inside?dest.name+' · '+Math.ceil(trip.length)+' m':trip.length<75?'Enter the society gate':api.instruction
    }
+   if(dest?.parked){
+     const gap=Math.hypot(last.x-dest.x,last.z-dest.z)
+     if(last.inside||gap<65){
+       path(ctx,[last,dest]);ctx.strokeStyle='#ffce7f';ctx.lineWidth=full?15:4;ctx.stroke()
+       api.instruction='Parked auto · '+Math.ceil(gap)+' m';trip.length=gap
+     }
+     ctx.beginPath();ctx.arc(dest.x,dest.z,full?24:10,0,2*Math.PI);ctx.fillStyle='#ffbf49';ctx.fill()
+   }
    const main=destinations[0]
    ctx.beginPath();ctx.arc(main.x,main.z,full?19:7,0,Math.PI*2);ctx.fillStyle='#ffd896';ctx.fill()
    if(full){ctx.font='bold 39px Arial';ctx.textAlign='right';ctx.strokeStyle='#172526';ctx.lineWidth=11;ctx.strokeText('Gokuldham',main.x-28,main.z-24);ctx.fillText('Gokuldham',main.x-28,main.z-24)}
@@ -122,7 +130,7 @@ export function atlas(plan){
    last=p;ride=S.ride&&!S.ride.cancelled?S.ride.to:null;update=refresh;
    mini.hidden=!S.hud||S.panel||S.view===3&&!!S.ride;paint(false);
    if(!dialog.hidden)paint(true);
-   if(!ride&&target&&trip?.length<5){S.toast('Reached '+target.name);target=null}
+   if(!ride&&target&&trip?.length<(target.parked?1.72:5)){S.toast('Reached '+target.name);target=null}
    return trip
  }
  return api

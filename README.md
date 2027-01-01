@@ -13,6 +13,10 @@ Use a desktop browser with WebGL 2 and hardware acceleration. On the hosted vers
 3. Use **3** to watch boarding. Wait for the door to clear. Switch to **2** to see the meter, mirror and wiper. Follow the gold route, then stop on the left beside the destination. Wait for payment and exit.
 4. Press **Tab** to review the shift, refuel or export a save. For free driving, open **G**, choose one of the 12 landmarks or click the map to select a nearby stop. Green dots mark CNG. Choose **Tab → Route to CNG** to find the nearest pump by road. The passenger route takes priority during a fare.
 
+## Explore on foot
+
+Stop without an active fare and press **F**. Use WASD, the mouse, Shift to sprint, Ctrl to crouch, Space to jump and **E** to interact. Press **P** to locate your parked auto. Return to its driver opening and press **F** to drive again. See the [walking tour, controls and verification instructions](docs/driver-notes.md).
+
 ## Cinematic lighting
 
 For a close shot, stop, press **1** and **C**, then drag and scroll over the game. Press **H** to hide the instruments. Press **9** for wet streets and illuminated signs, **8** for morning mist or **7** for sun. **V** records silent video on supported browsers.
@@ -38,7 +42,8 @@ Exposure adjusts to the scene. Low uses the same tone curve and skips the bloom 
 | L / C | Cycle Low, Medium, High, Cinema / toggle Cinema |
 | U / F2 | Adaptive resolution / performance panel |
 | V | Start or stop silent recording in supported browsers |
-| F / H | Toggle FPS or interface |
+| F | Leave or enter the parked auto |
+| F3 / H | Toggle FPS or interface |
 | P / R | Pause / reset to Neem Colony |
 
 A reset during a trip can count as a cancellation. Boarding, payment and departure are protected. Use Low and chase view first on slower devices.

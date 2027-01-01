@@ -211,7 +211,19 @@ export function collisions({
         ),
       );
     }
+  const parked=[];
+  function setParked(nearby) {
+    parked.length=0;
+    for(const {x,y,z,object} of nearby){
+      const [width,length,height]=({
+        motorbike:[.61,1.84,1.24],auto:[1.43,2.78,1.81],bus:[2.31,10.1,3.14]
+      })[object.userData.parkedType];
+      const a=object.matrixWorld.elements;
+      parked.push(box(x,z,Math.atan2(a[8],a[10]),width,length,y,height));
+    }
+  }
   function blocked(x, z, y, r, h) {
+    for (const b of parked) if (touch(b, x, z, y, r, h)) return b;
     for (const b of buildings.get(key(x, z)) || empty)
       if (touch(b, x, z, y, r, h)) return b;
     for (const b of moving) if (touch(b, x, z, y, r, h)) return b;
@@ -268,7 +280,8 @@ export function collisions({
             societyFloor(u, v - inset, h) < 0)
         )
           return null;
-        return site.height + scale * (h - 1);
+        const mosaic = h===1&&square(u-1318)+square(v-706)<square(135)
+        return site.height + scale * (h - 1)+(mosaic?.029:0);
       }
       if (site.driveway(x, z))
         return 2 + 0.11 * clamp((1753.33 - v) / 53.33, 0, 1);
@@ -342,5 +355,5 @@ export function collisions({
     const push = r - distance + 0.0001;
     return [x + nx * push, z + nz * push];
   }
-  return { floor, blocked, prepare, slide };
+  return { floor, blocked, prepare, slide, setParked };
 }

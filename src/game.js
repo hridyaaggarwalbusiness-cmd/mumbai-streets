@@ -411,7 +411,11 @@ addEventListener("keydown", (e) => {
     keys={};gps.toggle();dirty=true;return
   }
   if(gps.open)return;
-  if(k==="f2"){e.preventDefault();perf.hidden=!perf.hidden;dirty=true;return}
+  if(k==="f2"){
+    e.preventDefault();
+    if(capture&&e.shiftKey){if(!e.repeat)capture.save();return}
+    perf.hidden=!perf.hidden;dirty=true;return
+  }
   if(!e.repeat&&!rec&&k==="l"){quality=(quality+1)%4;cinema=quality===3;scale=1;resize();dirty=true;}
   if(!e.repeat&&k==="u"){automatic=!automatic;scale=1;resize();shift.toast(automatic?"Adaptive resolution":"Fixed resolution")}
   if (k.startsWith("arrow")||k==="tab")e.preventDefault();
@@ -456,14 +460,49 @@ let last = 0,
   total = 0,
   ticks = 0;
 addEventListener("resize", () => (dirty = true));
+// Opt in with ?diagnostics. Shift+F2 saves a local capture, including the
+// previous draw when a GPU stall appears in the next animation interval.
+function captureFrames(){
+  const frames=[],tasks=[];
+  const columns=['start','interval','update','draw','edge','s','x','z','heading','inside','speed',
+    'view','weather','quality','scale',
+    'calls','triangles','geometries','textures','programs','models','pending','heapBytes','hidden'];
+  if(window.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){
+    new PerformanceObserver(list=>{
+      for(const e of list.getEntries())tasks.push([e.startTime,e.duration]);
+      if(tasks.length>500)tasks.splice(0,tasks.length-500);
+    }).observe({type:'longtask',buffered:true});
+  }
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  function save(){
+    const data={three:T.REVISION,renderer:debug&&gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+      width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,columns,frames,tasks};
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+    link.download='gulmohar-frames.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
+  function recordFrame(start,interval,updated){
+    frames.push([start,interval,updated-start,performance.now()-updated,contact.edge,contact.s,x,-z,heading,
+      !!contact.inside,v,view,sky.material.uniforms.mode.value,quality,scale,stats.calls,stats.triangles,stats.geometries,stats.textures,
+      renderer.info.programs.length,stats.models,stats.pending,stats.heap,document.hidden]);
+    if(frames.length>12000)frames.splice(0,1000);
+  }
+  return {save,recordFrame};
+}
+const capture=new URLSearchParams(location.search).has('diagnostics')?captureFrames():null;
 function frame(now) {
   let delta = (now - last) * 0.001;
   last = now;
   if (dirty || (!paused && !shift.panel && !gps.open)) {
     if(last&&delta>0&&delta<20){history.push(delta*1000);if(history.length>240)history.shift()}
+    const start=capture&&performance.now();
     let dt=clamp(delta,.001,.16);
     while(dt>0){update(Math.min(dt,1/45));dt-=1/45}
+    const updated=capture&&performance.now();
     draw();
+    capture?.recordFrame(start,delta*1000,updated);
     dirty = false;
     ticks++;
     total += delta;

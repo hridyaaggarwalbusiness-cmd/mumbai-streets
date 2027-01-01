@@ -43,6 +43,8 @@ Exposure adjusts to the scene. Low uses the same tone curve and skips the bloom 
 
 A reset during a trip can count as a cancellation. Boarding, payment and departure are protected. Use Low and chase view first on slower devices.
 
+For a local performance capture, add `?diagnostics` to the game URL before loading. After a stall, press **Shift + F2** with the map closed to download `gulmohar-frames.json`. It contains recent frame times, in-game positions, renderer statistics and browser long tasks. Nothing is uploaded.
+
 ## Fares and money
 
 A metered ride starts at ₹25 and adds ₹5 per 100 m of route progress, rounded to the nearest rupee. Reversing or retracing a section cannot increase the distance charge. The first five seconds of a qualifying stop are free, followed by ₹2 per 30 accumulated seconds. Rain adds 15% and night adds 10%, rounded together. A suitcase adds ₹5. Pricing uses the weather when the request starts. Fixed fares include all charges.

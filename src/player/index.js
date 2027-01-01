@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import {detail} from './detail'
 import {controller} from './controller'
 import {motion} from './motion'
 import {boarding,pose,point} from './boarding'
@@ -19,7 +20,7 @@ export function protagonist(options){
   root.name='Player';root.visible=false;scene.add(root)
   const ktx=new KTX2Loader().setTranscoderPath('./society/textures/basis/').setWorkerLimit(1).detectSupport(renderer)
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx)
-  let animate,shade,elapsed=0,wet=-1,previous=null,distance=0,shoulder=.43
+  let selectDetail,animate,shade,elapsed=0,wet=-1,previous=null,distance=0,shoulder=.43
   const cloth=[],empty=[]
   const lighter=(navigator.deviceMemory||8)<=4||navigator.hardwareConcurrency<=3
   const ready=loader.loadAsync(lighter?'./player/driver-lod1.glb':'./player/driver.glb').then(model=>{
@@ -68,6 +69,10 @@ export function protagonist(options){
     animate=motion(root,model.animations)
     shade=projection(root,scene,site)
     if(legacy)legacy.visible=false
+    if(!lighter) {
+      // This stream contains no texture images. Failure leaves the hero intact.
+      return detail(loader,root).then(select=>{selectDetail=select},err=>console.warn(err)).then(()=>root)
+    }
     return root
   }).finally(()=>ktx.dispose())
   const cashGrip=new T.Vector3()
@@ -155,6 +160,7 @@ export function protagonist(options){
     root.visible=!hidden
     root.position.set(subject.x,subject.y,subject.z)
     root.rotation.set(0,Math.PI-subject.angle,0)
+    selectDetail?.(quality,camera.position.distanceToSquared(root.position),state.first||external)
     root.updateMatrixWorld()
     const rain=mode===9
     if(rain!==wet){

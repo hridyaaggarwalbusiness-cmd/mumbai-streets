@@ -3,7 +3,7 @@ import {Raycaster, Sphere, Vector3} from 'three'
 const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const mix=(a,b,t)=>a+(b-a)*t
-const savedPose=w=>({x:w.x,y:w.y,z:w.z,angle:w.angle,yaw:w.yaw})
+const savedPose=w=>({x:w.x,y:w.y,z:w.z,angle:w.angle,yaw:w.yaw,tilt:w.tilt})
 function stop(w){
   w.vx=w.vy=w.vz=w.speed=w.turn=w.forward=w.right=w.sprint=w.crouch=0
 }
@@ -11,7 +11,9 @@ export function interactions({site,scene,control,toast,buy,audio}){
   const places=[],cast=new Raycaster(),ray=cast.ray,sphere=new Sphere(),touch=new Vector3()
   const add=(name,label,action,range=1.6,height=1.05)=>{
     const [x,h,z]=Array.isArray(name)?name:site.layout.anchors[name]
-    places.push({label,action,range,...site.world(x,z,h),height})
+    const place={label,action,range,...site.world(x,z,h),height}
+    places.push(place)
+    return place
   }
   const message=(name,label,text,range)=>add(name,label,()=>toast(text),range)
   const soda=()=>buy()
@@ -19,30 +21,58 @@ export function interactions({site,scene,control,toast,buy,audio}){
   for(const z of [1422,1594]){
     add([406,1,z],'Sit on bench','sit',1.52,.54)
   }
+  // Keep switch prompts on the safe side of the moving leaves.
+  const inSweep=q=>Math.abs(q.z-1313)<96&&Math.abs(q.x-353)<130
   for(const z of [1200,1418]){
     for(const x of [303,346])add([x,1,z],()=>site.gate>.5?'Open society gate':'Close society gate',
-      (w,car)=>toast(site.toggle(car,site.local(w.x,w.z))),1.63)
+      (w,car)=>toast(site.toggle(car,site.local(w.x,w.z))),1.63).gate=true
   }
   add('temple','Ring temple bell',w=>audio.cue('bell',w),1.9,1.72)
   message('sakharam','Inspect scooter','Sakharam · Bhide’s scooter is locked',2)
   add('office','Knock on office door',w=>{audio.cue('knock',w);toast('Society office · the door opens as you approach')},1.7)
   message('office-desk','Check office desk','Society office · no pending messages')
   message('club-stairs','Check clubhouse directions','Climb the yellow stairs and turn right at the landing')
-  message('gallery','Check gallery directions','The society notices are on the back wall')
+  message([1160,12,1134],'Check gallery directions','The society notices are on the back wall')
   message('rules','Read society rules','Keep the gate clear and park in marked bays')
   message('suvichar','Read thought of the day','Little acts of kindness make good neighbours')
   message('clubhouse','Look around clubhouse','The veranda overlooks the courtyard')
   message('gada-foot','Check staircase','Gada residence · first floor')
   add('gada-door','Knock on door',w=>{audio.cue('knock',w);toast('No answer')})
-  for(const id of ['a','b','c','d'])add(id,'Visit '+id.toUpperCase()+' Wing balcony',w=>{
-    const b=site.layout.balconies.find(b=>b.group.startsWith(id.toUpperCase()))
-    if(!b)return
-    w.landing=savedPose(w)
+  // The entrance shortcut stays optional. The two exposed staircases can
+  // also be climbed on foot. The Gada landing belongs to B, and the club
+  // has a second survey point on the edge of the *same* veranda.
+  const routes=new Map()
+  function visit(w,b){
+    if(!w.balcony)w.landing=savedPose(w)
     const [x,h,z]=b.stand,angle=Math.atan2(b.view[0],-b.view[2])-site.yaw
-    Object.assign(w,site.world(x,z,h),{angle,yaw:angle,balcony:b})
+    stop(w)
+    delete w.windup
+    Object.assign(w,site.world(x,z,h),{angle,yaw:angle,tilt:-.15,balcony:b,grounded:true})
     w.floor=w.y
-    toast(b.group)
-  },2)
+    toast(b.group+' · floor '+b.layer+' · Walk to either end to change bays')
+  }
+  for(const [id,prefix,title] of [
+    ['a',/^A /,'A Wing'],['b',/^(B Wing|Gada)/,'B Wing'],
+    ['c',/^C Wing/,'C Wing'],['d',/^D Wing/,'D Wing'],['gallery',/^Clubhouse/,'clubhouse']
+  ]){
+    const bays=site.layout.balconies.filter(b=>prefix.test(b.group))
+    if(!bays.length)continue
+    bays.forEach((b,i)=>routes.set(b,{
+      prev:bays[(i+bays.length-1)%bays.length],next:bays[(i+1)%bays.length]
+    }))
+    add(id,'Visit '+title+' balcony',w=>visit(w,bays[0]),2)
+  }
+  // Left and right are relative to the view looking out over the court.
+  // Keep the central zone free for a direct return to the original spot.
+  function adjoining(w){
+    const b=w.balcony,route=routes.get(b)
+    if(!route)return null
+    const q=site.local(w.x,w.z),[dx,,dz]=b.view
+    const along=dx*(q.z-b.stand[2])-dz*(q.x-b.stand[0])
+    const threshold=Math.min(.61,Math.max(b.dimensions[0],b.dimensions[2])*.19*.03)
+    if(Math.abs(along)*.03<threshold)return null
+    return along>0?route.next:route.prev
+  }
   const parked=[],streets=scene.children.find(o=>o.children.some(c=>c.name==='Block shadow casters'))
   let refresh=0
   function parkedNearby(w){
@@ -59,7 +89,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
       }
     }
   }
-  function target(w){
+  function target(w,car){
     if(!w.grounded||w.busy||w.board||w.balcony)return null
     ray.origin.set(w.x,w.y+1.46,w.z)
     ray.direction.set(Math.sin(w.yaw)*Math.cos(w.tilt),Math.sin(w.tilt),-Math.cos(w.yaw)*Math.cos(w.tilt))
@@ -68,6 +98,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
       if(p.object&&!p.object.parent?.parent)return
       const d=Math.hypot(p.x-w.x,p.z-w.z)
       if(d>p.range||Math.abs(p.y-w.y)>1.4)return
+      if(p.gate&&(inSweep(site.local(w.x,w.z))||car&&inSweep(site.local(car.x,car.z))))return
       sphere.center.set(p.x,p.y+p.height,p.z)
       sphere.radius=.64
       cast.far=p.range+.7
@@ -79,16 +110,43 @@ export function interactions({site,scene,control,toast,buy,audio}){
     for(const p of parked)test(p)
     return best
   }
-  function prompt(w){
+  function prompt(w,car){
     if(w.busy)return w.busy.rest?'Stand up':''
-    if(w.balcony)return 'Return downstairs'
-    const label=target(w)?.label
+    if(w.balcony){
+      const b=adjoining(w)
+      if(!b)return 'Return downstairs'
+      const bay=b.view[0]||b.group.startsWith('Gada')?'':b.group.startsWith('Clubhouse')?
+        (b.dimensions[2]<20?' · front':' · inner'):(b.stand[0]<site.layout.anchors[b.group[0].toLowerCase()]?.[0]?' · west':' · east')
+      return b.group+bay+' · floor '+b.layer
+    }
+    const label=target(w,car)?.label
     return typeof label==='function'?label():label||''
+  }
+  function downstairs(saved,car){
+    // If a gate closed across the original spot during a Y visit, select
+    // the nearest unobstructed landing on the same level. Never move to
+    // the opposite storey of a staircase or inside a parked vehicle.
+    if(control.clear(saved.x,saved.z,saved,car))return saved
+    for(let r=.25;r<=1.5;r+=.25){
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6-site.yaw
+        const x=saved.x+r*Math.sin(a),z=saved.z-r*Math.cos(a)
+        const y=control.ground(x,z,saved)
+        if(y!==null&&Math.abs(y-saved.y)<.32&&control.clear(x,z,saved,car))return {...saved,x,y,z}
+      }
+    }
+    return null
   }
   function use(w,car){
     if(w.board||w.busy&&!w.busy.rest)return
     if(w.balcony){
-      if(w.landing){Object.assign(w,w.landing);w.floor=w.y;stop(w)}
+      const b=adjoining(w)
+      if(b)return visit(w,b)
+      if(w.landing){
+        const landing=downstairs(w.landing,car)
+        if(!landing)return toast('Wait for space downstairs')
+        Object.assign(w,landing);w.floor=w.y;w.grounded=true;stop(w)
+      }
       w.landing=w.balcony=null
       return
     }
@@ -100,7 +158,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
       }
       return
     }
-    const p=target(w)
+    const p=target(w,car)
     if(!p)return
     stop(w)
     const before=savedPose(w)

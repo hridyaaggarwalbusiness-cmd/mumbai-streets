@@ -128,10 +128,11 @@ export function motion(root, clips = []) {
   const legs = ["L", "R"].map((side, i) => {
     const chain = (...keys) => keys.map((n) => bone(side + "_" + n));
     const leg = chain("Thigh", "Calf", "Foot");
+    const fingers = [1,2,3,4].map(n => chain("Finger"+n,"Finger"+n+"1","Finger"+n+"2"));
     return {
       side,
       s: i ? -1 : 1,
-      leg,
+      leg, fingers, heading:Q(),
       arm: chain("UpperArm", "Forearm", "Hand"),
       rest: rot(root).invert().multiply(rot(leg[2])),
       anchor:new Vector3(),lock: null,
@@ -305,11 +306,15 @@ export function motion(root, clips = []) {
       hip.updateWorldMatrix(false, true);
     };
     place();
+    // A side step needs clearance between the shoes. Shorten each stance
+    // instead of clipping its trajectory and repeatedly releasing the lock.
+    const lateralWeight = smoothstep(Math.abs(sideways), .33, .99);
+    const travel = lerp(.605, .30, lateralWeight);
     const duty = Math.min(
         lerp(0.49, 0.26, run),
-        (0.605 * hz) / Math.max(0.1, raw),
+        (travel * hz) / Math.max(0.1, raw),
       ),
-      stride = Math.min(0.605, (raw / hz) * duty);
+      stride = Math.min(travel, (raw / hz) * duty);
     let correction = 0;
     for (const f of legs) {
       const { s: sign, side } = f,
@@ -317,16 +322,17 @@ export function motion(root, clips = []) {
       const swing = clamp((p - duty) / (1 - duty), 0, 1),
         lift = Math.sin(swing * Math.PI);
       const reachZ =
-        p < duty ? 0.5 - p / duty : smoothstep(swing, 0.09, 0.94) - 0.5;
+        p < duty ? 0.5 - p / duty : smoothstep(swing, 0, 1) - 0.5
+          - Math.min(1.8,(1-duty)/duty)*swing*(1-swing)*(1-2*swing);
       const lateral = -sideways * stride * reachZ;
       const target = V(
-        sign * Math.max(0.065, 0.119 - 0.042 * moving + sign * lateral),
+        sign * Math.max(0.065, 0.119 - 0.042 * moving + .135*lateralWeight + sign * lateral),
         0.102 + lift * gait * (0.095 + 0.208 * run + (s.tread?.182:0)),
         front * stride * reachZ - .135*run + 0.024 * sign * (1 - moving),
       );
       target.z += pivot * sign * turn * reachZ * 0.085;
       const ankle = toWorld(target);
-      const planted = grounded && !s.bench && seat < 0.02 && (p < duty || gait < 0.02);
+      const planted = grounded && !s["foot"+side] && !s.bench && seat < 0.02 && (p < duty || gait < 0.02);
       if (!planted) f.lock = null;
       const pedal = s["foot" + side];
       if(s.tread&&planted&&!f.planted)s.snapTread?.(ankle);
@@ -335,7 +341,11 @@ export function motion(root, clips = []) {
         : (s.ground?.(ankle.x, ankle.z) ?? origin.y);
       ankle.y += clamp(floor - origin.y, -0.25, 0.3) * stand;
       if (planted) {
-        if (!f.lock || f.lock.distanceTo(ankle) > (s.tread?.32:.17)) f.lock = f.anchor.copy(ankle);
+        if (!f.lock || f.lock.distanceToSquared(ankle) > (s.tread?.32:.24)**2 ||
+            f.heading.angleTo(world)>1.08) {
+          f.lock = f.anchor.copy(ankle);
+          f.heading.copy(world);
+        }
         ankle.copy(f.lock);
         if ((!f.planted && gait > 0.15) || landed)
           events.push({
@@ -369,20 +379,23 @@ export function motion(root, clips = []) {
       footprint.y=pedal?pedal.y:planted?f.lock.y-.102:floor;
       footprint.weight=s.bench?1:grounded&&!pedal?clamp(1-(ankle.y-floor-.102)/.18,0,1):0;
       f.goal = ankle;
-      const roll = gait*(.38*smoothstep(p/duty,.63,1)*(1-smoothstep(swing,0,.24))
+      const roll = (pedal?0:gait)*(.38*smoothstep(p/duty,.63,1)*(1-smoothstep(swing,0,.24))
         -.16*(1-smoothstep(p/duty,.02,.31))-.16*smoothstep(swing,.82,1));
-      if(planted)ankle.y+=Math.max(.13*roll,-.055*roll);
-      f.orientation = Q().copy(world)
-        .multiply(
-          Q().setFromAxisAngle(
-            X,
-            lift *
-              gait *
-              (0.26 + 0.63 * run) *
-              (1 - smoothstep(swing, 0.42, 0.88)) +
-              0.36 * air + roll,
-          ),
-        )
+      // Roll about the measured contact patch of the actual shoe mesh.
+      // Rotating around the ankle instead drives the toe through the floor.
+      if (!planted) f.heading.slerp(world, pedal || !grounded ? 1 : smoothstep(swing,0,.22));
+      const flex = pedal?0:lift*gait*(.26+.63*run)*(1-smoothstep(swing,.42,.88));
+      const angle = flex + roll;
+      if (angle && grounded) {
+        const pivot = angle>0?.205:-.067;
+        const sin = Math.sin(angle), bend = 1-Math.cos(angle);
+        const hold = angle>0 ? 1-smoothstep(swing,.035,.23) : 1;
+        const rise = pivot*sin-.1*bend;
+        ankle.addScaledVector(V(0,0,1).applyQuaternion(f.heading),(.1*sin+pivot*bend)*hold);
+        ankle.y=Math.max((planted?f.lock.y:floor+.102)+rise,ankle.y+rise*hold);
+      }
+      f.orientation = Q().copy(f.heading)
+        .multiply(Q().setFromAxisAngle(X, angle + .36*air))
         .multiply(f.rest);
       const d = point(f.leg[0]).sub(ankle);
       if (grounded && !pedal)
@@ -435,18 +448,37 @@ export function motion(root, clips = []) {
       }
       const hand = s["hand" + f.side];
       const amount = hand ? Math.max(reach, drive, seat) : seat;
-      if (hand && amount > 0.001) {
-        const wrist = V().copy(hand).addScaledVector(axis(Z), -0.069);
-        solve(f.arm, wrist, axis(V(f.s * 0.56, -1, -0.35)), amount);
-        continue;
+      if (amount < .001) continue;
+      // The bars angle back at the ends. Build a frame from both anchors
+      // so palms rotate with steering while the elbow stays free to bend.
+      const bar = s.handL && s.handR ? V().copy(s.handL).sub(s.handR) : null;
+      const holding = drive && bar && Math.abs(bar.length()-.556)<.026 &&
+        Math.abs(bar.y)<.02 && bar.dot(axis(X))>.45;
+      const grip = holding ? smoothstep(drive, .12, .94) : 0;
+      const rest = s.bench ? smoothstep(seat, .2, .98) : 0;
+      const wrist = hand ? V().copy(hand).addScaledVector(axis(Z),-.069)
+        : toWorld(V(.169*f.s,.681,.224));
+      let palm;
+      if (grip || rest) {
+        const across = grip ? bar.normalize() : axis(X);
+        const aim = V().crossVectors(across,Y).normalize();
+        const cant = grip ? .35*f.s : .11*f.s;
+        across.applyAxisAngle(Y,cant);
+        aim.applyAxisAngle(Y,cant);
+        if (grip) wrist.lerp(V().copy(hand).addScaledVector(aim,-.062).addScaledVector(Y,.027), grip);
+        // Rocketbox hand +X follows the middle finger, +Y faces the palm.
+        palm = Q().setFromRotationMatrix(basis.makeBasis(aim,V().crossVectors(across,aim),across));
+        if(rest)palm.multiply(Q().setFromAxisAngle(Z,.31));
       }
-      if (amount)
-        solve(
-          f.arm,
-          hand || toWorld(V(0.174 * f.s, 0.662, 0.221)),
-          axis(V(f.s * 0.5, -1, -0.6)),
-          amount,
-        );
+      solve(f.arm,wrist,axis(V(f.s * .56,-1,-.35)),amount);
+      if (palm) {
+        const blend=grip||rest;
+        f.arm[2].quaternion.slerp(rot(f.arm[1]).invert().multiply(palm),blend);
+        const curl = grip ? [.96,1.13,.82] : [.1,.17,.1];
+        for(const finger of f.fingers){
+          for(let j=0;j<3;j++)finger[j]?.quaternion.slerp(Q().setFromAxisAngle(Z,curl[j]),blend);
+        }
+      }
     }
     add(
       head,

@@ -168,7 +168,12 @@ export function collisions({
         ),
       );
     }
-    if (!site) return;
+    if (!site || Math.abs(w.x-site.center.x)>80 || Math.abs(w.z-site.center.z)>80) return;
+    // Follow the same hinge as the animated office door, including while
+    // it is opening. This also stops the camera from clipping the panel.
+    const door = -1.55 * site.door;
+    const panel = site.world(656 + 17*Math.cos(door), 1136 - 17*Math.sin(door), 20);
+    moving.push(box(panel.x, panel.z, site.yaw + door, 1.017, .0654, panel.y, 2));
     const theta = 1.2627963 * (1 - site.gate);
     for (const sign of [-1, 1]) {
       const p = site.world(
@@ -211,6 +216,35 @@ export function collisions({
         ),
       );
     }
+  if (site) {
+    // Survey dimensions from blender/society/{b,court}.py. Segment the
+    // inclined handrails so walkers can still pass beneath the upper run.
+    const obstacle = (x, z, h, width, depth, height) => {
+      const p = site.world(x, z, h);
+      index(box(p.x, p.z, site.yaw, width * scale, depth * scale, p.y, height * scale));
+    };
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 8; i++) {
+        obstacle(1524.88 + side * 20.48, 364 - i * 14, 3 + i * 103 / 8, 2, 14, 43);
+      }
+    }
+    obstacle(1450.06, 258, 106, 112, 2, 27);
+    obstacle(1508.48, 1045.125, 1, 7.92, 117.75, 210);
+    obstacle(1421.36, 1091, 1, 166.32, 6, 183);
+    for (let i = 0; i < 5; i++) {
+      obstacle(1450.4, 993.25 + i * 10.5, 1 + i * 6, 2, 10.5, 40);
+    }
+    for (let i = 0; i < 6; i++) {
+      obstacle(1439.84 - i * 21.12, 1039.7, 31 + i * 12.5, 21.12, 2, 46);
+    }
+    // Keep the games room's carrom board, cabinets and chair rows solid.
+    obstacle(1091.36, 1159, 106, 44, 41, 27);
+    obstacle(1313, 1170, 106, 33, 54, 72);
+    for (const side of [-1, 1]) {
+      obstacle(1160 + side * 84, 1208, 106, 120, 18, 29);
+      obstacle(1160 + side * 102.5, 1124, 106, 101, 18, 29);
+    }
+  }
   const parked=[];
   function setParked(nearby) {
     parked.length=0;
@@ -250,17 +284,27 @@ export function collisions({
       if (w.balcony) {
         const { lo, hi, stand } = w.balcony;
         const y = site.height + scale * (stand[1] - 1);
-        if (radius)
-          return u < lo[0] + 7 ||
-            u > hi[0] - 7 ||
-            v < lo[2] + 7 ||
-            v > hi[2] - 7
-            ? null
-            : y;
+        // The narrow clubhouse lip is continuous with the main slab.
+        // Do not trap the capsule on its 45 cm wide trim. Both survey
+        // viewpoints share a navigable floor and a central open doorway.
+        const club = w.balcony.group.startsWith('Clubhouse');
+        const gada = w.balcony.group.startsWith('Gada');
+        const pad = radius ? radius / scale + 2 : 0;
+        if (club) {
+          const side = Math.abs(u - 1160);
+          if (!radius && v < 1035.5) return site.height;
+          if (side > 178 - pad || v < 1035.5 + Math.min(7, pad) || v > 1234 - pad) return null;
+          if (Math.abs(v - 1106) < 3 + pad && side > 43 - pad) return null;
+          if (Math.abs(v - 1048) < 10 + pad &&
+            (Math.abs(side - 44) < 8 + pad || Math.abs(side - 165) < 6 + pad)) return null;
+          return y;
+        }
         // The camera can orbit beyond the railing, but not through the facade.
         const [dx, , dz] = w.balcony.view;
-        if ((u - stand[0]) * dx + (v - stand[2]) * dz > 0) return site.height;
-        return u < lo[0] || u > hi[0] || v < lo[2] || v > hi[2] ? null : y;
+        if (!radius && (u - stand[0]) * dx + (v - stand[2]) * dz > 0) return site.height;
+        const back = gada ? 193 : lo[2];
+        return u < lo[0] + pad || u > hi[0] - pad ||
+          v < back + pad || v > hi[2] - pad ? null : y;
       }
       if (inside(u, v)) {
         const old = (prev - site.height) / scale + 1;

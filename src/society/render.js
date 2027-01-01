@@ -7,6 +7,22 @@ import {stock} from './stock'
 const units=.03
 const pivots={gateWest:[270,1345],gateEast:[436,1345],officeDoor:[656,1136]}
 const chunks=['entrance','cd','a','b','court','garden']
+// Each level is additive. Keep the surveyed shells and balcony rails across
+// the courtyard, but avoid submitting individual jars, flowers and fittings
+// from the opposite wing in Play Low. Distances are in metres.
+const detailRanges=[[4.5,9,43,135],[17,42,92,180],[22,55,115,210],[47,89,165,225]]
+const plantingRanges=[3.5,7,15,135]
+const hardwareRanges=[4.5,9,21,135]
+function rangesFor(id){
+  if(id==='garden'||id==='verges'||id==='setbacks')return plantingRanges
+  if(id==='entrance'||id==='store')return hardwareRanges
+  return detailRanges[0]
+}
+function detail(distance,limits,previous,margin){
+  let n=0
+  while(n<4&&distance>limits[n]+(n>=previous?margin:0))n++
+  return n
+}
 function frond(){
   // Dense middle and interrupted outer leaflets. UVs follow the bent
   // ten-sector radial fans in garden.py at every canopy detail level.
@@ -114,7 +130,7 @@ export function society(scene,renderer,camera,site,reflection){
     const key=id+'/'+lod
     let group=pools.get(key)
     if(!group){
-      group=new T.Group();group.name=id;group.userData={lod}
+      group=new T.Group();group.name=id;group.userData={lod,low:rangesFor(id)}
       const pivot=pivots[id]
       if(pivot){
         if(!fixtures.has(id)){
@@ -136,6 +152,19 @@ export function society(scene,renderer,camera,site,reflection){
       mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox)
     }
     mesh.castShadow=!mesh.material.transparent&&!mesh.material.userData.atlas
+    const data=mesh.userData
+    data.cast=mesh.castShadow
+    data.bounds=mesh.isInstancedMesh?mesh.boundingBox:mesh.geometry.boundingBox
+    // A single planting batch wraps the whole plot. Its aggregate box
+    // encloses the courtyard even though the trees grow on the perimeter.
+    // Use the authored distant crowns and trunks as the Play Low silhouette.
+    data.minimum=id==='setbacks'&&['society/canopy','society/wood'].includes(mesh.material.name)?3:0
+    if(mesh.isInstancedMesh){
+      data.instances=mesh.count
+      // The garden exporter distributes grass clumps in seeded random order.
+      // A prefix preserves their distribution without rewriting instance data.
+      data.grass=id==='garden'&&mesh.geometry.index?.count===9
+    }
     mesh.receiveShadow=true
     group.add(mesh)
   }
@@ -219,18 +248,33 @@ export function society(scene,renderer,camera,site,reflection){
     lib.update(mode,time);rain(time,mode)
     const q=site.local(pos.x,pos.z)
     point.set(q.x*units,Math.max(1,pos.y-site.height),q.z*units)
-    const limits=[[11,17,22,47],[28,42,55,89],[79,92,115,165],[135,180,210,225]].map(row=>row[quality])
+    const low=quality===0
     for(const group of pools.values()){
-      const {box,lod,level=4}=group.userData
-      const distance=box.distanceToPoint(point)
-      let wanted=0
-      while(wanted<4&&distance>limits[wanted]+(wanted>=level?2.8:0))wanted++
-      group.visible=wanted<=lod
-      if(wanted===level)continue
-      group.userData.level=wanted
-      if(group.visible)for(const mesh of group.children){
-        const counts=mesh.userData.layers
-        if(counts)mesh.geometry.setDrawRange(0,counts[wanted])
+      const data=group.userData
+      const limits=low?data.low:detailRanges[quality]
+      const distance=data.box.distanceToPoint(point)
+      const level=detail(distance,limits,data.quality===quality?data.level:4,low?1.25:2.8)
+      group.visible=level<=data.lod
+      // Re-evaluate every child when switching presets, even when the
+      // previous group's level matches. A hidden group may reopen later.
+      if(!low&&data.quality===quality&&level===data.level)continue
+      data.level=level
+      data.quality=quality
+      if(!group.visible)continue
+      for(const mesh of group.children){
+        const m=mesh.userData
+        // Store stock and flower pots have much tighter bounds than the
+        // facade. Keep moving gate and office-door batches on their hinge.
+        const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point):distance
+        const wanted=low?Math.max(m.minimum,detail(d,limits,m.level??4,1.25)):level
+        m.level=low?wanted:undefined
+        mesh.visible=wanted<=data.lod
+        if(!mesh.visible)continue
+        // The court-light sheet supplies baked contact occlusion for distant
+        // details. Never spend a second pass on blades of grass or groceries.
+        mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&limits===detailRanges[0])))
+        if(m.grass)mesh.count=low?Math.ceil(m.instances*.25):m.instances
+        if(m.layers)mesh.geometry.setDrawRange(0,m.layers[wanted])
       }
     }
     for(const [id,hinge] of fixtures){

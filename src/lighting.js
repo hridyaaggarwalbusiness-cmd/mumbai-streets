@@ -154,22 +154,19 @@ vec3 develop(vec3 rgb){
  float lift=1.-smoothstep(.025,.22,y);
  float gain=smoothstep(.20,1.36,y);
  vec3 shade=vec3(.81,1.01,1.14),key=vec3(1.14,1.012,.854);
- float saturation=.955;
+ float saturation=.967;
  if(season==8.){
    shade=vec3(.89,1.015,1.098); key=vec3(1.018,1.,.977);
    saturation=.84;
  }else if(season==9.){
    shade=vec3(.83,1.018,1.16); key=vec3(1.115,1.,.878);
-   saturation=.955;
+   saturation=.99;
  }else{
    // Hold yellows in foliage back without shifting skin or traffic reds.
    float leaf=smoothstep(.01,.19,min(rgb.g-rgb.b,rgb.g-rgb.r*.91));
    rgb*=mix(vec3(1.),vec3(.86,.91,.98),leaf*.74);
  }
  rgb*=mix(vec3(1.),shade,lift)*mix(vec3(1.),key,gain);
- // Hold a little colour out of deep courtyard shadows, retaining
- // separation between painted plaster and the red pavers in full sun.
- saturation*=1.-.11*siteFilm*lift;
  rgb=mix(vec3(dot(rgb,REC709)),rgb,saturation);
  float peak=max(rgb.r,max(rgb.g,rgb.b));
  rgb=mix(rgb,vec3(dot(rgb,REC709)),.32*smoothstep(1.45,6.,peak));
@@ -202,7 +199,7 @@ void main(){
  c=soft/17.;c*=1.-min(.56,occ*.064)*(1.-smoothstep(14.,42.,d));
 
  }
- if(hi<.5&&(preset>.5||siteFilm>.6)){
+ if(hi<.5&&preset>.5){
    // Restrict edge smoothing to high contrast edges. Preserve small lettering.
    vec2 k=stepUV*.72;
    vec3 east=texture2D(pic,v+vec2(k.x,0.)).rgb,west=texture2D(pic,v-vec2(k.x,0.)).rgb;
@@ -215,15 +212,11 @@ void main(){
    if(preset>1.5&&d<36.){
      vec2 stepAO=stepUV*clamp(.165/(d*stepUV.y),2.,20.);
      float contact=0.;
-     for(int i=0;i<3;i++){
-       float phi=float(i)*1.0472+n*2.;
-       vec2 offset=vec2(cos(phi),sin(phi))*stepAO*(.4+.26*float(i));
+     for(int i=0;i<6;i++){
+       float phi=float(i)*2.4+n*2.;
+       vec2 offset=vec2(cos(phi),sin(phi))*stepAO*(.34+.13*float(i));
        float dz=d-depth(v+offset);
-       // Reject continuous tilted surfaces using the opposite tap.
-       float back=d-depth(v-offset);
-       float crease=smoothstep(.005,.05,dz+back);
-       contact+=crease*(smoothstep(.01,.06,dz)*(1.-smoothstep(.16,.49,dz))+
-                        smoothstep(.01,.06,back)*(1.-smoothstep(.16,.49,back)));
+       contact+=smoothstep(.01,.06,dz)*(1.-smoothstep(.16,.49,dz));
      }
      c*=1.-.064*contact*(1.-smoothstep(12.,36.,d));
    }

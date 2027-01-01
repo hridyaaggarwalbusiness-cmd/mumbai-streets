@@ -188,7 +188,7 @@ function bake(root) {
       k += g.index ? g.index.count : g.attributes.position.count;
     }
     let pos = new Float32Array(3 * n),
-      nor = new Int16Array(3 * n),
+      nor = new Float32Array(3 * n),
       uv = new Float32Array(2 * n),
       col = m.vertexColors ? new Float32Array(3 * n) : null,
       ix = n > 65534 ? new Uint32Array(k) : new Uint16Array(k),
@@ -209,11 +209,8 @@ function bake(root) {
           .applyMatrix4(mm)
           .toArray(pos, j * 3);
         a.fromBufferAttribute(at.normal, i)
-          .applyNormalMatrix(nm);
-        // Normalized signed shorts retain sub-pixel lighting precision.
-        nor[j*3]=Math.round(a.x*32767);
-        nor[j*3+1]=Math.round(a.y*32767);
-        nor[j*3+2]=Math.round(a.z*32767);
+          .applyNormalMatrix(nm)
+          .toArray(nor, j * 3);
         if (at.uv) {
           uv[j * 2] = at.uv.getX(i);
           uv[j * 2 + 1] = at.uv.getY(i);
@@ -234,7 +231,7 @@ function bake(root) {
       ["uv", uv, 2],
       ["color", col, 3],
     ])
-      if (arr) g.setAttribute(key, new T.BufferAttribute(arr, s, key==="normal"));
+      if (arr) g.setAttribute(key, new T.BufferAttribute(arr, s));
     g.setIndex(new T.BufferAttribute(ix, 1));
     let obj = mesh(root, g, m);
     obj.castShadow = list.some((o) => o.castShadow);

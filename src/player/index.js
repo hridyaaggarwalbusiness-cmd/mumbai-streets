@@ -172,8 +172,7 @@ export function protagonist(options){
       camera.position.lerp(start,t);camera.quaternion.slerp(rot,t)
       camera.fov=T.MathUtils.lerp(camera.fov,blendFov,t);camera.updateProjectionMatrix()
     }
-    // The blended camera can cross a wall even when both endpoints are clear.
-    if(w?.board||blendAge<1)control.boardCamera(camera,w||driver,car)
+    if(w?.board)control.boardCamera(camera,w,car)
     const label=w&&!w.board?objects.prompt(w,car):''
     const near=w&&!w.board&&!w.busy&&!w.balcony&&w.seat<.01&&Math.abs(w.y-car.y)<.48&&Math.hypot(w.x-car.x,w.z-car.z)<2.3
     const available=near&&w.grounded&&!w.windup&&!!cab.door(car,w)

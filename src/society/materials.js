@@ -42,7 +42,7 @@ function relief(shader,key){
     float nearField=1.-smoothstep(3.,11.,length(vViewPosition));
     vec2 plan=normalize(cameraPosition-societyPoint).xz;
     float height=texture2D(normalMap,societyUV).a;
-    societyUV+=plan*.006*(1.-height)*nearField;
+    societyUV+=plan*.0045*(1.-height)*nearField;
     vec4 pigment=texture2D(map,societyUV);
     vec3 reliefNormal=texture2D(normalMap,societyUV).xyz*2.-1.;
     float age=texture2D(map,societyUV.yx*.118+.29).r;
@@ -61,8 +61,6 @@ function relief(shader,key){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.177,.096),.18*erosion);
     diffuseColor.rgb*=pigment.r*vec3(1.14,1.035+.12*pigment.b,.918+.22*pigment.b);
     diffuseColor.rgb*=.91+.116*age;
-    diffuseColor.rgb*=1.-.12*(1.-bed)*nearField;
-    diffuseColor.rgb*=mix(vec3(1.),vec3(1.055,.969,.93),repairs*nearField);
     float societyWet=0.;
     if(societyRain>.5){
       vec2 q=societyPoint.xz;
@@ -136,9 +134,7 @@ function masonry(shader,key){
     float drip=(1.-smoothstep(.02,.24,mod(-level,3.15)))*(1.-streak);
     float damp=clamp(.18*fade+.17*drip+societyRain*(.07+.09*(1.-streak)),0.,.43);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.18,.134,.072),damp);
-    // Break up the splash line around plinths with the existing grain tile.
-    float fleck=texture2D(societyGrain,run*vec2(1.9,3.2)).r;
-    diffuseColor.rgb*=.955+.073*streak-.14*fade*smoothstep(.51,.68,fleck);
+    diffuseColor.rgb*=.955+.073*streak;
   `);
   if(key==='plaster'){
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
@@ -180,7 +176,7 @@ export function materials(renderer,worldToSite){
     t.name='society-'+name;
     t.colorSpace=T.NoColorSpace;
     t.wrapS=t.wrapT=T.RepeatWrapping;
-    t.anisotropy=Math.min(name==='casts'||name==='relief'?4:2,renderer.capabilities.getMaxAnisotropy());
+    t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     t.needsUpdate=true;
     owned.add(t);maps[name]=t;
     for(const [key,m] of library)bind(m,key);
@@ -237,17 +233,9 @@ export function materials(renderer,worldToSite){
       weatherSpace(shader,weather);
       if(key==='paving'||key in atlas)relief(shader,key);
       if(key==='plaster'||key==='stone'||key==='soil')masonry(shader,key);
-      if(key==='wood')shader.fragmentShader=shader.fragmentShader.replace('reliefNormal.xy*=normalScale;',`
-        vec2 grainUV=vec2(societyPoint.x+.71*societyPoint.z,societyPoint.y)*vec2(4.2,.57);
-        vec2 furrows=texture2D(societyGrain,grainUV).rg-.5;
-        float relief=(1.-smoothstep(3.,11.,length(vViewPosition)))*(1.-abs(normal.y));
-        reliefNormal.xy+=furrows*relief*.58;
-        diffuseColor.rgb*=1.+furrows.x*relief*.31;
-        reliefNormal.xy*=normalScale;`);
       if(key==='glass'||key==='vitreous'||key==='water'||key==='bottle')reflective(shader);
       if(key==='glass'||key==='vitreous')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
-        // Schlick reflectance for architectural glass (IOR 1.52).
-        float grazingPane=.043+.957*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),5.);
+        float grazingPane=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.);
         diffuseColor.a+=grazingPane*.29;
         outgoingLight+=vec3(.18,.29,.42)*grazingPane*(1.-societyRain*.94);
         #include <output_fragment>
@@ -258,14 +246,8 @@ export function materials(renderer,worldToSite){
         totalEmissiveRadiance*=smoothstep(2.,3.7,societyPoint.y)*(.09+.91*step(.43,fract(sin(dot(unit,vec3(33.3,5.2,3.8)))*91.3)));
       `);
       if(key==='leaf'||key==='canopy')shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
-        vec3 sunView=mat3(viewMatrix)*normalize(vec3(-.82,.52,-.56));
-        float wrap=max(0.,-dot(normal,sunView));
-        float through=pow(max(0.,dot(-normalize(vViewPosition),sunView)),4.);
-        outgoingLight+=diffuseColor.rgb*vec3(.46,.59,.18)*through*wrap*(1.-societyRain);
+        float wrap=max(0.,-dot(normal,normalize(vec3(-.7,.45,-.45))));
         outgoingLight+=diffuseColor.rgb*(.07+.23*wrap)*(1.-.83*societyRain);
-        // Coherent crown tint without another texture or a per-leaf draw.
-        float canopyMix=smoothstep(-.8,.8,sin(dot(societyPoint.xz,vec2(.84,1.13)))+.34*sin(societyPoint.y*2.1));
-        outgoingLight*=mix(vec3(.91,.96,1.01),vec3(1.09,1.04,.89),canopyMix);
         #include <output_fragment>
       `);
       if(lightColours[key]||key==='sign'){
@@ -300,10 +282,8 @@ export function materials(renderer,worldToSite){
             float porch=step(975.,planAt.x)*step(planAt.x,1340.)*smoothstep(1035.,1082.,planAt.y)*step(planAt.y,1233.);
             outgoingLight*=1.-soffit*(.21+.35*ceiling+.17*skirting);
             outgoingLight*=1.-porch*(.18+.31*ceiling);
-            // Let the baked bounce reach the wall base above the contact shadow.
-            float bounce=1.-smoothstep(.04,1.65,courtyard.y);
             outgoingLight*=mix(1.,pow(max(field.r,.47),1.31),nearGround);
-            outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*bounce*cityDay;
+            outgoingLight+=diffuseColor.rgb*vec3(.34,.24,.14)*max(0.,field.a*2.-1.)*nearGround*cityDay;
             vec3 lamp=field.g*vec3(1.05,.72,.48)+field.b*vec3(1.37,1.98,2.75);
             vec2 scoot=courtyard.xz-vec2(60.72,16.2);
             vec2 tyre=vec2(dot(scoot,vec2(.92106,-.38942)),abs(dot(scoot,vec2(.38942,.92106)))-.57);

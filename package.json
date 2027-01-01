@@ -9,7 +9,6 @@
     "test": "node tests/network.mjs && node tests/traffic.mjs"
   },
   "dependencies": {
-    "meshoptimizer": "^0.23.0",
     "three": "^0.152.2"
   },
   "devDependencies": {

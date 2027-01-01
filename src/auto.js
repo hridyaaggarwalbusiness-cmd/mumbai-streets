@@ -373,7 +373,10 @@ function auto(p, root) {
     rod(p, chrome, a(0.612, 0.333, 0.21), a(0.613, 0.333, -0.563), 0.012);
   }
   // Rounded tyre cross-sections with rolled rim, hub nuts, cooling holes and tread
-  function wheel(x, z, parts) {
+  function wheel(x, z) {
+    let p = group(root, x, 0.23, z);
+    wheels.push(p);
+    let parts = group(p, -x, -0.23, -z);
     let geo = new T.LatheGeometry(
       [
         [0.119, -0.043],
@@ -436,16 +439,11 @@ function auto(p, root) {
         pad.rotation.set(th,.32*side,.095*side);
       }
     }
-  }
-  // Both rear wheels rotate around the same X axis. Bake each finish
-  // once per axle, leaving the steerable front assembly independent.
-  for(const z of [-1.029,.929]){
-    const axle=group(root,0,.23,z), parts=group(axle,0,-.23,-z);
-    wheels.push(axle);
-    for(const x of z<0?[0]:[-.606,.606])wheel(x,z,parts);
     bake(parts);
   }
+  wheel(0, -1.029);
   for (let s of [-1, 1]) {
+    wheel(0.606 * s, 0.929);
     let a = (x, y, z) => [x * s, y, z];
     rod(p, chrome, a(0.097, 0.232, -1.025), a(0.095, 0.515, -0.947), 0.023);
     rod(p, gun, a(0.097, 0.322, -1.005), a(0.1, 0.545, -0.937), 0.029);

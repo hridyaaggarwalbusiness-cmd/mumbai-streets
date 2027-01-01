@@ -79,9 +79,7 @@ const history=[];let stats={};
 const shift = makeShift();
 const weather = makeWeather();
 const estate=api.society(scene,renderer,camera,site,weather.puddles);
-const cabMeshes=api.cabDetail(hero)
 const player=api.protagonist({
-  shellHit:estate.hit,
   scene,renderer,plan,site,camera,gps,shift,vehicle:hero,money:shift.money,toast:shift.toast,
   parked:()=>({...contact,x,z:-z,heading,parked:true,name:'Parked auto'}),
   legacy:car.children.find(o=>o.geometry?.attributes.position.count===auto.driver.attributes.position.count),
@@ -226,11 +224,7 @@ function drawWorld(keepStatic,eye=camera){
     dynamicCasters.length=0
   }
 }
-let armFraction=1,armClock=0,armView=-1
-const flarePoint=new V(),armEnd=new V(),armSample=new V()
 function draw() {
-  const armDt=clamp(time-armClock,0,.16)
-  armClock=time
   const pos={...contact,x,z:-z,heading};
   const foot=walker?{x:walker.x,y:walker.y,z:walker.z,heading:walker.yaw}:inspection;
   const focus=foot?{...pos,...(walker?footRoad():{}),...foot,inside:site.overlaps(foot.x,foot.z)}:pos
@@ -241,7 +235,7 @@ function draw() {
   sideSign=shift.ride||shift.candidate?-1:atLeft()?1:-1;
   population.draw(walker?footRoad():contact,focus,time,mode,quality,side?sideSign:0);
   lighting.update(focus,mode);
-
+  estate.update(focus,mode,time,quality);
   uniforms.siteFilm.value=clamp((79-api.distance(focus,site.center))/31,0,1);
   const within=uniforms.siteFilm.value
   // Cover both sides of the court to prevent the shadow-map border
@@ -290,16 +284,7 @@ function draw() {
     camera.rotateX(-0.122);
     instrument(Math.abs(v) * 3.6, turn, time);
   } else {
-    let returning=0;
-    if(!drag&&Math.abs(v)>1&&orbit){
-      const decay=Math.exp(-6*armDt)
-      orbit.angle=-.071+Math.atan2(Math.sin(orbit.angle+.071),Math.cos(orbit.angle+.071))*decay
-      orbit.tilt*=decay
-      orbit.radius=5.4+((orbit.radius??5.4)-5.4)*decay
-      const error=Math.abs(orbit.angle+.071)+Math.abs(orbit.tilt)+Math.abs(orbit.radius-5.4)
-      returning=1-T.MathUtils.smoothstep(error,.015,.42)
-      if(error<.015)orbit=null
-    }
+    if(!drag&&Math.abs(v)>1)orbit=null;
     camera.position.copy(follow(.4,2.45+bob*.4,-5.6));
     camera.lookAt(follow(0,1.23,3.2));
     if(orbit){
@@ -307,9 +292,7 @@ function draw() {
       const arm=Math.min(radius,(plan.edges[contact.edge].width/2+1)/Math.max(.1,Math.abs(Math.sin(angle))));
       const centre=1.58-.212*(5.4-radius)+tilt*arm;
       camera.position.copy(follow(-arm*Math.sin(angle),Math.max(.32,centre+.115*radius),-arm*Math.cos(angle)));
-      // Converge on both the chase eye and its aim before releasing orbit.
-      camera.position.lerp(follow(.4,2.45+bob*.4,-5.6),returning);
-      camera.lookAt(follow(0,centre,0).lerp(follow(0,1.23,3.2),returning));
+      camera.lookAt(follow(0,centre,0));
     }
   }
   if(inspection){
@@ -318,27 +301,19 @@ function draw() {
     camera.rotation.set(walker?.tilt??foot.pitch,-foot.heading,0,'YXZ')
     camera.fov=foot.fov||66
     camera.updateProjectionMatrix()
-  }else if(!walker&&!driver){
+  }else if(!walker&&contact.inside&&!driver){
     const target=follow(0,1.47,0)
-    armEnd.copy(camera.position)
-    const steps=Math.ceil(armEnd.distanceTo(target)/.11)
-    let limit=1
-    player.control.prepare(target,null)
-    for(let i=1;i<=steps;i++){
-      const p=armSample.copy(target).lerp(armEnd,i/steps)
-      if((estate.root.visible&&estate.hit(p.x,p.y,p.z,.19))||
-          player.control.blocked(p.x,p.z,p.y-.19,.19,.38)){
-        limit=Math.max(0,(i-1)/steps)
+    const end=camera.position.clone()
+    for(let i=1;i<=22;i++){
+      const test=target.clone().lerp(end,i/22)
+      const q=site.local(test.x,test.z)
+      if(q.z<1700&&site.blocked(q.x,q.z,4)){
+        camera.position.copy(target).lerp(end,Math.max(.22,(i-1)/22))
+        camera.lookAt(side?target:follow(0,1.23,2))
         break
       }
     }
-    armFraction=armView!==view?limit:Math.min(limit,1-(1-armFraction)*Math.exp(-6*armDt))
-    if(armFraction<.999){
-      camera.position.copy(target).lerp(armEnd,armFraction)
-      if(armFraction<.24)hero.visible=false
-    }
   }
-  armView=walker||inspection||driver?-1:view
   if(walker){
     const q=focus.inside&&site.local(walker.x,walker.z)
     const roadBelow=plan.project(walker.x,walker.z,walker.floor??walker.y,null,2)
@@ -346,14 +321,12 @@ function draw() {
       (q.x>536&&q.x<866&&q.z>1136&&q.z<1230)||
       (q.x>478&&q.x<581&&q.z>1390&&q.z<1628)))
   }
-  player.draw(walker,cabPose(),mode,quality,!!inspection||driver||!walker&&!hero.visible,!hud||gps.open||shift.panel||!!inspection,still&&!!window.G?.lens)
+  player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection,still&&!!window.G?.lens)
   if(still&&window.G?.lens)window.G.lens(camera,player.root)
-  estate.update(camera.position,mode,time,quality)
-  cabMeshes.select(quality===0&&!driver&&camera.position.distanceToSquared(hero.position)>8)
   const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
   const court=quality===0&&focus.inside&&within>.99&&!inspection&&!walker?.tread&&!walker?.balcony
   const expired=court
-    ? time-shadowTime>2.4||shadowGroups!==estate.root.children.length||
+    ? time-shadowTime>.85||shadowGroups!==estate.root.children.length||
       Math.abs(shadowGate-site.gate)>.09||Math.abs(shadowDoor-site.door)>.15
     : time-shadowTime>=1/[15,24,45][quality]-.0001
   const refresh=cinema||shadowTime<0||!sun.shadow.map||shadowMode!==mode||shadowView!==view||
@@ -367,7 +340,7 @@ function draw() {
   sun.position.copy(sun.target.position).addScaledVector(sunDir, 56);
   sky.position.copy(camera.position);
   camera.updateMatrixWorld();
-  const a = flarePoint.copy(sunDir).multiplyScalar(85).add(camera.position).project(camera);
+  const a = sunDir.clone().multiplyScalar(85).add(camera.position).project(camera);
   uniforms.flare.value.set(a.x * 0.5 + 0.5, a.y * 0.5 + 0.5, a.z < 1 && !side ? 1 : 0);
   renderer.shadowMap.autoUpdate = refresh;
   weather.draw(driver,focus);
@@ -395,9 +368,7 @@ function draw() {
   terrainView.reflect(renderer,camera,cockpitRoot,mode,quality,time,still||cinema);
   weather.reflect(focus);
   renderer.setRenderTarget(rt);
-  if(court)api.occludeTraffic(site,camera.position,population.vehicles,population.pedestrians)
   drawWorld(court&&renderer.shadowMap.autoUpdate);
-  if(court)api.restoreTraffic();
   stats={...renderer.info.render,...renderer.info.memory,...town.stats,roads:road.stats,heap:performance.memory?.usedJSHeapSize};
   if(!perf.hidden){
     const a=history.slice().sort((a,b)=>a-b);
@@ -610,7 +581,7 @@ if(still){
    get controls(){return keys},
    setQuality(n){quality=n;cinema=n===3;scale=1;resize()},
    place(p){drag=orbit=null;locate(p);population.step(contact,p,0,time);shift.sync()},
-   async ready(){estate.update({x,z:-z,y:contact.y},7,time,quality);await Promise.all([cabMeshes.ready,player.ready,estate.ready,town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
+   async ready(){estate.update({x,z:-z,y:contact.y},7,time,quality);await Promise.all([player.ready,estate.ready,town.settle({...contact,x,z:-z,heading},quality),road.ready,rail.ready,terrainView.ready,plazas.ready]);lighting.update({x,z:-z},sky.material.uniforms.mode.value);await lighting.ready();shadowTime=-1;},
    look(angle,tilt,radius){orbit={angle,tilt,radius}},
    shot(i=1,w=7){shadowTime=-1;view=i;weather.set(w);draw();return renderer.domElement.toDataURL('image/jpeg',.94)},
    async top(px,pz,size){

@@ -1,6 +1,3 @@
-import {shellIndex} from './sweep'
-import {perimeter,plantingBatch} from './cells'
-import {scrollwork} from './rail'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -9,21 +6,15 @@ import {materials} from './materials'
 import {stock} from './stock'
 const units=.03
 const pivots={gateWest:[270,1345],gateEast:[436,1345],officeDoor:[656,1136]}
-const chunks=['entrance','a','cd','b','court','garden']
+const chunks=['entrance','cd','a','b','court','garden']
 // Each level is additive. Keep the surveyed shells and balcony rails across
 // the courtyard, but avoid submitting individual jars, flowers and fittings
 // from the opposite wing in Play Low. Distances are in metres.
 const detailRanges=[[4.5,9,43,135],[17,42,92,180],[22,55,115,210],[47,89,165,225]]
-// Retain the recessed window frames, lamps, shade and planter boxes
-// across the entrance view. The much denser iron scrolls have a line proxy.
-const wingRanges=[5,18,43,135]
 const plantingRanges=[3.5,7,15,135]
-const vergeRanges=[4,12,27,135]
 const hardwareRanges=[4.5,9,21,135]
 function rangesFor(id){
-  if(id==='aWing')return wingRanges
-  if(id==='verges')return vergeRanges
-  if(id==='garden'||id==='setbacks')return plantingRanges
+  if(id==='garden'||id==='verges'||id==='setbacks')return plantingRanges
   if(id==='entrance'||id==='store')return hardwareRanges
   return detailRanges[0]
 }
@@ -96,24 +87,6 @@ function packMeshes(scene,lib,register){
     const [id,finish]=key.split('/')
     list.sort((a,b)=>b.lod-a.lod)
     const g=list.length>1?mergeGeometries(list.map(e=>e.g)):list[0].g
-    // After applying the GLB transform normals are unit vectors. Keep
-    // positions and survey UVs full precision, halve the normal stream.
-    const normal=g.attributes.normal
-    if(normal?.array instanceof Float32Array&&!normal.isInterleavedBufferAttribute){
-      const packed=new Int16Array(normal.array.length)
-      for(let i=0;i<packed.length;i++)packed[i]=Math.round(T.MathUtils.clamp(normal.array[i],-1,1)*32767)
-      g.setAttribute('normal',new T.BufferAttribute(packed,3,true))
-    }
-    if(id==='setbacks'&&g.index.count>3600){
-      for(const part of perimeter(g,list)){
-        const mesh=new T.Mesh(part,lib.get(finish))
-        const counts=part.userData.layers
-        mesh.userData.layers=counts
-        register(id,counts.findLastIndex(n=>n>0),mesh)
-      }
-      g.dispose()
-      continue
-    }
     const mesh=new T.Mesh(g,lib.get(finish))
     const counts=[0,0,0,0]
     for(const item of list){
@@ -122,11 +95,6 @@ function packMeshes(scene,lib,register){
     }
     mesh.userData.layers=counts
     register(id,list[0].lod,mesh)
-    if((id==='garden'||id==='verges')&&['canopy','wood','leaf'].includes(finish)&&g.index.count>9000){
-      // Shell queries keep the original wood indices while the GPU prefix changes.
-      if(finish==='wood')g.setIndex(g.index.clone())
-      mesh.userData.plants=plantingBatch(g,list)
-    }
   }
 }
 function drips(root){
@@ -156,7 +124,6 @@ export function society(scene,renderer,camera,site,reflection){
   const base=site.world(0,0)
   root.name='Gokuldham Society';root.position.set(base.x,base.y,base.z);root.rotation.y=site.yaw
   scene.add(root)
-  const shell=shellIndex(root)
   const rain=drips(root),pools=new Map(),fixtures=new Map()
   let lib,ground,live=false,version=0,ready=Promise.resolve(),errors=[]
   function register(id,lod,mesh){
@@ -182,7 +149,7 @@ export function society(scene,renderer,camera,site,reflection){
     if(mesh.isInstancedMesh){
       mesh.computeBoundingBox();bounds.union(mesh.boundingBox)
     }else{
-      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox)
+      mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox)
     }
     mesh.castShadow=!mesh.material.transparent&&!mesh.material.userData.atlas
     const data=mesh.userData
@@ -198,9 +165,7 @@ export function society(scene,renderer,camera,site,reflection){
       // A prefix preserves their distribution without rewriting instance data.
       data.grass=id==='garden'&&mesh.geometry.index?.count===9
     }
-    mesh.updateMatrix();mesh.matrixAutoUpdate=false
     mesh.receiveShadow=true
-    if(!pivots[id])shell.add(mesh)
     group.add(mesh)
   }
   async function load(name,generation){
@@ -238,7 +203,7 @@ export function society(scene,renderer,camera,site,reflection){
     async function worker(){
       while(queue.length&&generation===version){
         const chunk=queue.shift()
-        try{await load(chunk,generation)}catch(e){if(generation===version){errors.push(chunk);console.error(chunk,e)}}
+        try{await load(chunk,generation)}catch(e){errors.push(chunk);console.error(chunk,e)}
         await new Promise(r=>setTimeout(r,2))
       }
     }
@@ -256,10 +221,10 @@ export function society(scene,renderer,camera,site,reflection){
       }
       if(!location.hash.includes('still')&&'requestIdleCallback' in window)
         requestIdleCallback(()=>{if(generation===version)renderer.compile(warm,camera)},{timeout:1800})
-    }).catch(e=>{if(generation===version){errors.push('textures');console.error(e)}})
+    }).catch(e=>{errors.push('textures');console.error(e)})
   }
   function close(){
-    version++;live=false;shell.clear()
+    version++;live=false
     const collected=new Set()
     for(const group of pools.values()){
       group.removeFromParent()
@@ -273,43 +238,26 @@ export function society(scene,renderer,camera,site,reflection){
     for(const o of fixtures.values())o.removeFromParent()
     pools.clear();fixtures.clear();lib.get('canopy').alphaMap.dispose();lib.dispose();ground=lib=null
   }
-  const point=new T.Vector3(),rails=scrollwork(root)
-  const at=new T.Vector3(2110*units,4.5,706*units)
-  let lastDistance=Infinity,lastTime=0,closing=0
+  const point=new T.Vector3()
   function update(pos,mode,time,quality){
     const d=Math.hypot(pos.x-site.center.x,pos.z-site.center.z)
-    if(time>lastTime&&time-lastTime<.5)
-      closing=T.MathUtils.clamp((lastDistance-d)/(time-lastTime),0,24)
-    lastDistance=d;lastTime=time
-    if(!live&&d<240+closing*2)open()
+    if(!live&&d<240)open()
     if(live&&d>304)close()
     root.visible=live&&d<225
-    if(!live||!root.visible)return
+    if(!live)return
     lib.update(mode,time);rain(time,mode)
     const q=site.local(pos.x,pos.z)
     point.set(q.x*units,Math.max(1,pos.y-site.height),q.z*units)
     const low=quality===0
-    // Project each authored feature threshold to pixels. Bound the scale
-    // so mobile keeps the silhouette and 4K does not force every tiny prop.
-    const focal=renderer.domElement.height*.5*camera.projectionMatrix.elements[5]
-    const density=quality===3?1:T.MathUtils.clamp(focal/(low?430:740),.72,1.4)
-    let tubes=false
     for(const group of pools.values()){
       const data=group.userData
       const limits=low?data.low:detailRanges[quality]
-      const wing=group.name==='aWing'
-      // Protect the balcony silhouette in metres, independent of the
-      // dynamic resolution. Keep fine hardware on screen-space LOD.
-      const distance=data.box.distanceToPoint(point)/(wing?Math.max(.95,density):density)
-      let level=detail(distance,limits,data.quality===quality?data.level:4,low?1.25:2.8)
-      if(wing){
-        data.keep=distance<(data.keep?122:115)
-        if(data.keep)level=Math.min(level,distance<65?1:2)
-      }
+      const distance=data.box.distanceToPoint(point)
+      const level=detail(distance,limits,data.quality===quality?data.level:4,low?1.25:2.8)
       group.visible=level<=data.lod
       // Re-evaluate every child when switching presets, even when the
       // previous group's level matches. A hidden group may reopen later.
-      if(!wing&&!low&&data.quality===quality&&level===data.level)continue
+      if(!low&&data.quality===quality&&level===data.level)continue
       data.level=level
       data.quality=quality
       if(!group.visible)continue
@@ -317,35 +265,23 @@ export function society(scene,renderer,camera,site,reflection){
         const m=mesh.userData
         // Store stock and flower pots have much tighter bounds than the
         // facade. Keep moving gate and office-door batches on their hinge.
-        const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point)/(wing?Math.max(.95,density):density):distance
-        let wanted=low?Math.max(m.minimum,detail(d,limits,m.level??4,1.25)):level
-        if(wing&&data.keep){
-          // These finishes carry the balcony furniture and window reveals.
-          const trim=['society/wood','society/fabric','society/lightWarm'].includes(mesh.material.name)
-          wanted=Math.min(wanted,trim&&distance<(m.trim?65:60)?1:2)
-          m.trim=trim&&wanted<=1
-          if(mesh.material.name==='society/metal'&&wanted<=1)tubes=true
-        }
+        const d=low&&!pivots[group.name]?m.bounds.distanceToPoint(point):distance
+        const wanted=low?Math.max(m.minimum,detail(d,limits,m.level??4,1.25)):level
         m.level=low?wanted:undefined
         mesh.visible=wanted<=data.lod
         if(!mesh.visible)continue
         // The court-light sheet supplies baked contact occlusion for distant
         // details. Never spend a second pass on blades of grass or groceries.
-        mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&(wing||limits===detailRanges[0]))))
+        mesh.castShadow=m.cast&&(!low||(!mesh.isInstancedMesh&&(d<24||data.lod===3&&limits===detailRanges[0])))
         if(m.grass)mesh.count=low?Math.ceil(m.instances*.25):m.instances
-        if(m.plants){
-          m.layers=m.plants(point,density,low?limits:null,detail,wanted)
-          mesh.visible=m.layers[0]>0
-          mesh.geometry.setDrawRange(0,m.layers[0])
-        }else if(m.layers)mesh.geometry.setDrawRange(0,m.layers[wanted])
+        if(m.layers)mesh.geometry.setDrawRange(0,m.layers[wanted])
       }
     }
-    rails(point.distanceTo(at),focal,tubes)
     for(const [id,hinge] of fixtures){
       hinge.rotation.y=id==='officeDoor'?-site.door*1.55:(id==='gateWest'?-1:1)*1.2627963*site.gate
     }
   }
-  return {root,update,hit:shell.hit,get ground(){return ground},get ready(){return ready},get stats(){
+  return {root,update,get ground(){return ground},get ready(){return ready},get stats(){
     return {live,errors,groups:pools.size,visible:[...pools.values()].filter(g=>g.visible).length}
   }}
 }

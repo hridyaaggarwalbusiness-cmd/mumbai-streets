@@ -39,11 +39,7 @@ export function controller(options) {
     w.crouch = approach(w.crouch || 0, Number(crouch), 14, dt);
     const jump = !!(w.jumpQueued || keys.space || keys[" "]);
     w.jumpQueued=false;
-    // Accept an early press just before landing, once per key edge.
-    w.jumpBuffer = jump && !w.jumpHeld ? .12 : Math.max(0,(w.jumpBuffer||0)-dt);
-    if(crouch||w.balcony)w.jumpBuffer=0;
-    if (w.jumpBuffer && w.grounded && w.windup===undefined) {
-      w.jumpBuffer=0;
+    if (jump && !w.jumpHeld && w.grounded && !crouch && !w.balcony) {
       w.windup=.14;
     }
     if(w.windup>0){
@@ -56,14 +52,6 @@ export function controller(options) {
       w.grounded = false;
     }
     w.jumpHeld = jump;
-    // Recenter only once the player has released the orbit control.
-    if(w.lastYaw!==undefined&&w.yaw!==w.lastYaw)w.orbitDelay=1.2
-    w.orbitDelay=Math.max(0,(w.orbitDelay||0)-dt)
-    if(!w.first&&f>.9&&Math.abs(r)<.05&&w.speed>1&&!w.orbitDelay){
-      const drift=wrap(w.angle-w.yaw)
-      if(Math.abs(drift)<.7)w.yaw+=drift*(1-Math.exp(-2.3*dt))
-    }
-    w.lastYaw=w.yaw
     const running = keys.shift && length && !crouch && !keys.alt;
     w.sprint = running ? Math.min(1, (w.sprint || 0) + dt) : 0;
     // Measured nosing spacing in the two public stairwells.
@@ -86,9 +74,7 @@ export function controller(options) {
     if (!length && !w.first && Math.abs(delta)>1.27) w.pivot=true;
     if (Math.abs(delta)<.085) w.pivot=false;
     const turn = w.first || length || w.pivot ? delta : 0;
-    const desired=clamp(turn*11,-7.8,7.8)
-    w.turn=approach(w.turn||0,desired,21,dt)
-    if(Math.abs(turn)<.002)w.turn=0
+    w.turn = clamp(turn * 13, -10, 10);
     w.angle = w.first ? w.yaw : w.angle + w.turn * dt;
     const step=1/90;
     w.remainder=(w.remainder||0)+dt;
@@ -116,8 +102,7 @@ export function controller(options) {
       return true;
     }
     for (let i = 0; i < count; i++) {
-      const braking=(w.vx||0)*dx+(w.vz||0)*dz<0
-      const response = w.grounded ? (length ? braking?12:running?6.8:9 : 13) : 3;
+      const response = w.grounded ? (length ? 10 : 17) : 3;
       w.vx = approach(w.vx || 0, dx * speed, response, step);
       w.vz = approach(w.vz || 0, dz * speed, response, step);
       const x = w.x + w.vx * step,
@@ -163,7 +148,7 @@ export function controller(options) {
       0.47 * (w.crouch || 0) -
       0.44 * (w.seat || 0);
     const reset = w !== previous || Math.abs(eyeY - target) > 1;
-    eyeY = reset ? target : approach(eyeY, target, w.tread ? 9 : w.grounded ? 17 : 32, dt);
+    eyeY = reset ? target : approach(eyeY, target, w.grounded ? 19 : 38, dt);
     previous = w;
     side = reset ? shoulder : approach(side, shoulder, 12, dt);
     if (first || distance <= 0) {
@@ -178,9 +163,7 @@ export function controller(options) {
     // then use a critically damped spring for zoom and occlusion recovery.
     let limit = distance;
     const size = 0.19;
-    const samples = Math.ceil(distance / .11);
-    for (let i = 1; i <= samples; i++) {
-      const t = distance * i / samples;
+    for (let t = 0.09; t < distance + 0.09; t += 0.12) {
       const x = w.x + ux * t,
         z = w.z + uz * t,
         y = eyeY - d * t;
@@ -195,12 +178,11 @@ export function controller(options) {
             (q.x>1451&&q.x<1502&&q.z>835&&q.z<1087)) wall=false;
       }
       if (
-        options.shellHit?.(x,y,z,size) ||
         blocked(x, z, y - size, size, 2 * size) ||
         (h !== null && h + size > y) ||
         wall
       ) {
-        limit = Math.max(0.025, t - distance / samples - .015);
+        limit = Math.max(0.025, t - 0.14);
         break;
       }
     }
@@ -215,16 +197,19 @@ export function controller(options) {
       boom = Math.min(limit, limit + (p + q * dt) * decay);
       boomSpeed = (boomSpeed - k * q * dt) * decay;
     }
-    // Move continuously along the swept segment when the arm folds.
-    // An abrupt jump to a point ahead of the pivot can cross a wall.
-    const reach = boom * clamp((boom-.10)/.34,0,1);
-    cam.position.set(w.x + ux * reach, eyeY - d * reach, w.z + uz * reach);
+    if (boom < .30) {
+      const eye = eyeY + .27;
+      cam.position.set(w.x+a*.09,eye,w.z-b*.09);
+      cam.lookAt(w.x+a*(c+.09),eye+d,w.z-b*(c+.09));
+      return 0;
+    }
+    cam.position.set(w.x + ux * boom, eyeY - d * boom, w.z + uz * boom);
     cam.lookAt(
       cam.position.x + a * c,
       cam.position.y + d,
       cam.position.z - b * c,
     );
-    return reach < .30 ? 0 : reach;
+    return boom;
   }
   // The normal capsule includes the auto. Omit only that box while
   // checking the opening itself. Restore it before walking resumes.
@@ -248,7 +233,7 @@ export function controller(options) {
     for(let i=1;i<=count;i++){
       const t=i/count, x=aimX+dx*t,z=aimZ+dz*t;
       const h=floor(x,z,w,0);
-      if(options.shellHit?.(x,y+dy*t,z,.18)||blocked(x,z,y+dy*t-.18,.18,.36)||
+      if(blocked(x,z,y+dy*t-.18,.18,.36)||
          (h===null&&options.site?.overlaps(x,z))||(h!==null&&h+.18>y+dy*t)){
         const safe=(i-1)/count;
         cam.position.set(aimX+dx*safe,y+dy*safe,aimZ+dz*safe);
@@ -257,5 +242,5 @@ export function controller(options) {
     }
     prepare(w,car);
   }
-  return { prepare, blocked, move, ground, clear, camera, setParked, sweepDoor, boardCamera };
+  return { move, ground, clear, camera, setParked, sweepDoor, boardCamera };
 }

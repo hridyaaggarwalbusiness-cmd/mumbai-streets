@@ -8,9 +8,9 @@ export function planar(type=T.UnsignedByteType){
  const previous=new T.Vector3(),rotation=new T.Quaternion();
  let stamp=-1,lastKey,captures=0;
  function capture(renderer,scene,camera,normal,point,hidden,quality,time,key,force){
-   const w=[192,384,544,800][quality],h=Math.round(w/camera.aspect);
+   const w=[256,384,544,800][quality],h=Math.round(w/camera.aspect);
    if(!force&&key===lastKey&&target.width===w&&target.height===h&&time>=stamp&&
-      time-stamp<1/[9,18,28,60][quality]&&rotation.angleTo(camera.quaternion)<.025&&previous.distanceToSquared(camera.position)<.25)return;
+      time-stamp<1/[12,18,28,60][quality]&&rotation.angleTo(camera.quaternion)<.025&&previous.distanceToSquared(camera.position)<.25)return;
    target.setSize(w,h);
    deck.setFromNormalAndCoplanarPoint(normal,point);
    eye.position.copy(camera.position).addScaledVector(normal,-2*deck.distanceToPoint(camera.position));

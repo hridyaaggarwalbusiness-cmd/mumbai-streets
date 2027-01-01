@@ -167,6 +167,9 @@ vec3 develop(vec3 rgb){
    rgb*=mix(vec3(1.),vec3(.86,.91,.98),leaf*.74);
  }
  rgb*=mix(vec3(1.),shade,lift)*mix(vec3(1.),key,gain);
+ // Hold a little colour out of deep courtyard shadows, retaining
+ // separation between painted plaster and the red pavers in full sun.
+ saturation*=1.-.11*siteFilm*lift;
  rgb=mix(vec3(dot(rgb,REC709)),rgb,saturation);
  float peak=max(rgb.r,max(rgb.g,rgb.b));
  rgb=mix(rgb,vec3(dot(rgb,REC709)),.32*smoothstep(1.45,6.,peak));
@@ -212,11 +215,15 @@ void main(){
    if(preset>1.5&&d<36.){
      vec2 stepAO=stepUV*clamp(.165/(d*stepUV.y),2.,20.);
      float contact=0.;
-     for(int i=0;i<6;i++){
-       float phi=float(i)*2.4+n*2.;
-       vec2 offset=vec2(cos(phi),sin(phi))*stepAO*(.34+.13*float(i));
+     for(int i=0;i<3;i++){
+       float phi=float(i)*1.0472+n*2.;
+       vec2 offset=vec2(cos(phi),sin(phi))*stepAO*(.4+.26*float(i));
        float dz=d-depth(v+offset);
-       contact+=smoothstep(.01,.06,dz)*(1.-smoothstep(.16,.49,dz));
+       // Reject continuous tilted surfaces using the opposite tap.
+       float back=d-depth(v-offset);
+       float crease=smoothstep(.005,.05,dz+back);
+       contact+=crease*(smoothstep(.01,.06,dz)*(1.-smoothstep(.16,.49,dz))+
+                        smoothstep(.01,.06,back)*(1.-smoothstep(.16,.49,back)));
      }
      c*=1.-.064*contact*(1.-smoothstep(12.,36.,d));
    }

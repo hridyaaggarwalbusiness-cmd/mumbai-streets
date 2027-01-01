@@ -18,6 +18,13 @@ export function scrollwork(root){
   // Keep both bars legible even if a tube projects below one sample.
   for(const z of [511,901])for(const y of [100,200]){
     for(const h of [8,36])vertices.push(2072,y+h,z-73,2072,y+h,z+73)
+    // Return the railing to the wall at both ends of each balcony.
+    for(const end of [z-73,z+73]){
+      for(let k=0;k<6;k++){
+        const x=2108-k*6
+        vertices.push(x,y+7,end,x,y+36,end)
+      }
+    }
     for(let k=-2;k<=2;k++)vertices.push(2072,y+8,z+k*36.5,2072,y+36,z+k*36.5)
   }
   const geo=new T.BufferGeometry()

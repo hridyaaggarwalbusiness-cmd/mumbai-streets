@@ -15,3 +15,6 @@ testbuild/
 survey/
 
 .cache/polyhaven/
+
+.firebase/
+firebase-debug*.log

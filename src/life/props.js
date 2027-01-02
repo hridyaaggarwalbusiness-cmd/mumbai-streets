@@ -46,9 +46,9 @@ export function equipment(scene, site) {
   pitch.position.copy(site.world(1280, 700, 2));
   pitch.rotation.y = site.yaw;
   function hold(n, prop) {
-    const bone = n.model.b.elbowR;
+    const bone = n.model.b.handR;
     if (prop.parent !== bone) bone.add(prop);
-    prop.position.set(0, bone.position.y * 0.94 - 0.058, 0.015);
+    prop.position.set(0, -0.056, 0.006);
   }
   return (n, t) => {
     if (!n) {

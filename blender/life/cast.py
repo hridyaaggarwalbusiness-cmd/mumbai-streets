@@ -143,9 +143,12 @@ def create(row):
         limb(upper,color,ax,[(elbow+3,5*w,0),(elbow+7,5.4*w,0),(chest-6,6.35*w,0),(chest-1,5.75*w,0),(chest+1,4.35*w,0),(chest+2.4,1.85*w,0)],texture)
         limb(upper,skin if not long else color,ax,[(elbow-2,3.8*w,0),(elbow+6,4.2*w,0)])
         limb(fore,skin if not long else color,ax,[(wrist,2.8*w,1),(elbow-7,4*w,0),(elbow+2,3.85*w,0)])
-        ball(fore,skin,ax,wrist-3,1,2.78*w,6.2*w,3.5*w)
-        for j in range(4):ball(fore,skin,ax-s,wrist-9*w,1+(j-1.5)*1.39*w,1.13*w,3.35*w,.84*w,6,4)
-        ball(fore,skin,ax-s*1.6,wrist-4,4,1.3,3.5,1.6)
+        hand='hand'+side
+        bone(hand,fore,ax,wrist,1)
+        ball(hand,skin,ax,wrist-3,1,2.37*w,5.4*w,3.65*w)
+        for j,length in enumerate((2.55,3.26,3.62,3.15)):
+            ball(hand,skin,ax-s,wrist-(5.9+length)*w,1+(j-1.5)*1.52*w,1.02*w,length*w,.79*w,6,4)
+        ball(hand,skin,ax-s*1.6,wrist-4,4,1.3,3.5,1.6)
         if girl or name in ['Bhide','Sodhi']:
             limb(fore,trim if girl else '535054',ax,[(wrist+1,3.35*w,1),(wrist+3,3.45*w,1)])
         if 'braces' in tags or 'vest' in tags:
@@ -154,33 +157,56 @@ def create(row):
     width=8.35*breadth
     H=h-size
     jaw=.74 if girl else min(.91,.74+.38*(w-.8))
+    # Nose projection, alar width, brow arch and half mouth width.
+    nose,flare,arch,mouth={
+        'Bhide':(1.13,.96,.22,2.45),'Jethalal':(1.03,1.18,.08,2.82),
+        'Hathi':(1.04,1.23,.16,2.96),'Popatlal':(1.21,.86,.38,2.28),
+        'Daya':(.94,.91,.46,2.74),'Taarak':(1.14,1.02,.28,2.69),
+        'Champaklal':(1.17,1.03,-.09,2.36),'Iyer':(1.02,1.14,.11,2.47),
+        'Abdul':(1.13,.92,.31,2.48),'Sodhi':(1.08,1.06,.24,2.8),
+    }.get(name,(.79 if child else .96,breadth*.94,.32 if girl else .15,2.52*breadth))
     def sculpt(x,y,z,a,f):
         def bump(u,v,r):return exp(-((abs(x)-u)**2+(y-H-v)**2)/r)
         eye=bump(3.4,.3,3.8); cheek=bump(4,-2.2,7); brow=bump(3.5,2,4)
         if z>3:
             z+=.65*cheek+.45*brow-.68*eye+.38*bump(0,-5,7)
+            # Subtle nasolabial folds, philtrum and chin pad.
+            fold=bump(1.72-(y-H+3)*.5,-4.45,1.45)
+            z+=.32*bump(0,-7.6,5)-.19*fold-.11*bump(0,-4,.38)
+            f-=fold*(.027 if child else .1)
             f+=.045*cheek-.16*eye-.06*bump(0,-3,8)
         return x,y,z,f
     loft('head',skin,[(H+t*size/11,a*width,d,0,z) for t,a,d,z in [
        (-10,.3,3.8,4),(-9,jaw*.65,6.3,2.6),(-7,jaw,7.55,1.65),(-5,(jaw+.99)*.5,8.25,1.15),
        (-3,.97,9.1,.45),(-1,1,9.36,.25),(0,.99,9.52,.2),(1,.98,9.52,.15),
        (2,.98,9.72,.1),(4,.98,9.57,0),(6,.93,9.2,-.2),(8,.77,7.9,-.3),(10,.47,5,-.4),(11,.1,1,-.4)]],32,warp=sculpt)
-    loft('head',skin,[(H+j,a,d,0,z) for j,a,d,z in [(-3.2,1.08,1.05,10),(-2.55,1.66,1.53,10.24),(-1.8,1.18,1.69,10.32),(.7,.83,.95,9.54),(2,.8,.6,9.3)]])
+    loft('head',skin,[(H+j,a*flare,d*nose,0,z) for j,a,d,z in [(-3.2,1.08,1.05,10),(-2.55,1.66,1.53,10.24),(-1.8,1.18,1.69,10.32),(.7,.83,.95,9.54),(2,.8,.6,9.3)]])
     bone('blink','head',0,H+.15,9)
     bone('lip','head',0,H-5.09,9)
     lip='a64341' if girl else '8b483a'
-    ball('lip',lip,0,H-5.24,9.44,2.32,.51,.46,14)
+    bone('gaze','blink',0,H+.15,9.4)
+    bone('voice','head',0,H-4.94,9.68)
+    ball('voice','541f23',0,H-4.94,9.68,mouth*.86,.58,.17,12)
+    ball('lip',lip,0,H-5.18,9.55,mouth*.86,.39,.45,14)
     for s in [-1,1]:
         ex=s*3.36*breadth
         ball('head',skin,s*width,H-1,.1,1.26,2.47,1.7)
         ball('head','995143',s*(width+.24),H-1,1.27,.65,1.36,.6)
-        ball('head','663d36',s*.93,H-2.8,11.22,.35,.21,.26)
+        ball('head','663d36',s*.93*flare,H-2.8,10.24+.98*nose,.35,.21,.26)
         ball('blink','f6e7d9',ex,H+.18,8.84,1.45,.75 if child else .56,.64,12)
-        ball('blink','452721',ex,H+.15,9.34,.68,.63,.25)
-        ball('blink','180f16',ex,H+.14,9.53,.41,.46,.14)
-        ball('blink','fffaf1',ex-.17,H+.33,9.67,.13,.12,.08,5,4)
-        strip('head',black,[(s*1.64,H+1.67,9.95),(s*3.8,H+2.15,9.69),(s*5.63,H+1.76,8.4)],.26 if girl else .4)
-        strip('head',lip,[(0,H-4.76,9.77),(s*1.14,H-4.74,9.7),(s*2.52,H-4.45,9.36)],.28)
+        ball('gaze','452721',ex,H+.15,9.34,.68,.63,.25)
+        ball('gaze','180f16',ex,H+.14,9.53,.41,.46,.14)
+        ball('gaze','fffaf1',ex-.17,H+.33,9.67,.13,.12,.08,5,4)
+        brow='browL' if s>0 else 'browR'
+        bone(brow,'head',ex,H+1.84,9.67)
+        strip(brow,black,[(s*1.64,H+1.67,9.95),(ex,H+1.97+arch,9.69),(s*4.51*breadth,H+2+arch,9.18),(s*5.63*breadth,H+1.76,8.4)],.24 if girl else .34)
+        # Lid margin and tear line follow the animated blink.
+        strip('blink',black,[(ex-s*1.33,H+.31,9.31),(ex,H+(.89 if child else .72),9.45),(ex+s*1.43,H+.39,8.91)],.102)
+        strip('head',skin,[(ex-s*1.06,H-.32,9.3),(ex,H-.52,9.16),(ex+s*1.22,H-.18,8.9)],.16)
+        if 'grey' in tags:
+            for offset in (3.1,3.97):
+                strip('head','af795d',[(0,H+offset,9.78),(s*2,H+offset+.08,9.54),(s*3.8,H+offset,8.84)],.067)
+        strip('head',lip,[(0,H-4.76,9.77),(s*1.14,H-4.74,9.7),(s*mouth,H-4.54,9.36)],.28)
         if 'spec' in tags:
             c='8c652f' if 'specs' in tags else '302531'
             contour=[]
@@ -248,6 +274,16 @@ def create(row):
         if parent:b.parent=data.edit_bones[parent]
     bpy.ops.object.mode_set(mode='OBJECT')
     for k,indices in weights.items():obj.vertex_groups.new(name=k).add(indices,1,'REPLACE')
+    # Blend each side of the sari into the stride, keeping its waistband fixed.
+    if sari:
+        for side in ('L','R'):obj.vertex_groups.new(name='thigh'+side)
+        for i in weights['hips']:
+            x,_,height=V[i]
+            if height>leg*.01:continue
+            side='L' if x>0 else 'R'
+            mix=min(.43,abs(x)*4)*min(1,(leg*.01-height)*3)
+            obj.vertex_groups['hips'].add([i],1-mix,'REPLACE')
+            obj.vertex_groups['thigh'+side].add([i],mix,'REPLACE')
     obj.parent=rig;obj.modifiers.new('Skin','ARMATURE').object=rig
     bpy.ops.export_scene.gltf(filepath=os.path.abspath('public/life/'+name+'.glb'),export_animations=False,export_yup=True,export_tangents=False)
 names=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []

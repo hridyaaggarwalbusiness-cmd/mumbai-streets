@@ -38,3 +38,16 @@ The first in-game review led to fixes for stripped garment UVs, trouser intersec
 The characters are stylized procedural models. Hair is sculpted geometry and expressions use bones. Cricket, washing and carrom are timed activity animations. No ball or cloth physics is simulated. Doors with private interiors use thresholds, and work and school take place offscreen. Stress testing on a hardware GPU, long-session memory profiling and a production character art pass remain open.
 
 See the [production build measurements and raw samples](checks/life/README.md).
+
+## Character detail and stability checks
+
+The second Blender pass adds independent brow, gaze, mouth and hand joints. The eyes move within the blink rig. Gesture weight drives wrist turns, and props attach to the right palm. The sari hem follows a partial thigh influence. Facial articulation follows speaking states with pauses and has no voice track.
+
+The Blender build now runs detail.mjs after gltfpack. Meshoptimizer generates a reduced index list against the same vertices and stores it compressed in each GLB. The second range replaces the first beyond 8.5 metres and reverts below 7 metres to avoid rapid switches. The cast totals 164,336 triangles at full detail and 45,897 at distance, before frustum culling. A failed resident download can retry after 15 simulation seconds.
+
+Additional checks from the repository root, using an original production build on localhost port 4210 and this branch on port 4221
+
+- `node --expose-gc tests/life_soak.mjs` simulates six game days with 324,000 updates. It measures the AI and navigation heaps, including time away from the society. It does not draw frames.
+- `python tests/life_rigs.py` loads all 30 skins, checks the two index ranges, validates joint transforms and samples renderer allocations across 24 visits.
+- `python tests/life_compare.py 4210 4221 comparison.json` interleaves warm samples between builds on the same software renderer. Each pair alternates which build draws first.
+- `python tests/life_gpu.py 4210 4221 hardware.json` requires Chromium with a GPU. It checks the renderer, then measures 450 animation frame intervals after 90 warmups at 960 × 540 per view. Frame intervals include display refresh limits. The test fails on software rendering and checks both the 30 FPS target and the 10% mean interval budget.

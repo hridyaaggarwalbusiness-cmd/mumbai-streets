@@ -84,12 +84,16 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
     horn = false;
   }
   function stream(n) {
-    if (n.loading) return n.loading;
+    if (n.loading || n.retryAt > sim.now) return n.loading;
     inFlight++;
     return (n.loading = models
       .load(n)
       .then((model) => (n.model = model))
-      .catch((e) => console.warn("Resident unavailable", n.name, e))
+      .catch((e) => {
+        n.loading = null;
+        n.retryAt = sim.now + 15;
+        console.warn("Resident unavailable", n.name, e);
+      })
       .finally(() => inFlight--));
   }
   function draw(quality) {
@@ -106,7 +110,12 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
       const visible =
         n.range < limit && !n.hidden && !n.ride && inside === interior;
       if (!n.model) {
-        if (visible && !n.loading && (!closest || closest.range > n.range))
+        if (
+          visible &&
+          !n.loading &&
+          !(n.retryAt > sim.now) &&
+          (!closest || closest.range > n.range)
+        )
           closest = n;
         continue;
       }

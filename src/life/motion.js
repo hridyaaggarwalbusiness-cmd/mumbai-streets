@@ -38,6 +38,21 @@ function weave() {
   texture.colorSpace = T.SRGBColorSpace;
   return texture;
 }
+// Switch ranges without reallocating GPU buffers or duplicating a skeleton.
+function detailRange(mesh, distant) {
+  const g = mesh.geometry,
+    full = g.index.array;
+  if (!distant) return () => {};
+  const both = new Uint16Array(full.length + distant.count);
+  both.set(full);
+  const bytes = new Uint8Array(both.buffer, full.byteLength);
+  const packed = Uint8Array.from(atob(distant.indices), (c) => c.charCodeAt(0));
+  MeshoptDecoder.decodeIndexBuffer(bytes, distant.count, 2, packed);
+  g.setIndex(new T.BufferAttribute(both, 1));
+  g.setDrawRange(0, full.length);
+  return (far) =>
+    g.setDrawRange(far ? full.length : 0, far ? distant.count : full.length);
+}
 export function wardrobe(scene, site) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const roughness = new T.DataTexture(
@@ -71,14 +86,17 @@ export function wardrobe(scene, site) {
         n.name,
         loader
           .loadAsync("./life/" + n.name + ".glb")
-          .then(({ scene: root }) => {
+          .then(({ scene: root, userData }) => {
             root.name = n.name;
             root.visible = false;
-            const b = {};
+            const b = {},
+              details = [];
             root.updateMatrixWorld(true);
             root.traverse((o) => {
               if (o.isBone) b[o.name] = o;
               if (o.isMesh) {
+                if (o.isSkinnedMesh)
+                  details.push(detailRange(o, userData.distant));
                 o.material.dispose();
                 o.material = surface;
                 o.receiveShadow = true;
@@ -102,10 +120,62 @@ export function wardrobe(scene, site) {
               blend = 0,
               gesture = 0,
               age = 1;
+            let distant = false,
+              smile = 0,
+              tension = 0,
+              mouth = 0;
+            const neutral = b.gaze.position.clone();
+            const brows = [b.browL, b.browR].map((bone) => ({
+              bone,
+              y: bone.position.y,
+            }));
+            function expression(t, dt, look, speak, friendly, angry) {
+              const ease = 1 - Math.exp(-dt * 9);
+              smile = lerp(smile, +!!friendly, ease);
+              tension = lerp(tension, +!!angry, ease);
+              // Vary articulation across syllable groups with pauses for breath.
+              const time = t + n.i * 0.39;
+              const syllable = Math.abs(
+                Math.sin(time * 13 + 0.74 * Math.sin(time * 8)),
+              );
+              const jaw = speak
+                ? syllable * clamp(0.65 + Math.sin(time * 3.7), 0, 1)
+                : 0;
+              mouth = lerp(mouth, jaw, 1 - Math.exp(-dt * 24));
+              b.lip.position.y = lip - 0.008 * mouth;
+              b.lip.scale.x = 1 + 0.12 * smile - 0.19 * tension - 0.16 * mouth;
+              b.voice.scale.set(b.lip.scale.x, 0.18 + 0.88 * mouth, 1);
+              b.voice.position.y = lip + 0.0016 - 0.0036 * mouth;
+              const fixation = Math.floor(time * 1.61);
+              b.gaze.position.x = lerp(
+                b.gaze.position.x,
+                neutral.x +
+                  clamp(look * 0.004, -0.002, 0.002) +
+                  0.00068 * Math.sin(fixation * 11),
+                ease,
+              );
+              b.gaze.position.y = neutral.y + 0.00048 * Math.sin(fixation * 7);
+              for (const { bone, y } of brows) {
+                const side = bone === b.browL ? 1 : -1;
+                bone.position.y =
+                  y +
+                  0.002 * smile +
+                  0.0026 * mouth -
+                  0.002 * tension +
+                  0.0011 * side * smile;
+                bone.rotation.z = side * (0.24 * tension - 0.079 * smile);
+              }
+            }
+            function detail(far) {
+              if (distant === far) return;
+              distant = far;
+              for (const set of details) set(far);
+            }
             function draw(dt, t, at, target, range) {
               root.visible = true;
               root.scale.setScalar(1);
-              shadow.visible = true;
+              detail(range > (distant ? 7 : 8.5));
+              shadow.visible = range < 19;
               root.position.copy(at);
               const speed = Math.hypot(n.velocity.x, n.velocity.z);
               const yaw = Math.atan2(target.x - at.x, target.z - at.z);
@@ -172,9 +242,15 @@ export function wardrobe(scene, site) {
                 0.05,
                 1,
               );
-              b.lip.position.y =
-                lip - (speaking ? 0.007 * Math.abs(Math.sin(beat * 4)) : 0);
-              b.lip.scale.x = n.upset ? 0.79 : chatting ? 1.16 : 1;
+              if (!distant)
+                expression(
+                  t,
+                  step,
+                  turn(yaw - root.rotation.y),
+                  speaking,
+                  chatting && !n.upset,
+                  n.upset,
+                );
               for (const side of ["L", "R"]) {
                 const s = side === "L" ? 1 : -1,
                   hip = b["thigh" + side],
@@ -249,6 +325,12 @@ export function wardrobe(scene, site) {
                   s * 0.07,
                   -s * use * 0.28,
                 );
+                const wrist = b["hand" + side];
+                wrist.rotation.set(
+                  -0.08 + 0.18 * use * Math.sin(beat * 2),
+                  s * use * (wash ? 0.47 : 0.31),
+                  s * (0.07 * blend + 0.27 * use * Math.sin(beat)),
+                );
                 if (action === "cricket" && n.slot === 0 && s === -1) {
                   arm.rotation.x = -0.33 - 0.32 * hit;
                   elbow.rotation.x = -0.48 - 0.36 * hit;
@@ -265,6 +347,8 @@ export function wardrobe(scene, site) {
               }
             }
             function ride(p, t) {
+              detail(false);
+              expression(t, 1 / 30, p.gaze || 0, false, p.wave, false);
               const inside = p.inside || 0,
                 seat = p.seated || 0,
                 duck = p.duck || 0;
@@ -294,6 +378,11 @@ export function wardrobe(scene, site) {
                   Math.PI * ((s < 0 ? p.first : p.last) || 0),
                 );
                 const wave = s < 0 ? p.wave || 0 : 0;
+                b["hand" + side].rotation.set(
+                  -0.14 * seat,
+                  s * 0.22 * seat,
+                  wave * 0.41 * Math.sin(t * 10),
+                );
                 const knee =
                   0.14 +
                   1.36 * inside +
@@ -317,6 +406,10 @@ export function wardrobe(scene, site) {
               }
             }
             return { root, draw, ride, b };
+          })
+          .catch((error) => {
+            pool.delete(n.name);
+            throw error;
           }),
       );
     return pool.get(n.name);

@@ -62,6 +62,9 @@ function foley(ctx){
     for(const f of [217,519,952])mode(.003,f,.032,.13)
   })
   render('sit',.38,(mode,rub)=>{mode(0,114,.042,.42,.62);rub(.009,.038,.065,.52,120,1050)})
+  render('horn',.37,mode=>{
+    for(const f of [366,445,732,890])mode(0,f,.118,.26)
+  })
   render('knock',.4,(mode,rub)=>{
     for(const t of [0,.162]){
       rub(t,.002,.016,.43,250,2300)
@@ -143,7 +146,7 @@ export function effects({scene,site,camera,plan}){
     if(name==='enter'||name==='exit'){
       board=w.board;stage=0
       play('cloth',w,.74)
-    }else if(['bell','sit','knock'].includes(name))play(name,w,.65)
+    }else if(['bell','sit','knock','horn'].includes(name))play(name,w,.65)
   }
   function update(dt,w,contacts,mode,quiet,feet){
     ground(dt,w,contacts,mode,feet)

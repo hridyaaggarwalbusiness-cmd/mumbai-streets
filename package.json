@@ -6,12 +6,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/network.mjs && node tests/traffic.mjs"
+    "test": "node tests/network.mjs && node tests/traffic.mjs",
+    "nav": "node tools/life-nav.mjs",
+    "test:life": "node tests/life_nav.mjs && node tests/life_sim.mjs"
   },
   "dependencies": {
+    "recast-navigation": "0.44.0",
     "three": "^0.152.2"
   },
   "devDependencies": {
+    "gltfpack": "1.3.0",
     "prettier": "^3.10.3",
     "vite": "^7.3.8"
   }

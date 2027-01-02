@@ -86,6 +86,15 @@ const player=api.protagonist({
   terrain:api.terrain,tiles:api.tiles,vehicles:population.vehicles
 })
 player.ready.then(()=>dirty=true).catch(e=>{console.error(e);shift.toast("Driver model failed to load")})
+let life,lifeRequest;
+function loadLife(){
+  const limit=still?Number(new URLSearchParams(location.search).get("residents")??30):30
+  if(!limit)return
+  return lifeRequest??=api.life().then(({neighbourhood})=>neighbourhood({scene,site,shift,gps,limit})).then(system=>{
+    life=system;site.residents=life;dirty=true
+    return system
+  }).catch(e=>{console.warn("Society residents unavailable",e);lifeRequest=null})
+}
 const curtains = fitCurtains(shift);
 function resize() {
   const w = innerWidth,
@@ -138,6 +147,7 @@ function update(dt) {
   const dx=v*Math.sin(heading)*dt,dz=-v*Math.cos(heading)*dt;
   let next=plan.project(x+dx,-z+dz,contact.y,contact.edge)||site.project(x+dx,-z+dz,heading,contact);
   touched=false;impactSpeed=0;
+  if(next&&contact.inside&&life?.blocks({x:x+dx,z:-z+dz,y:next.y,heading})&&!life.blocks(cabPose()))next=null
   if(!next&&contact.inside){
     impactSpeed=v;touched=true;v=0;heading=oh;
   }else if(!next){
@@ -158,6 +168,8 @@ function update(dt) {
   population.step(walker?footRoad():contact,person||cabPose(),dt,time,walker?cabPose():null);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
+  if(!life&&Math.hypot(x-site.center.x,z+site.center.z)<105)loadLife()
+  life?.update(dt,walker,cabPose(),v,!hud||player.ui.page||!!walker?.board)
 }
 // The exterior has one-sided canvas panels. A lined interior frames the rear
 // window from inside, with a gap for a view of following traffic.
@@ -322,6 +334,7 @@ function draw() {
       (q.x>478&&q.x<581&&q.z>1390&&q.z<1628)))
   }
   player.draw(walker,cabPose(),mode,quality,!!inspection||driver,!hud||gps.open||shift.panel||!!inspection,still&&!!window.G?.lens)
+  life?.draw(quality)
   if(still&&window.G?.lens)window.G.lens(camera,player.root)
   const aim=foot?new V(foot.x,Math.min(9,foot.y+2),foot.z):follow(0,3,7);
   const court=quality===0&&focus.inside&&within>.99&&!inspection&&!walker?.tread&&!walker?.balcony
@@ -453,6 +466,8 @@ async function record() {
 }
 addEventListener("keydown", (e) => {
   let k = e.key.toLowerCase();
+  if(!gps.open&&!shift.panel&&!player.ui.page&&!e.repeat&&life?.key(k)){keys={};dirty=true;return}
+  if(life?.talking)return
   if(player.ui.page){
     if(!e.repeat&&["escape","p","i"].includes(k)){player.ui.show("");dirty=true}
     return
@@ -486,6 +501,7 @@ addEventListener("keydown", (e) => {
     }
     dirty=true;return
   }
+  if(k==="b"&&!shift.ride&&contact.inside&&!e.repeat){life?.honk();player.honk(cabPose());return}
   if (!e.repeat && ["tab","e","q","n","j","k","b","i","m","x","escape"].includes(k)){
     shift.action(k==="x"?"cancel":k==="escape"?"tab":k);
     return;
@@ -567,6 +583,7 @@ await town.start(initial);
 el("load").style.display="none";
 if(still){
   window.G={site,estate,camera,player,
+   get life(){return life},loadLife,
    walkAt(px,pz,angle=0,h=1){const p=site.world(px,pz,h);walker=player.spawn(p.x,p.y,p.z,angle-site.yaw)},
    get walker(){return walker},enterSite,
    survey(id,mode=7){

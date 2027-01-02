@@ -43,12 +43,20 @@ function makeHailers(S) {
       clear();
     }
     if(party&&!S.leaving && (party.from.edge!==contact.edge||bayGap(party.from)<-6||bayGap(party.from)>53)) clear();
+    if(S.booking&&S.booking.from.edge===contact.edge&&Math.abs(bayGap(S.booking.from))<44){
+      if(party?.resident===S.booking.name)return
+      clear()
+      const r=S.route.offer(S.booking.from)
+      waitFor({...r,name:S.booking.name,resident:S.booking.name,count:1,female:S.booking.female,kind:"Neighbour",luggage:"none"})
+      return
+    }
     if(party)return;
     const stop=S.route.stops.find(t=>t.edge===contact.edge && bayGap(t)>=-stopRadius && bayGap(t)<44 && available(t));
     if(stop)waitFor(S.route.offer(stop));
   }
   function dismiss() {
     if (!party || S.leaving) return;
+    if(party.resident)S.booking=null;
     served.add(party.from.index);
     S.leaving = true;
     S.candidate = null;

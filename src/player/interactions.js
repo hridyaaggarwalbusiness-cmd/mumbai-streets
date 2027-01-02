@@ -37,7 +37,14 @@ export function interactions({site,scene,control,toast,buy,audio}){
   message('suvichar','Read thought of the day','Little acts of kindness make good neighbours')
   message('clubhouse','Look around clubhouse','The veranda overlooks the courtyard')
   message('gada-foot','Check staircase','Gada residence · first floor')
-  add('gada-door','Knock on door',w=>{audio.cue('knock',w);toast('No answer')})
+  add('gada-door','Visit Gada family · B101–B104',w=>{
+    audio.cue('knock',w)
+    w.gada={...savedPose(w),first:w.first}
+    const angle=-site.yaw
+    Object.assign(w,site.world(1498,144,106),{first:true,angle,yaw:angle,tilt:-.12})
+    w.floor=w.y
+    toast('Gada family · B101–B104')
+  })
   // The entrance shortcut stays optional. The two exposed staircases can
   // also be climbed on foot. The Gada landing belongs to B, and the club
   // has a second survey point on the edge of the *same* veranda.
@@ -111,6 +118,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
     return best
   }
   function prompt(w,car){
+    if(w.gada)return site.local(w.x,w.z).z>124&&Math.abs(site.local(w.x,w.z).x-1498)<33?'Leave Gada home':''
     if(w.busy)return w.busy.rest?'Stand up':''
     if(w.balcony){
       const b=adjoining(w)
@@ -139,6 +147,10 @@ export function interactions({site,scene,control,toast,buy,audio}){
   }
   function use(w,car){
     if(w.board||w.busy&&!w.busy.rest)return
+    if(w.gada){
+      if(prompt(w,car)){Object.assign(w,w.gada);delete w.gada;stop(w);w.floor=w.y}
+      return
+    }
     if(w.balcony){
       const b=adjoining(w)
       if(b)return visit(w,b)
@@ -183,7 +195,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
       w.handR=touch
       if(t>=.38&&!b.done){
         b.done=true;p.action(w,car)
-        if(w.balcony){w.handR=null;w.reach=0;w.busy=null;return true}
+        if(w.balcony||w.gada){w.handR=null;w.reach=0;w.busy=null;return true}
       }
       if(t>=.82){w.handR=null;w.reach=0;w.busy=null}
     }else{

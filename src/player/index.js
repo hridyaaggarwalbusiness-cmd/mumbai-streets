@@ -107,7 +107,7 @@ export function protagonist(options){
     return target
   }
   function balcony(w){
-    if(!w||!w.grounded||w.windup||w.board||w.busy||w.seat>.01||!site.overlaps(w.x,w.z))return
+    if(!w||w.gada||!w.grounded||w.windup||w.board||w.busy||w.seat>.01||!site.overlaps(w.x,w.z))return
     if(!w.balcony)w.landing={x:w.x,y:w.y,z:w.z,angle:w.angle,yaw:w.yaw}
     const list=site.layout.balconies,b=list[w.balcony?list.indexOf(w.balcony)+1:0]
     if(b){
@@ -221,7 +221,7 @@ export function protagonist(options){
     shade(w,mode,dt)
     audio.update(dt,w,contacts||empty,w?.sheltered?8:mode,ui.quiet||hidden,animate.feet)
   }
-  return {root,control,ready,ui,toggle,tick,draw,balcony,objects,
+  return {root,control,ready,honk:car=>audio.cue("horn",car),ui,toggle,tick,draw,balcony,objects,
     spawn:pose,zoom(){distance=(distance+1)%3},swap(){shoulder=-shoulder},
     use(w,car){if(!w.board)objects.use(w,car)}}
 }

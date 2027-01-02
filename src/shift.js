@@ -48,6 +48,7 @@ function makeShift() {
       S.mood.start(r);
       S.mood.event("request",r);
     } else if(next==="BOARDING"){
+      if(r.resident)S.booking=null;
       S.mood.event("board",r);
     } else if(next==="ON_TRIP"){
       r.startZ=z;

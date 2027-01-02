@@ -1,3 +1,4 @@
+import {insideHome} from "../life/places.js";
 import { societyFloor } from "../city/societyFloor.js";
 import { pathWidth } from "../roads/alignment.js";
 
@@ -257,6 +258,8 @@ export function collisions({
     }
   }
   function blocked(x, z, y, r, h) {
+    const resident=site?.residents?.contact(x,z,y,r)
+    if(resident)return resident
     for (const b of parked) if (touch(b, x, z, y, r, h)) return b;
     for (const b of buildings.get(key(x, z)) || empty)
       if (touch(b, x, z, y, r, h)) return b;
@@ -281,6 +284,7 @@ export function collisions({
       const p = site.local(x, z),
         u = p.x,
         v = p.z;
+      if(w.gada)return insideHome(u,v,radius/scale)?site.height+105*scale:null
       if (w.balcony) {
         const { lo, hi, stand } = w.balcony;
         const y = site.height + scale * (stand[1] - 1);

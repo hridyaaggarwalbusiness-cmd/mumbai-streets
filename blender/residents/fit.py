@@ -174,8 +174,34 @@ class Tailor(Finish):
             hem = top & (abs(x) < 2.3)
             y[hem] -= 0.67 * np.clip((3.2 - y[hem]) / 1.9, 0, 1)
             x[hem] *= 1 + 0.065 * np.clip(3 - y[hem], 0, 1)
+        if self.name == "Bhide":
+            # Recut the lapel into a narrow standing collar. Tuck the tips
+            # inside the facing and ease the shoulder transition.
+            lapel = top & (z > 0.25) & (abs(x) < 1.17) & (y > 5.89)
+            rad = np.hypot(x, z - 0.11)
+            tuck = np.minimum(1, 0.762 / np.maximum(rad, 0.01))
+            # Mask the covered upper chest under the new mandarin collar.
+            px, py, pz = self.p.T
+            cover = (abs(px) < 1.65) & (py > 4.9) & (py < 6.59)
+            self.mask.update(np.where(cover)[0])
+            rim = top & (abs(x) < 1.14) & (z < 0.4) & (y > 6.26)
+            y[rim] = 6.26 + 0.36 * (y[rim] - 6.26)
+            x[lapel] *= tuck[lapel]
+            z[lapel] = 0.11 + (z[lapel] - 0.11) * tuck[lapel]
         if self.name == "Jethalal":
             col[top & (y > 5.15)] = linear("37c6e9")
+
+            # Embroidered front yoke, excluding the folded collar and sleeves.
+            def yoke(face):
+                v = [i for i, j in face]
+                cx, cy, cz = p[v].mean(axis=0)
+                return (
+                    top[v[0]]
+                    and 4.47 < cy < 5.72
+                    and cz > 0.65
+                    and 0.145 < abs(cx) < 1.57
+                )
+
         if self.name in ("Hathi", "Komal", "Goli"):
             frontpanel = top & (abs(x) < self.J["LeftArm"][0] * 1.15)
             col[frontpanel] *= 0.94
@@ -253,6 +279,15 @@ class Tailor(Finish):
             )
             f = [face for face in f if not top[face[0][0]]]
         self.add(p, u, f, tile, col, sub=True)
+        if self.name == "Jethalal":
+            # Keep the embroidered faces welded to the sleeve and collar.
+            _, _, lengths, uv, tint, *_ = self.sections[-1]
+            front_panel = np.repeat([yoke(face) for face in f], lengths)
+            v = np.array([i for face in f for i, j in face])[front_panel]
+            uv[front_panel] = uvmap(
+                "brocade", np.column_stack(((x[v] + 1.97) / 3.94, (y[v] - 3.9) / 2.25))
+            )
+            tint[front_panel] = linear("27b4e2")
         self.upper = p[top]
         self.placket()
         if any(k in d.detail for k in ["sari", "tunic", "skirt"]):
@@ -294,6 +329,13 @@ class Tailor(Finish):
         for folder, tile in [("eyebrows/" + k, k), ("eyelashes/eyelashes01", "lashes")]:
             p, u, f, _ = fit(folder, v)
             p[:, 2] += 0.009
+            if tile == "lashes":
+                # Shorten the protruding eyelash fibres while following the eyelid.
+                *_, bound, bary, _ = garment(folder)
+                surface = (v[bound] * bary[:, :, None]).sum(1)
+                p = surface + (p - surface) * (0.68 if d.sex == "female" else 0.46)
+            elif self.name == "Jethalal":
+                p[:, 1] += 0.041 * np.maximum(0, 1 - abs(p[:, 0]) / 0.55)
             *_, idx, w, off = garment(folder)
             shapes = {
                 m: (delta[idx] * w[:, :, None]).sum(1)
@@ -475,7 +517,7 @@ class Tailor(Finish):
                     self.grid(
                         pts,
                         "stubble",
-                        "bea897" if self.name == "Champaklal" else "3e2925",
+                        "bea897" if self.name == "Champaklal" else "624a3e",
                     )
         if self.name == "Daya":
             self.roundel(-0.153, v[317, 1] + 0.067, v[317, 2] - 0.002, 0.022, "ffcf65")
@@ -604,6 +646,26 @@ class Tailor(Finish):
             else [0.92, 0.78, 0.78]
         )
 
+        # Shade the suborbital fold, beard shadow and blood flow in the cheeks
+        # relative to the fitted eye centres, leaving the expression UVs intact.
+        ey = self.J["eyeL"][1]
+        side = abs(x)
+        cheek = np.exp(
+            -(((side - 0.52) / 0.25) ** 2) - ((y - ey + 0.30) / 0.21) ** 2
+        ) * np.clip((z - 0.6) * 2, 0, 1)
+        col *= 1 + cheek[:, None] * [0.065, -0.074, -0.078]
+        if d.age > 0:
+            under = np.exp(
+                -(((side - 0.334) / 0.246) ** 2)
+                - ((y - ey + 0.133 - 0.33 * (side - 0.28) ** 2) / 0.035) ** 2
+            ) * np.clip((z - 0.88) * 3, 0, 1)
+            col *= 1 - min(0.33, 0.085 + 0.38 * d.age) * under[:, None]
+            if d.sex == "male":
+                beard = np.clip(
+                    (ly + 0.302 - y - 0.47 * (side - 0.48) ** 2) * 5, 0, 1
+                ) * np.clip((z - 0.66) * 1.86, 0, 1)
+                beard[lips] = 0
+                col *= 1 - beard[:, None] * [0.125, 0.076, 0.024]
         self.add(self.p, baseUV, fs, skins[d.skin], col, W, self.expression, sub=True)
         j = self.J
         # Bake a relaxed A pose into both rest joints and vertices, leaving

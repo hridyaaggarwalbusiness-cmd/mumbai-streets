@@ -77,6 +77,54 @@ class Finish:
                     "34232e",
                     "cotton",
                 )
+        if self.name == "Bhide":
+            # Join the open front with a buttoned inset cut on the grain.
+            inset = []
+            for a in np.linspace(0, 1, 17):
+                y = 5.21 + a * 1.035
+                width = 0.10 + 0.35 * a
+                inset.append(
+                    [
+                        [width * t, y, 1.458 - 0.485 * a - 0.06 * a * a - 0.036 * t * t]
+                        for t in np.linspace(-1, 1, 11)
+                    ]
+                )
+            self.grid(inset, "cotton", d.upper, None, True)
+
+            # Band follows the neck ellipse with a small split at centre front.
+            def neck(t, a):
+                drop = (0.5 + 0.5 * cos(t)) ** 3
+                radius = 1 - 0.092 * a + 0.038 * sin(a * pi)
+                return [
+                    (0.865 + 0.05 * drop) * sin(t) * radius,
+                    6.395 + 0.376 * a - 0.33 * drop,
+                    0.078 + 0.862 * cos(t) * radius,
+                ]
+
+            angles = np.linspace(0.048, 2 * pi - 0.048, 55)
+            self.grid(
+                [[neck(t, a) for t in angles] for a in np.linspace(0, 1, 7)],
+                "cotton",
+                "8f1d2e",
+                None,
+                True,
+            )
+            self.thread(
+                [neck(t, 0.974) for t in angles], 0.012, "d78c76", None, "cotton", 5
+            )
+
+            def seam(a):
+                return (0.016, 5.21 + a * 1.035, 1.471 - 0.485 * a - 0.06 * a * a)
+
+            self.thread(
+                [seam(a) for a in np.linspace(0, 1, 14)],
+                0.013,
+                "712334",
+                None,
+                "cotton",
+            )
+            for a in [0.19, 0.67]:
+                self.roundel(*seam(a), 0.054, "e2b586", None)
         if "vest" in d.detail:
             for s in (-1, 1):
                 ribbon(
@@ -266,15 +314,20 @@ class Finish:
             flow += rng.normal(0, 0.16, 3)
             tangent = flow - flow.dot(n) * n
             tangent /= max(0.01, np.linalg.norm(tangent))
-            width = np.cross(n, tangent) * rng.uniform(0.014, 0.029)
-            length = rng.uniform(0.11, 0.32)
+            width = np.cross(n, tangent) * rng.uniform(0.003, 0.009)
+            length = rng.uniform(0.085, 0.245)
             curve = []
             for a in np.linspace(0, 1, 6):
-                lift = 0.027 * sin(a * pi) + 0.012 * sin(a * pi * 2) - 0.013
-                c = anchor + tangent * (a - 0.11) * length + n * lift
-                curve.append([c + j * width * (1 - a * 0.94) for j in (-1, 1)])
+                lift = 0.023 * sin(a * pi) + 0.005 * sin(a * pi * 2) - 0.018
+                c = anchor + tangent * (a + 0.025) * length + n * lift
+                curve.append(
+                    [
+                        c + j * width * (0.09 + sin(a * pi) ** 0.69) * (1 - a * 0.57)
+                        for j in (-1, 1)
+                    ]
+                )
             cards.append(curve)
-        self.cards(cards, "51372a" if self.name == "Babita" else "2c2020")
+        self.cards(cards, "51372a" if self.name == "Babita" else "634c40")
 
     def cards(self, cards, colour):
         p = np.array(cards)

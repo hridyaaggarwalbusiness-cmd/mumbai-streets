@@ -205,7 +205,11 @@ export function wardrobe(scene, site, renderer, camera) {
               const step = Math.min(0.2, age);
               age = 0;
               const walk = clamp(speed / n.pace, 0, 1);
-              phase += speed * step * (n.kid ? 6.6 : 4.78 + (n.i % 4) * 0.15);
+              phase +=
+                speed *
+                step *
+                (adapter?.cadence ?? 1) *
+                (n.kid ? 6.6 : 4.78 + (n.i % 4) * 0.15);
               blend = lerp(blend, walk, Math.min(1, step * 9));
               const beat = t * (2.13 + (n.i % 5) * 0.09) + n.i,
                 breath = Math.sin(beat * 0.76),
@@ -276,7 +280,15 @@ export function wardrobe(scene, site, renderer, camera) {
                 // stair treads under the predicted contact, not the smoothed root.
                 const a = -knee.position.y,
                   d = -ankle.position.y;
-                const forward = s * swing * (n.kid ? 0.173 : 0.237);
+                let forward = s * swing * (n.kid ? 0.173 : 0.237);
+                if (adapter)
+                  forward = adapter.plants[side](
+                    at,
+                    root.rotation.y,
+                    hip.position.x,
+                    forward,
+                    range < 13 && blend > 0.4 && s * Math.cos(phase) < 0,
+                  );
                 const lift = Math.max(0, s * Math.cos(phase)) * blend * 0.115;
                 const sn = Math.sin(root.rotation.y),
                   cs = Math.cos(root.rotation.y);
@@ -361,7 +373,7 @@ export function wardrobe(scene, site, renderer, camera) {
                   elbow.rotation.set(-1.79, -s * 0.37, 0);
                 }
               }
-              adapter?.pose(step, t, gesture, blend);
+              adapter?.pose(step, t, gesture, blend, phase);
             }
             function ride(p, t) {
               if (modern) select(1);

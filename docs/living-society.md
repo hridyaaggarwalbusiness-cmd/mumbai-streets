@@ -19,19 +19,33 @@ The survey defines geometry and anchors. The household registry in `src/life/pla
 
 The simulation keeps a separate local browser save under `gulmohar.society.v1`. It stores the clock, positions, neighbour relationships, trust, visit counts, reputation and a pending message. The shift ledger, exports and Arjun's bag retain their own formats. A reload evaluates current schedules again. The game clock stops when play stops. A pending lift belongs to the live shift.
 
+## Resident art
+
+The twenty identities from the [reference notes](resident-references.md) use individually fitted MakeHuman HM08 meshes. The ten supporting residents keep their original GLBs. Both sets share the original schedules, collision system, room assignments, navigation and vehicle interactions. The only new inputs from the main loop are the renderer for texture format selection and the camera for projected size.
+
+The [Blender production notes](../blender/residents/README.md) list the exact upstream revision, asset pack checksum and commands. Each of the new skins uses one mesh and one atlas material. It streams on demand. The shared 4096 square colour atlas uses 512 square face tiles for eight skin sources. Two smaller shared maps carry tangent-space detail and ambient occlusion, roughness and metalness. The principal facial UV region is sampled at approximately its native density in the source. Shape, colour and garment variation are embedded in each GLB. The shader adds a warm grazing-angle term for skin. This is an approximation.
+
+All four LODs use one vertex buffer and one rig per character. The three reduced index sets are Meshopt encoded and decoded into the buffer when that character loads. The controller switches at approximately 345, 158 and 61 vertical pixels of projected height, with 10% hysteresis each way. It keeps the existing animation update intervals and conservative skinned culling sphere. This saves vertex processing and triangles at distance. It retains the full vertex and morph storage for loaded identities.
+
+The runtime adapts the existing poses to 54 bones including separate eye joints and 30 finger joints. Five expression targets and two knee corrections use GPU morphing. Shared rest, stride and speaking curves blend across chest and shoulders. Foot contact locks the forward component during stance within a slip tolerance. The existing two-link stair solve handles vertical reach. Neither the motion nor the faces are motion-captured. Clothing follows the skeleton. Automatic simplification and fitted garment panels can leave visible intersections.
+
 ## Reproduction
 
 Run from the repository root with Node 22.12+ or 24, npm and Blender 4.3.2.
 
 - `npm ci` installs the pinned navigation packages and gltfpack. The MIT wrapper runs independently of Three.js r152. The build keeps the WASM module in a separate asynchronous chunk.
 - `npm run nav` rebuilds the tiled mesh and checks all balcony endpoints plus the main activity destinations. It uses the existing walkable floor, surveyed rails, public stairs and the shared home plan. Exposed flights are continuous surfaces with the player's discrete tread sampler for feet. The survey omits enclosed stairs, so residents use hidden Detour links between those lobbies and balcony bays.
-- `bash blender/life/build.sh Bhide Abdul` regenerates the pilot pair. Omit the names to rebuild every GLB. The cast script contains the measurements and palette decisions from the supplied references. Source photographs are excluded from the game. The runtime adds the shared fabric atlas and blends procedural motion on a common skeleton.
+- `bash blender/life/build.sh Jethalal Bhide` regenerates the pilot pair. Install the character sources first. Omit the names to rebuild both resident sets. The source photographs are excluded from the game.
 - `npm test`, `npm run test:life` and the three Node tests for player access, boarding and contacts cover traffic, navigation, crowd separation, the full local day and the original player systems.
 - Run `npm run build` and serve dist locally on port 4221. With Python Playwright and Chromium installed, run `python tests/life_play.py`, `python tests/player_checks.py test-output/player` and `python tests/society_checks.py test-output/society`.
 - `python tests/life_profile.py 4221 test-output/after.json 30` uses the existing production #still harness and SwiftShader. Use 2 for the pilot. Run the same script against a separately built base checkout for comparison. The harness waits for nearby rigs, warms four draws, then takes 18 GPU-synchronized samples per view.
 - `python tests/life_reel.py test-output/reel` captures the game with HUD using keyboard and movement controls. FFmpeg encodes four 1/45-second updates per video frame. The shots use staged starting positions. Playback rate is independent of the rendering computer's speed.
 
-## Review notes
+- `node tests/resident_assets.mjs` validates all 20 full and reduced ranges, skin weights, bind-pose scale, deformed coordinates, facial channels and hysteresis.
+- `python tests/resident_cast.py test-output/cast` inspects five groups at rest and speaking on the production renderer at port 4221. These are staged inspection views.
+- `python tests/resident_profile.py 4221 test-output/profile` captures every preset on the same courtyard walk. Use a separate production build of fca7be7 and a different port for the baseline. Use the same test script for both.
+
+## Earlier review notes for the original rigs
 
 The first in-game review led to fixes for stripped garment UVs, trouser intersections, missing contact shadows, absent equipment and players turning away from the pitch. The second led to corrected skin and cloth UV bands, more space between shop customers, bat and ball timing, facing the carrom board and more distinct home furnishings. A close camera test also caught an incorrect culling sphere on quantized skins. The sphere now accounts for the GLB transform.
 
@@ -39,7 +53,7 @@ The characters are stylized procedural models. Hair is sculpted geometry and exp
 
 See the [production build measurements and raw samples](checks/life/README.md).
 
-## Character detail and stability checks
+## Original character detail and stability checks
 
 The second Blender pass adds independent brow, gaze, mouth and hand joints. The eyes move within the blink rig. Gesture weight drives wrist turns, and props attach to the right palm. The sari hem follows a partial thigh influence. Facial articulation follows speaking states with pauses and has no voice track.
 

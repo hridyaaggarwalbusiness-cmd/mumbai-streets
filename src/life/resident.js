@@ -1,3 +1,4 @@
+import { performanceLayer, footContact } from "./performance.js";
 import * as T from "three";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -74,6 +75,8 @@ export function residentRanges(mesh, levels, camera, renderer) {
   g.setIndex(new T.BufferAttribute(all, 1));
   g.setDrawRange(...ranges[0]);
   const bounds = [345, 158, 61];
+  if (!g.boundingBox) g.computeBoundingBox();
+  const halfHeight = (g.boundingBox.max.y - g.boundingBox.min.y) * 0.5;
   return (range, at) => {
     const distance = at
       ? Math.hypot(camera.position.x - at.x, camera.position.z - at.z)
@@ -81,7 +84,7 @@ export function residentRanges(mesh, levels, camera, renderer) {
     const pixels =
       (renderer.domElement.height *
         camera.projectionMatrix.elements[5] *
-        0.85) /
+        halfHeight) /
       Math.max(0.1, distance);
     while (level < 3 && pixels < bounds[level] * 0.9) level++;
     while (level > 0 && pixels > bounds[level - 1] * 1.1) level--;
@@ -119,6 +122,8 @@ export function retarget(b, mesh, n) {
     ]),
   );
   const { i } = n;
+  const layer = performanceLayer(b, n);
+  const plants = { L: footContact(), R: footContact() };
   const beat = 3.35 + (i % 5) * 0.27;
   function express(t, dt, look, speak, happy, angry) {
     const k = 1 - Math.exp(-dt * 10);
@@ -146,13 +151,20 @@ export function retarget(b, mesh, n) {
       eye.rotation.x = 0.025 * Math.cos(Math.floor(u * 1.8) * 3);
     }
   }
-  function pose(dt, t, use, walking) {
+  function pose(dt, t, use, walking, phase = 0) {
+    layer.apply(t, phase, walking, use);
     const k = 1 - Math.exp(-dt * 21);
     for (const side of sides) {
       const s = side === "Left" ? 1 : -1;
       const arm = b[side + "Arm"],
         elbow = b[side + "ForeArm"];
-      arm.rotation.z -= s * 0.29;
+      arm.rotation.z -=
+        s *
+        (n.name === "Hathi" || n.name === "Komal"
+          ? 0.09
+          : n.name === "Goli"
+            ? 0.16
+            : 0.29);
       elbow.rotation.x += 0.7;
       const bend = b[side + "Leg"].rotation.x;
       face[keys["Bend" + side]] = clamp(bend / 1.5, 0, 1);
@@ -182,5 +194,5 @@ export function retarget(b, mesh, n) {
       q.copy(joint.quaternion);
     }
   }
-  return { express, pose };
+  return { express, pose, plants, cadence: layer.cadence };
 }

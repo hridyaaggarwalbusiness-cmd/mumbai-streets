@@ -1,30 +1,10 @@
 # blender -b -t 2 -P blender/life/cast.py -- [name ...]
-# Measurements in cm. The artist inputs are stature, build, skin, top, bottom,
+# Supporting roles only. Measurements in cm. The artist inputs are stature, build, skin, top, bottom,
 # hair, wardrobe, facial breadth and signature details, in reference folder order.
 import bpy, sys, os
 from math import sin, cos, pi, exp
 from collections import defaultdict
 cast = """
-Bhide 169 1.03 bd805d a22038 fdeed8 recede kurta 1.01 spectacles,tilak
-Abdul 171 .98 ad7051 f58138 444e68 cap shirt .96 print
-Anjali 166 .86 e2a47e 128eb3 243a71 bun tunic .91 bindi
-Babita 169 .91 f0b693 0f969d 2c3d5d waves blouse .94 studs
-Champaklal 164 .84 be835e ffb572 fff4d8 gandhi kurta .92 spectacles,grey
-Daya 161 .92 d79260 239756 bc173f bun sari .94 bindi,print
-Gogi 129 .78 c38059 f9d343 325998 patka child .98 stripe
-Goli 139 1.18 bc7853 ec3044 334465 bowl child 1.14 print
-Hathi 180 1.63 bf825c f8d82d 392939 bowl shirt 1.21 braces
-Jethalal 170 1.17 c98758 168acf 233343 part shirt 1.08 tash,stripe
-Komal 164 1.39 cf916b f6992b b52348 fringe tunic 1.12 bindi,print
-Iyer 174 1.04 895139 dc423f 342e38 curl shirt 1.02 specs,vibhuti
-Madhavi 160 1.00 cf8964 b52b5c 135044 bun sari .98 bindi
-Pinku 142 .82 ab6849 b33244 203657 part child .94 tie
-Popatlal 174 .82 c48861 9eb841 343044 part shirt .94 tash,specs,vest
-Roshan 164 .99 d79878 d3253f 313448 waves tunic .96 studs
-Sodhi 184 1.21 af704c e34824 203953 pagri shirt 1.04 beard,print
-Sonu 137 .74 cd865c 139960 3d2849 tails child .93 studs
-Taarak 176 1.05 c98a5f b71e3c 343549 part shirt .98 tash,polo
-Tapu 138 .79 d49262 f8c839 459fcf mop child .96 hood
 Farah 165 .96 b88062 7255af e8cab5 waves tunic 1.05 print
 Vivek 183 .94 a36944 4e8b5c 322939 curl shirt .98 specs
 Lata 158 1.1 c78d69 843896 ffb644 bun sari .98 bindi,grey

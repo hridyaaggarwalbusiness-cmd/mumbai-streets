@@ -7,7 +7,7 @@ Use the project root for these commands. The build takes the directory named by 
 
 Use Blender 4.3.2, Node 24 with npm ci, Python 3.12 with numpy, scipy, Pillow and Basis Universal CLI 1.16.4 on PATH. Raw exports stay in test-output/residents.
 
-1. Run python blender/residents/atlas.py to rebuild the three shared textures.
+1. First bake tangent-space folds with blender -b -t 2 --python-exit-code 1 -P blender/residents/bake.py. Run python blender/residents/atlas.py to rebuild the three shared textures.
 2. Run bash blender/residents/build.sh Jethalal Bhide to fit the pilots, subdivide, export, compress and simplify. No arguments selects every design in people.py.
 3. Run node tests/resident_assets.mjs Jethalal Bhide for index bounds, LOD hysteresis, weight and pose checks.
 4. Build with npm run build and serve dist at port 4221. Run python tests/resident_views.py 4221 test-output/pilots to capture staged production-canvas views. Set GESTURES=1 to compare three moments per framing.

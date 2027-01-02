@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { residentRanges, retarget } from "../src/life/resident.js";
-import { PerspectiveCamera, Vector3 } from "three";
+import { residentSurface } from "../src/life/corrections.js";
+import { PerspectiveCamera, Vector3, ShaderLib } from "three";
 import { homes } from "../src/life/places.js";
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const residents = homes.slice(0, 9).flatMap((h) => h.members);
@@ -97,7 +98,47 @@ for (const name of names) {
     const total = w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i);
     assert.ok(Math.abs(total - 1) < 0.015);
   }
+  // Exercise all channels with different weights. Compare every posed vertex
+  // including those used only by a reduced range to the original GLB path.
+  const dense = new Float64Array(w.count * 3);
+  for (let i = 0; i < 7; i++) mesh.morphTargetInfluences[i] = (i + 1) / 8;
+  for (let i = 0; i < w.count; i++)
+    mesh.getVertexPosition(i, point).toArray(dense, 3 * i);
+  const base = mesh.material;
+  assert.equal(
+    residentSurface(mesh, base, { capabilities: { isWebGL2: false } }),
+    base,
+  );
+  const surface = residentSurface(mesh, base, {
+    capabilities: { isWebGL2: true },
+  });
+  assert.notEqual(surface, base);
+  const shader = {
+    uniforms: {},
+    vertexShader: ShaderLib.standard.vertexShader,
+  };
+  surface.onBeforeCompile(shader);
+  assert.ok(shader.vertexShader.includes("texelFetch(corrections"));
+  assert.equal(
+    shader.uniforms.correctionWeights.value,
+    mesh.morphTargetInfluences,
+  );
+  const data = shader.uniforms.corrections.value.image.data;
+  const packedBytes =
+    data.byteLength + g.attributes.correctionRange.array.byteLength;
+  const denseBytes = w.count * 7 * (12 + 16); // float3 source and RGBA32F staging, excluding padding
+  assert.ok(packedBytes < denseBytes / 8);
+  const expected = new Vector3();
+  for (let i = 0; i < w.count; i++) {
+    mesh.getVertexPosition(i, point);
+    assert.ok(
+      point.distanceTo(expected.fromArray(dense, i * 3)) < 1e-8,
+      name + " correction " + i,
+    );
+  }
   summaries.push({
+    packedBytes,
+    denseBytes,
     name,
     sizes,
     bytes: file.length,

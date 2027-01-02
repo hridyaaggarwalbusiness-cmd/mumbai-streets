@@ -182,7 +182,9 @@ class Tailor(Finish):
             tuck = np.minimum(1, 0.762 / np.maximum(rad, 0.01))
             # Mask the covered upper chest under the new mandarin collar.
             px, py, pz = self.p.T
-            cover = (abs(px) < 1.65) & (py > 4.9) & (py < 6.59)
+            # Preserve the front of the neck down to the collar split.
+            neckline = np.where((abs(px) < 0.395) & (pz > 0.57), 6.355, 6.59)
+            cover = (abs(px) < 1.65) & (py > 4.9) & (py < neckline)
             self.mask.update(np.where(cover)[0])
             rim = top & (abs(x) < 1.14) & (z < 0.4) & (y > 6.26)
             y[rim] = 6.26 + 0.36 * (y[rim] - 6.26)

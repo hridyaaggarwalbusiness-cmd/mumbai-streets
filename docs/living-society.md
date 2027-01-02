@@ -25,7 +25,7 @@ The twenty identities from the [reference notes](resident-references.md) use ind
 
 The [Blender production notes](../blender/residents/README.md) list the exact upstream revision, asset pack checksum and commands. Each of the new skins uses one mesh and one atlas material. It streams on demand. The shared 4096 square colour atlas uses 512 square face tiles for eight skin sources. Two smaller shared maps carry tangent-space detail and ambient occlusion, roughness and metalness. The principal facial UV region is sampled at approximately its native density in the source. Shape, colour and garment variation are embedded in each GLB. The shader adds a warm grazing-angle term for skin. This is an approximation.
 
-All four LODs use one vertex buffer and one rig per character. The three reduced index sets are Meshopt encoded and decoded into the buffer when that character loads. The controller switches at approximately 345, 158 and 61 vertical pixels of projected height, with 10% hysteresis each way. It keeps the existing animation update intervals and conservative skinned culling sphere. This saves vertex processing and triangles at distance. It retains the full vertex and morph storage for loaded identities.
+All four LODs use one vertex buffer and one rig per character. The three reduced index sets are Meshopt encoded and decoded into the buffer when that character loads. The controller switches at approximately 345, 158 and 61 vertical pixels of projected height, with 10% hysteresis each way. It keeps the existing animation update intervals and conservative skinned culling sphere. This saves vertex processing and triangles at distance. Loaded identities retain their vertex buffers. On WebGL2 the loader compacts the seven relative morph targets. Each vertex addresses a range of nonzero displacements in one floating-point texture per rig. CPU vertex queries use the same offsets for ray tests. Each character has its own uniform values while sharing a material program and three surface maps. WebGL1 uses the original Three.js path.
 
 The runtime adapts the existing poses to 54 bones including separate eye joints and 30 finger joints. Five expression targets and two knee corrections use GPU morphing. Shared rest, stride and speaking curves blend across chest and shoulders. Foot contact locks the forward component during stance within a slip tolerance. The existing two-link stair solve handles vertical reach. Neither the motion nor the faces are motion-captured. Clothing follows the skeleton. Automatic simplification and fitted garment panels can leave visible intersections.
 
@@ -44,6 +44,8 @@ Run from the repository root with Node 22.12+ or 24, npm and Blender 4.3.2.
 - `node tests/resident_assets.mjs` validates all 20 full and reduced ranges, skin weights, bind-pose scale, deformed coordinates, facial channels and hysteresis.
 - `python tests/resident_cast.py test-output/cast` inspects five groups at rest and speaking on the production renderer at port 4221. These are staged inspection views.
 - `python tests/resident_profile.py 4221 test-output/profile` captures every preset on the same courtyard walk. Use a separate production build of fca7be7 and a different port for the baseline. Use the same test script for both.
+
+- `python tests/life_gpu.py 4210 4221 test-output/resident-gpu.json --residents` compares two 30-resident builds at the court and shop for every graphics preset. The test rejects a software renderer.
 
 ## Earlier review notes for the original rigs
 

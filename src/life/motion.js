@@ -1,3 +1,4 @@
+import { residentSurface } from "./corrections.js";
 import { residentMaterial, residentRanges, retarget } from "./resident.js";
 import { match } from "./props.js";
 import * as T from "three";
@@ -106,7 +107,10 @@ export function wardrobe(scene, site, renderer, camera) {
                 } else if (o.isSkinnedMesh)
                   details.push(detailRange(o, userData.distant));
                 o.material.dispose();
-                o.material = material;
+                o.material =
+                  modern && o.isSkinnedMesh
+                    ? residentSurface(o, material, renderer)
+                    : material;
                 o.receiveShadow = true;
                 // r152 does not refresh skin bounds while limbs move. Use a
                 // conservative local sphere shared by every pose of this rig.

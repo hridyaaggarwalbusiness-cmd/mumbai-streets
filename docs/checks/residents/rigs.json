@@ -1,0 +1,302 @@
+[
+  {
+    "packedBytes": 215200,
+    "denseBytes": 5727904,
+    "name": "Bhide",
+    "sizes": [
+      51431,
+      21099,
+      8027,
+      2612
+    ],
+    "bytes": 631912,
+    "vertices": 29224,
+    "height": 1.7437744147054075,
+    "floor": 3.863007187008533e-10
+  },
+  {
+    "packedBytes": 204068,
+    "denseBytes": 6185956,
+    "name": "Madhavi",
+    "sizes": [
+      55417,
+      21098,
+      8027,
+      2563
+    ],
+    "bytes": 660540,
+    "vertices": 31561,
+    "height": 1.5894775389925415,
+    "floor": -3.969092481696774e-10
+  },
+  {
+    "packedBytes": 283840,
+    "denseBytes": 5880000,
+    "name": "Sonu",
+    "sizes": [
+      52724,
+      21099,
+      8027,
+      2608
+    ],
+    "bytes": 655280,
+    "vertices": 30000,
+    "height": 1.3872070322453613,
+    "floor": -1.0011197034763634e-10
+  },
+  {
+    "packedBytes": 214800,
+    "denseBytes": 5909008,
+    "name": "Sodhi",
+    "sizes": [
+      52387,
+      21099,
+      8028,
+      2619
+    ],
+    "bytes": 634036,
+    "vertices": 30148,
+    "height": 1.9000244107234983,
+    "floor": -3.0493694610783555e-09
+  },
+  {
+    "packedBytes": 217264,
+    "denseBytes": 5829040,
+    "name": "Roshan",
+    "sizes": [
+      52047,
+      21099,
+      8030,
+      2605
+    ],
+    "bytes": 630072,
+    "vertices": 29740,
+    "height": 1.671997070040283,
+    "floor": 6.147299684539631e-11
+  },
+  {
+    "packedBytes": 228544,
+    "denseBytes": 5578944,
+    "name": "Gogi",
+    "sizes": [
+      51139,
+      21100,
+      8029,
+      2610
+    ],
+    "bytes": 609468,
+    "vertices": 28464,
+    "height": 1.2611083978096436,
+    "floor": 3.795620175460343e-10
+  },
+  {
+    "packedBytes": 211328,
+    "denseBytes": 5538176,
+    "name": "Hathi",
+    "sizes": [
+      50776,
+      21099,
+      8013,
+      2616
+    ],
+    "bytes": 617432,
+    "vertices": 28256,
+    "height": 1.7684326174626588,
+    "floor": 9.405683138659387e-11
+  },
+  {
+    "packedBytes": 221700,
+    "denseBytes": 6046404,
+    "name": "Komal",
+    "sizes": [
+      54609,
+      21096,
+      8029,
+      2613
+    ],
+    "bytes": 657600,
+    "vertices": 30849,
+    "height": 1.629272461671045,
+    "floor": 9.146467885911025e-10
+  },
+  {
+    "packedBytes": 232388,
+    "denseBytes": 5365892,
+    "name": "Goli",
+    "sizes": [
+      49385,
+      21100,
+      8030,
+      2619
+    ],
+    "bytes": 598848,
+    "vertices": 27377,
+    "height": 1.3853759758733153,
+    "floor": -1.6077449891557523e-10
+  },
+  {
+    "packedBytes": 212960,
+    "denseBytes": 5618144,
+    "name": "Taarak",
+    "sizes": [
+      50329,
+      21099,
+      8030,
+      2617
+    ],
+    "bytes": 614828,
+    "vertices": 28664,
+    "height": 1.797485352338953,
+    "floor": 1.703660939991148e-10
+  },
+  {
+    "packedBytes": 222020,
+    "denseBytes": 6262788,
+    "name": "Anjali",
+    "sizes": [
+      56842,
+      21096,
+      8030,
+      2608
+    ],
+    "bytes": 680272,
+    "vertices": 31953,
+    "height": 1.688354492203052,
+    "floor": -3.013973702423124e-10
+  },
+  {
+    "packedBytes": 213644,
+    "denseBytes": 5651660,
+    "name": "Jethalal",
+    "sizes": [
+      51770,
+      21100,
+      8024,
+      2619
+    ],
+    "bytes": 626008,
+    "vertices": 28835,
+    "height": 1.7224121094847291,
+    "floor": 6.390240149607497e-10
+  },
+  {
+    "packedBytes": 204068,
+    "denseBytes": 6185956,
+    "name": "Daya",
+    "sizes": [
+      55438,
+      21099,
+      8030,
+      2570
+    ],
+    "bytes": 659836,
+    "vertices": 31561,
+    "height": 1.5972900393429441,
+    "floor": -8.204491306384138e-10
+  },
+  {
+    "packedBytes": 210836,
+    "denseBytes": 5514068,
+    "name": "Champaklal",
+    "sizes": [
+      50365,
+      21099,
+      8027,
+      2616
+    ],
+    "bytes": 619224,
+    "vertices": 28133,
+    "height": 1.6529541023583132,
+    "floor": 3.7709176674473675e-10
+  },
+  {
+    "packedBytes": 230900,
+    "denseBytes": 5292980,
+    "name": "Tapu",
+    "sizes": [
+      48674,
+      21099,
+      8030,
+      2614
+    ],
+    "bytes": 598804,
+    "vertices": 27005,
+    "height": 1.3492431641389404,
+    "floor": 7.079209453935926e-10
+  },
+  {
+    "packedBytes": 212280,
+    "denseBytes": 5785528,
+    "name": "Iyer",
+    "sizes": [
+      51498,
+      21099,
+      8027,
+      2616
+    ],
+    "bytes": 625684,
+    "vertices": 29518,
+    "height": 1.7270507812393678,
+    "floor": -6.579647202892607e-11
+  },
+  {
+    "packedBytes": 250200,
+    "denseBytes": 6037976,
+    "name": "Babita",
+    "sizes": [
+      53692,
+      21100,
+      8025,
+      2614
+    ],
+    "bytes": 665232,
+    "vertices": 30806,
+    "height": 1.701904298116577,
+    "floor": 2.4951975779681092e-11
+  },
+  {
+    "packedBytes": 211936,
+    "denseBytes": 5768672,
+    "name": "Popatlal",
+    "sizes": [
+      51957,
+      21099,
+      8027,
+      2616
+    ],
+    "bytes": 630220,
+    "vertices": 29432,
+    "height": 1.7651367176807984,
+    "floor": 3.57600573118319e-10
+  },
+  {
+    "packedBytes": 200780,
+    "denseBytes": 5422732,
+    "name": "Abdul",
+    "sizes": [
+      49769,
+      21100,
+      8023,
+      2617
+    ],
+    "bytes": 593380,
+    "vertices": 27667,
+    "height": 1.713378906541211,
+    "floor": -7.2623917903379e-10
+  },
+  {
+    "packedBytes": 224328,
+    "denseBytes": 5573064,
+    "name": "Pinku",
+    "sizes": [
+      50370,
+      21100,
+      8030,
+      2616
+    ],
+    "bytes": 612652,
+    "vertices": 28434,
+    "height": 1.4792480455923218,
+    "floor": 7.332735633288907e-11
+  }
+]

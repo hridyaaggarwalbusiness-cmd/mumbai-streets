@@ -47,6 +47,8 @@ Run from the repository root with Node 22.12+ or 24, npm and Blender 4.3.2.
 
 - `python tests/life_gpu.py 4210 4221 test-output/resident-gpu.json --residents` compares two 30-resident builds at the court and shop for every graphics preset. The test rejects a software renderer.
 
+See the [resident comparisons and frame samples](checks/residents/README.md).
+
 ## Earlier review notes for the original rigs
 
 The first in-game review led to fixes for stripped garment UVs, trouser intersections, missing contact shadows, absent equipment and players turning away from the pitch. The second led to corrected skin and cloth UV bands, more space between shop customers, bat and ball timing, facing the carrom board and more distinct home furnishings. A close camera test also caught an incorrect culling sphere on quantized skins. The sphere now accounts for the GLB transform.

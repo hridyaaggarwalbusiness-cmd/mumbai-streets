@@ -1,3 +1,4 @@
+import { residentMaterial, residentRanges, retarget } from "./resident.js";
 import { match } from "./props.js";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -53,7 +54,8 @@ function detailRange(mesh, distant) {
   return (far) =>
     g.setDrawRange(far ? full.length : 0, far ? distant.count : full.length);
 }
-export function wardrobe(scene, site) {
+export function wardrobe(scene, site, renderer, camera) {
+  const fabric = residentMaterial(renderer);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const roughness = new T.DataTexture(
     new Uint8Array([
@@ -86,7 +88,10 @@ export function wardrobe(scene, site) {
         n.name,
         loader
           .loadAsync("./life/" + n.name + ".glb")
-          .then(({ scene: root, userData }) => {
+          .then(async ({ scene: root, userData }) => {
+            const modern = !!userData.levels,
+              material = modern ? await fabric() : surface;
+            let skin, select;
             root.name = n.name;
             root.visible = false;
             const b = {},
@@ -95,10 +100,13 @@ export function wardrobe(scene, site) {
             root.traverse((o) => {
               if (o.isBone) b[o.name] = o;
               if (o.isMesh) {
-                if (o.isSkinnedMesh)
+                if (modern && o.isSkinnedMesh) {
+                  skin = o;
+                  select = residentRanges(o, userData.levels, camera, renderer);
+                } else if (o.isSkinnedMesh)
                   details.push(detailRange(o, userData.distant));
                 o.material.dispose();
-                o.material = surface;
+                o.material = material;
                 o.receiveShadow = true;
                 // r152 does not refresh skin bounds while limbs move. Use a
                 // conservative local sphere shared by every pose of this rig.
@@ -114,8 +122,9 @@ export function wardrobe(scene, site) {
             shadow.scale.set(1.22, 1, 1.53);
             root.add(shadow);
             scene.add(root);
+            const adapter = modern ? retarget(b, skin, n) : null;
             const rest = b.hips.position.y,
-              lip = b.lip.position.y;
+              lip = b.lip?.position.y;
             let phase = n.i * 1.74,
               blend = 0,
               gesture = 0,
@@ -124,12 +133,16 @@ export function wardrobe(scene, site) {
               smile = 0,
               tension = 0,
               mouth = 0;
-            const neutral = b.gaze.position.clone();
-            const brows = [b.browL, b.browR].map((bone) => ({
-              bone,
-              y: bone.position.y,
-            }));
+            const neutral = b.gaze?.position.clone();
+            const brows = modern
+              ? []
+              : [b.browL, b.browR].map((bone) => ({
+                  bone,
+                  y: bone.position.y,
+                }));
             function expression(t, dt, look, speak, friendly, angry) {
+              if (adapter)
+                return adapter.express(t, dt, look, speak, friendly, angry);
               const ease = 1 - Math.exp(-dt * 9);
               smile = lerp(smile, +!!friendly, ease);
               tension = lerp(tension, +!!angry, ease);
@@ -174,7 +187,8 @@ export function wardrobe(scene, site) {
             function draw(dt, t, at, target, range) {
               root.visible = true;
               root.scale.setScalar(1);
-              detail(range > (distant ? 7 : 8.5));
+              if (modern) distant = select(range, at) > 1;
+              else detail(range > (distant ? 7 : 8.5));
               shadow.visible = range < 19;
               root.position.copy(at);
               const speed = Math.hypot(n.velocity.x, n.velocity.z);
@@ -236,13 +250,15 @@ export function wardrobe(scene, site) {
                   0.064 * Math.sin(beat),
                 n.upset ? 0.12 : 0.026 * breath,
               );
-              b.blink.scale.y = clamp(
-                Math.abs(((t + n.i * 0.31) % (3.1 + (n.i % 4) * 0.35)) - 0.12) *
-                  12,
-                0.05,
-                1,
-              );
-              if (!distant)
+              if (!modern)
+                b.blink.scale.y = clamp(
+                  Math.abs(
+                    ((t + n.i * 0.31) % (3.1 + (n.i % 4) * 0.35)) - 0.12,
+                  ) * 12,
+                  0.05,
+                  1,
+                );
+              if (modern || !distant)
                 expression(
                   t,
                   step,
@@ -345,9 +361,11 @@ export function wardrobe(scene, site) {
                   elbow.rotation.set(-1.79, -s * 0.37, 0);
                 }
               }
+              adapter?.pose(step, t, gesture, blend);
             }
             function ride(p, t) {
-              detail(false);
+              if (modern) select(1);
+              else detail(false);
               expression(t, 1 / 30, p.gaze || 0, false, p.wave, false);
               const inside = p.inside || 0,
                 seat = p.seated || 0,
@@ -371,7 +389,12 @@ export function wardrobe(scene, site) {
                 (p.gaze || 0) + 0.07 * Math.sin(t * 1.3),
                 0,
               );
-              b.blink.scale.y = clamp(Math.abs((t % 3.7) - 0.22) * 12, 0.05, 1);
+              if (!modern)
+                b.blink.scale.y = clamp(
+                  Math.abs((t % 3.7) - 0.22) * 12,
+                  0.05,
+                  1,
+                );
               for (const side of ["L", "R"]) {
                 const s = side === "L" ? 1 : -1;
                 const step = Math.sin(
@@ -404,6 +427,7 @@ export function wardrobe(scene, site) {
                   s * wave * 0.19,
                 );
               }
+              adapter?.pose(1 / 30, t, p.wave || 0, p.walk || 0);
             }
             return { root, draw, ride, b };
           })

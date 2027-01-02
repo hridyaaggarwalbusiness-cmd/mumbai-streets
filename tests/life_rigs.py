@@ -21,11 +21,16 @@ with sync_playwright() as engine:
           const mesh=m.root.getObjectByProperty('isSkinnedMesh',true)
           const g=mesh.geometry
           const full=g.drawRange.count
-          m.draw(.2,1,at,look,18)
+          const detailed=!!m.b.Hips
+          const original=G.camera.position.clone()
+          G.camera.position.copy(at);G.camera.position.z+=20
+          m.draw(.2,1,at,look,20)
           const far=g.drawRange.count, start=g.drawRange.start
-          m.draw(.2,1.2,at,look,2)
-          if(start!==full || g.index.array.subarray(start).some(i=>i>=g.attributes.position.count))throw Error(n.name+' invalid indices')
-          if(!(far<full*.65 && far>full*.2 && g.drawRange.count===full)) throw Error(n.name+' distance detail')
+          G.camera.position.copy(at);G.camera.position.z+=.5
+          m.draw(.2,1.2,at,look,.5)
+          G.camera.position.copy(original)
+          if((detailed?start<=full:start!==full) || g.index.array.subarray(full).some(i=>i>=g.attributes.position.count))throw Error(n.name+' invalid indices')
+          if(!(far<full*.65 && far>full*(detailed?.02:.2) && g.drawRange.count===full)) throw Error(n.name+' distance detail')
           m.root.updateMatrixWorld(true)
           for(const bone of Object.values(m.b))
             if(!bone.matrixWorld.elements.every(Number.isFinite)) throw Error(n.name+' '+bone.name)

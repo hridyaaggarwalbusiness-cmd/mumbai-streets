@@ -6,7 +6,15 @@ import { furnish } from "./home.js";
 import { raw, metres, distance } from "./places.js";
 import { societyFloor } from "../city/societyFloor.js";
 const key = "gulmohar.society.v1";
-export async function neighbourhood({ scene, site, shift, gps, limit }) {
+export async function neighbourhood({
+  scene,
+  site,
+  shift,
+  gps,
+  limit,
+  renderer,
+  camera,
+}) {
   const response = await fetch("./life/society.nav");
   if (!response.ok) throw Error("Society navigation unavailable");
   let memory = {};
@@ -20,7 +28,7 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
     limit,
   );
   const props = equipment(scene, site),
-    models = wardrobe(scene, site),
+    models = wardrobe(scene, site, renderer, camera),
     room = furnish(scene, site);
   const save = () => {
     try {

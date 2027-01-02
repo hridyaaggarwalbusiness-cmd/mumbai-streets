@@ -90,7 +90,7 @@ let life,lifeRequest;
 function loadLife(){
   const limit=still?Number(new URLSearchParams(location.search).get("residents")??30):30
   if(!limit)return
-  return lifeRequest??=api.life().then(({neighbourhood})=>neighbourhood({scene,site,shift,gps,limit})).then(system=>{
+  return lifeRequest??=api.life().then(({neighbourhood})=>neighbourhood({scene,site,shift,gps,limit,renderer,camera})).then(system=>{
     life=system;site.residents=life;dirty=true
     return system
   }).catch(e=>{console.warn("Society residents unavailable",e);lifeRequest=null})

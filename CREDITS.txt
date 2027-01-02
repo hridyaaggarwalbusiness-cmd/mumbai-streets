@@ -143,3 +143,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Society character production
+MakeHuman Community HM08 and system assets, released under CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Data Collection AB, Joel Palmius, Jonas Hauquier and MakeHuman contributors
+https://github.com/makehumancommunity/mpfb2/tree/9c4e3d58dda3e4b300818143049d997345bae2f9/src/mpfb/data
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+Remeshed and tailored body, clothing, eyes, hair, teeth, skin textures, shape targets and skin weights.

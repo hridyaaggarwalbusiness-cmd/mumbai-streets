@@ -28,6 +28,11 @@ function weave() {
   c.fillStyle = "#67483418";
   for (let x = 0; x < 256; x += 3) c.fillRect(x, 0, 1, 763);
   for (let y = 0; y < 763; y += 3) c.fillRect(0, y, 256, 1);
+  // The bottom band maps to the head and hands. Very low contrast grain
+  // keeps close-up lighting diffuse and the fabric pattern off bare skin.
+  c.fillStyle = "#572d2010";
+  for (let i = 0; i < 8200; i++)
+    c.fillRect((i * 37) % 256, 769 + ((i * 127) % 253), 1, 1);
   const texture = new T.CanvasTexture(canvas);
   texture.flipY = false;
   texture.colorSpace = T.SRGBColorSpace;
@@ -35,10 +40,20 @@ function weave() {
 }
 export function wardrobe(scene, site) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const roughness = new T.DataTexture(
+    new Uint8Array([
+      255, 212, 255, 255, 255, 198, 255, 255, 255, 207, 255, 255, 255, 147, 255,
+      255,
+    ]),
+    1,
+    4,
+  );
+  roughness.needsUpdate = true;
   const surface = new T.MeshStandardMaterial({
     vertexColors: true,
     map: weave(),
-    roughness: 0.68,
+    roughness: 1,
+    roughnessMap: roughness,
   });
   const ground = stairs(site);
   const shade = new T.MeshBasicMaterial({
@@ -60,13 +75,20 @@ export function wardrobe(scene, site) {
             root.name = n.name;
             root.visible = false;
             const b = {};
+            root.updateMatrixWorld(true);
             root.traverse((o) => {
               if (o.isBone) b[o.name] = o;
               if (o.isMesh) {
                 o.material.dispose();
                 o.material = surface;
                 o.receiveShadow = true;
-                o.frustumCulled = false;
+                // r152 does not refresh skin bounds while limbs move. Use a
+                // conservative local sphere shared by every pose of this rig.
+                o.boundingSphere = new T.Sphere(
+                  new T.Vector3(0, 0.96, 0),
+                  1.48,
+                ).applyMatrix4(o.matrixWorld.clone().invert()); // undo gltfpack quantization
+                o.frustumCulled = true;
               }
             });
             const shadow = new T.Mesh(disc, shade);
@@ -82,6 +104,8 @@ export function wardrobe(scene, site) {
               age = 1;
             function draw(dt, t, at, target, range) {
               root.visible = true;
+              root.scale.setScalar(1);
+              shadow.visible = true;
               root.position.copy(at);
               const speed = Math.hypot(n.velocity.x, n.velocity.z);
               const yaw = Math.atan2(target.x - at.x, target.z - at.z);
@@ -99,14 +123,18 @@ export function wardrobe(scene, site) {
               const walk = clamp(speed / n.pace, 0, 1);
               phase += speed * step * (n.kid ? 6.6 : 4.78 + (n.i % 4) * 0.15);
               blend = lerp(blend, walk, Math.min(1, step * 9));
-              const beat = t * 2.34 + n.i,
+              const beat = t * (2.13 + (n.i % 5) * 0.09) + n.i,
                 breath = Math.sin(beat * 0.76),
                 swing = Math.sin(phase) * blend;
-              const action = n.state === "doing" ? n.action : "";
+              const action = n.state === "doing" && !n.talk ? n.action : "";
               const speaking = n.speaking > 0;
               const chatting = speaking || n.talk || n.greet > 0;
               const dance = action === "garba",
                 wash = action === "clean";
+              const strike =
+                action === "carrom"
+                  ? Math.exp(-((((t + n.slot * 2.6) % 5.2) - 1.2) ** 2) * 6)
+                  : 0;
               const reach =
                 wash ||
                 action === "store" ||
@@ -127,13 +155,13 @@ export function wardrobe(scene, site) {
                 0.027 +
                   0.019 * breath +
                   (wash ? 0.32 : 0) +
-                  (action === "carrom" ? 0.4 : 0),
+                  (action === "carrom" ? 0.4 + 0.32 * strike : 0),
                 -0.21 * swing,
                 0.025 * Math.sin(beat) + 0.04 * swing,
               );
               b.head.rotation.set(
                 (speaking ? 0.073 * Math.sin(beat * 3) : 0.016 * breath) +
-                  (wash ? 0.21 : 0),
+                  (wash || action === "carrom" ? 0.21 : 0),
                 clamp(turn(yaw - root.rotation.y), -0.72, 0.72) +
                   0.064 * Math.sin(beat),
                 n.upset ? 0.12 : 0.026 * breath,
@@ -221,9 +249,74 @@ export function wardrobe(scene, site) {
                   s * 0.07,
                   -s * use * 0.28,
                 );
+                if (action === "cricket" && n.slot === 0 && s === -1) {
+                  arm.rotation.x = -0.33 - 0.32 * hit;
+                  elbow.rotation.x = -0.48 - 0.36 * hit;
+                  b.spine.rotation.y += 0.38 * (hit - 0.3);
+                }
+                if (action === "carrom" && s === -1) {
+                  arm.rotation.x = -0.27 - strike * 0.26;
+                  elbow.rotation.x = -0.39 + 0.19 * strike;
+                }
+                if (action === "prayer") {
+                  arm.rotation.set(-0.46, 0, -s * 0.37);
+                  elbow.rotation.set(-1.79, -s * 0.37, 0);
+                }
               }
             }
-            return { root, draw, b };
+            function ride(p, t) {
+              const inside = p.inside || 0,
+                seat = p.seated || 0,
+                duck = p.duck || 0;
+              const scale = 1 - 0.12 * inside;
+              const gait = (p.walk || 0) * Math.sin(p.stride || 0);
+              root.visible = true;
+              root.scale.setScalar(scale);
+              root.position.set(
+                p.x,
+                p.y + inside * (0.928 - rest * scale) - duck * 0.085,
+                p.z,
+              );
+              root.rotation.y = p.yaw;
+              shadow.visible = inside < 0.1;
+              b.hips.position.y = rest;
+              b.hips.rotation.y = 0;
+              b.spine.rotation.set(0.57 * duck + 0.11 * seat, 0, 0.03 * gait);
+              b.head.rotation.set(
+                -0.26 * duck,
+                (p.gaze || 0) + 0.07 * Math.sin(t * 1.3),
+                0,
+              );
+              b.blink.scale.y = clamp(Math.abs((t % 3.7) - 0.22) * 12, 0.05, 1);
+              for (const side of ["L", "R"]) {
+                const s = side === "L" ? 1 : -1;
+                const step = Math.sin(
+                  Math.PI * ((s < 0 ? p.first : p.last) || 0),
+                );
+                const wave = s < 0 ? p.wave || 0 : 0;
+                const knee =
+                  0.14 +
+                  1.36 * inside +
+                  0.67 * step +
+                  0.42 * Math.max(0, gait * s);
+                const thigh =
+                  -0.34 * gait * s - 0.08 - 1.48 * inside - 0.92 * step;
+                b["thigh" + side].rotation.x = thigh;
+                b["shin" + side].rotation.x = knee;
+                b["foot" + side].rotation.x = -thigh - knee;
+                b["arm" + side].rotation.set(
+                  0.33 * s * gait - 0.37 * seat - wave * 0.92,
+                  0,
+                  s * (0.12 + wave * 0.85),
+                );
+                b["elbow" + side].rotation.set(
+                  -0.27 - 0.89 * seat - 1.17 * wave,
+                  0,
+                  s * wave * 0.19,
+                );
+              }
+            }
+            return { root, draw, ride, b };
           }),
       );
     return pool.get(n.name);

@@ -361,7 +361,14 @@ function makeRiders(S) {
       const a=cast[i],p=a.pending;
       if(!p)continue;
       a.pending=null;
-      p.y+=contact.y;const far=Math.hypot(p.x-S.x,p.z+S.z)>15, seated=S.phase==="ON_TRIP";
+      p.y+=contact.y;
+      // A society booking keeps its own skin. Retain the existing cab pose,
+      // boarding timeline, kerb alignment and payment state machine.
+      if(i===0&&current.resident&&site.residents?.passengerPose(current.resident,p)){
+        a.root.visible=false
+        continue
+      }
+      const far=Math.hypot(p.x-S.x,p.z+S.z)>15, seated=S.phase==="ON_TRIP";
       const interval=far?.1:seated?1/30:0;
       if(a.posePhase!==S.phase || a.sky!==S.weather || S.clock-a.poseTime+1e-6>=interval){
         render(a,i,p);

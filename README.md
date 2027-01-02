@@ -17,6 +17,10 @@ Use a desktop browser with WebGL 2 and hardware acceleration. On the hosted vers
 
 Stop without an active fare and press **F**. Use WASD, the mouse, Shift to sprint, Ctrl to crouch, Space to jump and **E** to interact. Press **P** to locate your parked auto. Return to its driver opening and press **F** to drive again. See the [walking tour, controls and verification instructions](docs/driver-notes.md).
 
+## Living Gokuldham
+
+In the society, press **J** beside a neighbour to talk. Press **E** at the Gada staircase door to visit the shared home. See [society controls, asset rebuilds and tests](docs/living-society.md).
+
 ## Cinematic lighting
 
 For a close shot, stop, press **1** and **C**, then drag and scroll over the game. Press **H** to hide the instruments. Press **9** for wet streets and illuminated signs, **8** for morning mist or **7** for sun. **V** records silent video on supported browsers.

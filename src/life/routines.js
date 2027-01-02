@@ -209,6 +209,8 @@ export function routine(n, hour, occasion, random = Math.random) {
       : home.entrance;
   const task = (action, place = action, slot = 0) => ({ action, place, slot });
   if (name === "Abdul") return task("store");
+  if ((hour < 6 || hour >= 22) && ["Salim", "Dev"].includes(name))
+    return task("watch", "soda", i % 2);
   if (hour < 6 || hour >= 22)
     return task("home", name === "Pinku" ? "work" : room);
   if (hour < 8.5)
@@ -267,14 +269,28 @@ export function destination(n, task, points) {
   }
   if (["store", "work", "clean", "home", "balcony"].includes(task.action))
     return [x, y, z];
-  if (task.place === "carrom") return [x + (j ? 34 : 0), y, z + j * 11];
+  if (task.place === "carrom") return j ? [1127, y, 1183] : [1131, y, 1148];
+  if (task.place === "soda") {
+    const spots = [
+      [304, 1470],
+      [330, 1445],
+      [361, 1465],
+      [384, 1500],
+      [318, 1513],
+      [298, 1544],
+      [372, 1550],
+      [340, 1575],
+    ];
+    const [u, v] = spots[n.i % spots.length];
+    return [u, y, v];
+  }
   const radius =
     task.place === "prayer"
       ? 14
       : task.place === "customer"
         ? 16
-        : task.place === "soda"
-          ? 31
+        : task.place === "walk"
+          ? 70
           : 50;
   const angle = j ? j * 1.96 : n.i * 2.4;
   return [x + radius * Math.cos(angle), y, z + radius * Math.sin(angle)];

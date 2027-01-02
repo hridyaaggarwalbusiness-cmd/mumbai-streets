@@ -41,12 +41,30 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
     car,
     horn = false,
     inFlight = 0,
-    hidden = false;
+    passenger = null,
+    pose = null;
   function update(dt, w, vehicle, speed, hide) {
     car = vehicle;
     walk = w;
     observer = local(w || car);
-    hidden = hide;
+    const booked = shift.booking?.name || shift.ride?.resident;
+    if (passenger && passenger.name !== booked) {
+      passenger.booked = passenger.ride = false;
+      if (passenger.paid) passenger.record.trust++;
+      passenger.paid = false;
+      sim.choose(passenger);
+      passenger = null;
+    }
+    if (booked && !passenger) {
+      passenger = sim.people.find((n) => n.name === booked);
+      if (passenger) passenger.booked = true;
+    }
+    if (passenger) {
+      if (shift.phase === "COMPLETED" && !shift.ride?.cancelled)
+        passenger.paid = true;
+      passenger.ride = !!(shift.ride?.resident || shift.candidate?.resident);
+      if (passenger.ride) passenger.hidden = true;
+    }
     const auto = local(car);
     auto.heading = car.heading + site.yaw;
     sim.update(dt, observer, auto, site.gate, !!w);
@@ -107,7 +125,13 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
         n.partner && !n.partner.hidden
           ? world(raw(n.partner.p))
           : world(sim.points.mosaic);
-      if (n.talk || (n.greet > 0 && !["clean", "cricket"].includes(n.action)))
+      if (
+        n.talk ||
+        (n.greet > 0 &&
+          !["clean", "cricket", "carrom", "customer", "store"].includes(
+            n.action,
+          ))
+      )
         target = viewer;
       else if (n.state === "doing") {
         const look = {
@@ -123,11 +147,16 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
       props(n, sim.now);
       n.model.draw(clock, sim.now, at, target, n.range);
     }
+    if (pose) {
+      pose.actor.model.ride(pose.p, sim.now);
+      pose = null;
+    }
     if (closest && inFlight < 2) stream(closest);
     clock = 0;
   }
   function contact(x, z, y, r) {
-    if (!observer) return;
+    if (!observer || Math.hypot(x - site.center.x, z - site.center.z) > 72)
+      return;
     const p = local({ x, y, z });
     let hit;
     sim.nearby(p, r + 0.52, (n) => {
@@ -170,6 +199,12 @@ export async function neighbourhood({ scene, site, shift, gps, limit }) {
     ready,
     contact,
     blocks,
+    passengerPose(name, p) {
+      const actor = sim.people.find((n) => n.name === name);
+      if (!actor?.model) return false;
+      pose = { actor, p };
+      return true;
+    },
     key: ui.key,
     honk() {
       horn = true;

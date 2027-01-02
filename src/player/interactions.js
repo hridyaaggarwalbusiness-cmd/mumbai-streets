@@ -38,6 +38,7 @@ export function interactions({site,scene,control,toast,buy,audio}){
   message('clubhouse','Look around clubhouse','The veranda overlooks the courtyard')
   message('gada-foot','Check staircase','Gada residence · first floor')
   add('gada-door','Visit Gada family · B101–B104',w=>{
+    if(!site.residents)return toast('Gada family · please try again in a moment')
     audio.cue('knock',w)
     w.gada={...savedPose(w),first:w.first}
     const angle=-site.yaw

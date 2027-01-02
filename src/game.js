@@ -168,7 +168,7 @@ function update(dt) {
   population.step(walker?footRoad():contact,person||cabPose(),dt,time,walker?cabPose():null);
   shift.tick(dt,ox,oz,ov,oh);
   curtains(dt);
-  if(!life&&Math.hypot(x-site.center.x,z+site.center.z)<105)loadLife()
+  if(!life&&Math.hypot((walker?.x??x)-site.center.x,(walker?.z??-z)-site.center.z)<105)loadLife()
   life?.update(dt,walker,cabPose(),v,!hud||player.ui.page||!!walker?.board)
 }
 // The exterior has one-sided canvas panels. A lined interior frames the rear

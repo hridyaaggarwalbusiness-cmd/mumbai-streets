@@ -3,6 +3,26 @@ const asks = [
   "Bhide ko bolna, meeting saat baje hai.",
   "Abdul ko yaad dilaana, soda mein baraf kam.",
 ];
+const exchanges = {
+  cricket: [
+    ["Ek aur over?", "Haan, par batting meri!"],
+    ["Ball scooter ke paas gayi kya?", "Nahi, Pinku ne rok li!"],
+    ["Chaar run!", "Arre, boundary ke pehle pakdi thi!"],
+  ],
+  balcony: [
+    ["Aaj subah ki chai yahin piyein?", "Haan, kitni thandi hawa hai!"],
+  ],
+  watch: [["Gate band kiya?", "Haan, bas doodhwaale ka intezaar hai."]],
+  soda: [
+    ["Aaj masala soda kaisa hai?", "Thoda aur nimbu hota toh maza aa jaata!"],
+    ["Ek aur round?", "Pehle pichhla hisaab toh chuka do."],
+  ],
+  walk: [["Aaj kitne chakkar hue?", "Bas do, ek aur lagaate hain."]],
+  customer: [["Abdul, kal ka akhbaar hai?", "Haan, counter pe rakha hai."]],
+  prayer: [["Aarti ka samay ho gaya?", "Bas, do minute mein."]],
+  carrom: [["Queen ka cover?", "Pehle striker toh do!"]],
+  meeting: [["Kal paani kab aayega?", "Notice board par saat baje likha hai."]],
+};
 const button = (label, click) => {
   const b = document.createElement("button");
   b.type = "button";
@@ -25,7 +45,8 @@ export function dialogue(sim, shift, gps, memory, save) {
     until = 0,
     lastLine = "",
     keys = [],
-    ambient = 0;
+    ambient = 0,
+    answer = null;
   function show(line, options = [], seconds = 4) {
     until = sim.now + seconds;
     lastLine = line;
@@ -87,7 +108,9 @@ export function dialogue(sim, shift, gps, memory, save) {
             n,
             repeat
               ? "Sab badhiya, Arjun. Tum sunao, aaj kitni sawaari mili?"
-              : n.line,
+              : n.kid
+                ? "Aaj match ke baad sab milke soda piyenge!"
+                : "Mast! Tum batao, aaj traffic kaisa hai?",
             1,
           ),
       ],
@@ -102,7 +125,13 @@ export function dialogue(sim, shift, gps, memory, save) {
         },
       ],
     ];
-    if (n.start && !shift.ride && shift.money.data.active && !shift.booking) {
+    if (
+      n.start &&
+      (memory.reputation ?? 0) > -6 &&
+      !shift.ride &&
+      shift.money.data.active &&
+      !shift.booking
+    ) {
       options.push([
         "3  Auto chahiye?",
         () => {
@@ -111,6 +140,7 @@ export function dialogue(sim, shift, gps, memory, save) {
           gps.select(from);
           n.action = "pickup";
           n.state = "travel";
+          n.booked = true;
           n.to = metres(sim.points.work);
           n.agent.requestMoveTarget(n.to);
           say(n, "Haan! " + from.name + " par milte hain. Meter se chalenge.");
@@ -118,13 +148,14 @@ export function dialogue(sim, shift, gps, memory, save) {
       ]);
     }
     options.push(["Esc  Phir milenge", close]);
-    const intro = n.upset
-      ? "Arjun, zara aaraam se!"
-      : repeat
-        ? r.trust > 2
-          ? "Arjun, mere dost! Chai piyoge?"
-          : "Phir mil gaye, Arjun!"
-        : n.line;
+    const intro =
+      n.upset || r.trust <= -2
+        ? "Arjun, zara aaraam se!"
+        : repeat
+          ? r.trust > 2
+            ? "Arjun, mere dost! Chai piyoge?"
+            : "Phir mil gaye, Arjun!"
+          : n.line;
     show(n.name + " · " + intro, options, Infinity);
   }
   function key(k) {
@@ -155,10 +186,15 @@ export function dialogue(sim, shift, gps, memory, save) {
     let best = 2.12,
       speaker;
     sim.nearby(observer, 10, (n) => {
-      if (n.hidden || !n.model) return;
+      if (n.hidden || !n.model || n.link || n.ride) return;
       const d = distance(n.p, observer);
       const score = d - (memory.errand?.to === n.name ? 2 : 0);
-      if (walking && d < 2.12 && score < best && Math.abs(n.p.y - observer.y) < 0.9) {
+      if (
+        walking &&
+        d < 2.12 &&
+        score < best &&
+        Math.abs(n.p.y - observer.y) < 0.9
+      ) {
         candidate = n;
         best = score;
       }
@@ -188,6 +224,8 @@ export function dialogue(sim, shift, gps, memory, save) {
       }
       if (
         !speaker &&
+        !horn &&
+        speed <= 5.6 &&
         d < 8 &&
         n.state === "doing" &&
         n.partner &&
@@ -205,29 +243,29 @@ export function dialogue(sim, shift, gps, memory, save) {
       if (lastLine !== label) show(label, [["Baat karein", talk]], Infinity);
     } else {
       if (lastLine.startsWith("J  ")) close();
-      if (speaker?.partner && t > ambient) {
+      if (t < ambient) return;
+      if (answer) {
+        const { who, line, expires } = answer;
+        answer = null;
+        if (t < expires && !who.hidden && who.range < 9) {
+          who.speaking = 3;
+          show(who.name + " · " + line, [], 3.2);
+          ambient = t + 8;
+          return;
+        }
+      }
+      if (speaker?.partner) {
         const a = speaker,
           b = a.partner,
           scene = sim.occasion;
+        const set = exchanges[a.action] || exchanges.meeting;
+        const turn = (a.record.turn = Number(a.record.turn || 0) + 1);
         const lines =
-          scene?.id === a.action
-            ? scene.lines
-            : a.action === "cricket"
-              ? ["Ek aur over?", "Haan, par batting meri!"]
-              : a.action === "soda"
-                ? ["Soda mein namak daalun?", "Haan, aur thoda nimbu bhi."]
-                : [
-                    a.line.replace(/Arjun( bhai)?[!,]? /, ""),
-                    "Achha? Chalo, phir milte hain!",
-                  ];
-        const part = a.record.turn ? 1 : 0;
-        a.record.turn = !part;
-        const who = part ? b : a;
-        who.speaking = 3;
-        ambient = t + (part ? 11 : 3.5);
-        a.record.friends[b.name] =
-          (a.record.friends[b.name] || 0) + (a.action === "argument" ? -1 : 1);
-        show(who.name + " · " + lines[part], [], 3.3);
+          scene?.id === a.action ? scene.lines : set[(turn - 1) % set.length];
+        a.speaking = 3;
+        ambient = t + 3.4;
+        answer = { who: b, line: lines[1], expires: t + 6 };
+        show(a.name + " · " + lines[0], [], 3.3);
       }
     }
   }

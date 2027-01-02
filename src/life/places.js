@@ -86,7 +86,7 @@ export function places(layout) {
     store: [493, 8, 1541],
     customer: [412, 1, 1525],
     soda: [352, 1, 1478],
-    work: [342, 1, 1660],
+    work: [282, 1, 1660],
     pitch: [1280, 1, 700],
     inspect: [715, 1, 937],
     clean: [1985, 1, 541],

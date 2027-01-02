@@ -1,0 +1,7 @@
+{"day":1,"seconds":2159.9999999986157,"jsHeap":8818400,"wasm":67108864,"saveBytes":5488}
+{"day":2,"seconds":4319.999999996651,"jsHeap":8956552,"wasm":67108864,"saveBytes":6168}
+{"day":3,"seconds":6479.999999994687,"jsHeap":9033448,"wasm":67108864,"saveBytes":6812}
+{"day":4,"seconds":8640.000000002909,"jsHeap":9060768,"wasm":67108864,"saveBytes":7352}
+{"day":5,"seconds":10800.000000050057,"jsHeap":9083864,"wasm":67108864,"saveBytes":7842}
+{"day":6,"seconds":12960.000000097205,"jsHeap":9209304,"wasm":67108864,"saveBytes":8107}
+ms per tick 0.055252610558641974

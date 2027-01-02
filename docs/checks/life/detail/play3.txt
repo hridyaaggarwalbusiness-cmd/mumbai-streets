@@ -1,0 +1,18 @@
+conversation Bhide · Arjun, gate ke saamne parking mana hai. Sakharam ko bhi maine side mein lagaya hai!
+1 Kya haal hai?
+2 Madad karun?
+Esc Phir milenge
+message delivered
+home {'x': 1498.000000000007, 'z': 107.16845184840622}
+clearance 0.5551321531934165
+visit 1 19
+clearance 0.5551036838411492
+visit 2 19
+clearance 0.5551321531934165
+visit 3 19
+ride prompt Taarak · Dost ki mushkil suljhaun ya apni kavita poori karun?
+1 Kya haal hai?
+2 Madad karun?
+3 Auto chahiye?
+Esc Phir milenge
+passenger ['ON_TRIP', 'Taarak']

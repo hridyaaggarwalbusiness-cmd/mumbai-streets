@@ -1,0 +1,25 @@
+[["Bhide", 5271, 1460], ["Abdul", 5219, 1452], ["Tapu", 5200, 1456], ["Sonu", 5353, 1494], ["Goli", 5201, 1456], ["Gogi", 4904, 1368], ["Pinku", 5396, 1506], ["Jethalal", 5453, 1524], ["Daya", 5299, 1482], ["Champaklal", 5364, 1492], ["Madhavi", 5299, 1482], ["Sodhi", 6205, 1736], ["Roshan", 5712, 1594], ["Hathi", 5452, 1526], ["Komal", 5794, 1620], ["Taarak", 5563, 1556], ["Anjali", 5065, 1418], ["Iyer", 6137, 1718], ["Babita", 5712, 1598], ["Popatlal", 5775, 1612], ["Farah", 5713, 1598], ["Vivek", 6128, 1714], ["Lata", 5364, 1498], ["Dev", 5054, 1412], ["Renu", 5713, 1594], ["Salim", 5283, 1467], ["Nisha", 5298, 1482], ["Ravi", 5532, 1548], ["Mira", 6003, 1678], ["Vinod", 4874, 1356]]
+1 {"pool": 30, "geometries": 233, "textures": 71}
+2 {"pool": 30, "geometries": 293, "textures": 88}
+3 {"pool": 30, "geometries": 308, "textures": 90}
+4 {"pool": 30, "geometries": 308, "textures": 90}
+5 {"pool": 30, "geometries": 310, "textures": 90}
+6 {"pool": 30, "geometries": 310, "textures": 90}
+7 {"pool": 30, "geometries": 311, "textures": 90}
+8 {"pool": 30, "geometries": 311, "textures": 90}
+9 {"pool": 30, "geometries": 318, "textures": 91}
+10 {"pool": 30, "geometries": 318, "textures": 91}
+11 {"pool": 30, "geometries": 320, "textures": 91}
+12 {"pool": 30, "geometries": 320, "textures": 91}
+13 {"pool": 30, "geometries": 320, "textures": 91}
+14 {"pool": 30, "geometries": 321, "textures": 91}
+15 {"pool": 30, "geometries": 321, "textures": 91}
+16 {"pool": 30, "geometries": 321, "textures": 91}
+17 {"pool": 30, "geometries": 321, "textures": 91}
+18 {"pool": 30, "geometries": 321, "textures": 91}
+19 {"pool": 30, "geometries": 321, "textures": 91}
+20 {"pool": 30, "geometries": 324, "textures": 91}
+21 {"pool": 30, "geometries": 324, "textures": 91}
+22 {"pool": 30, "geometries": 324, "textures": 91}
+23 {"pool": 30, "geometries": 324, "textures": 91}
+24 {"pool": 30, "geometries": 324, "textures": 91}

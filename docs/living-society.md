@@ -36,3 +36,5 @@ Run from the repository root with Node 22.12+ or 24, npm and Blender 4.3.2.
 The first in-game review led to fixes for stripped garment UVs, trouser intersections, missing contact shadows, absent equipment and players turning away from the pitch. The second led to corrected skin and cloth UV bands, more space between shop customers, bat and ball timing, facing the carrom board and more distinct home furnishings. A close camera test also caught an incorrect culling sphere on quantized skins. The sphere now accounts for the GLB transform.
 
 The characters are stylized procedural models. Hair is sculpted geometry and expressions use bones. Cricket, washing and carrom are timed activity animations. No ball or cloth physics is simulated. Doors with private interiors use thresholds, and work and school take place offscreen. Stress testing on a hardware GPU, long-session memory profiling and a production character art pass remain open.
+
+See the [production build measurements and raw samples](checks/life/README.md).

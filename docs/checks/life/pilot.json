@@ -1,0 +1,307 @@
+{
+  "browser": "156.0.8078.79",
+  "errors": [],
+  "views": {
+    "court": {
+      "rows": [
+        {
+          "ms": 425.70000000006985,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 224515307,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 355.5999999999767,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 225772955,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 355.9000000000233,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 227201815,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 395.9000000000233,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 228513435,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 361.89999999990687,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 229923619,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 373.19999999995343,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 231277359,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 426,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 232580163,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 458.80000000004657,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 233751799,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 349.70000000006985,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 235105967,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 382.10000000009313,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 236349991,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 378.9000000000233,
+          "calls": 216,
+          "triangles": 297728,
+          "heap": 237729623,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 395.5999999999767,
+          "calls": 208,
+          "triangles": 291532,
+          "heap": 238891483,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 491.79999999993015,
+          "calls": 208,
+          "triangles": 291532,
+          "heap": 240155443,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 402.69999999995343,
+          "calls": 208,
+          "triangles": 291532,
+          "heap": 214093847,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 415.70000000006985,
+          "calls": 208,
+          "triangles": 291532,
+          "heap": 215184167,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 395,
+          "calls": 208,
+          "triangles": 291532,
+          "heap": 216432847,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 415.10000000009313,
+          "calls": 207,
+          "triangles": 291340,
+          "heap": 217654015,
+          "textures": 71,
+          "geometries": 246
+        },
+        {
+          "ms": 397.9000000000233,
+          "calls": 205,
+          "triangles": 291230,
+          "heap": 218911879,
+          "textures": 71,
+          "geometries": 246
+        }
+      ],
+      "mean": 398.75000000001296,
+      "fps": 2.50783699059553
+    },
+    "shop": {
+      "rows": [
+        {
+          "ms": 580.3999999999069,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 225748596,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 538.4000000000233,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 227266784,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 534.4000000000233,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 228819564,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 601.2000000000698,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 230332120,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 534.0999999999767,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 231850652,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 567.7000000000698,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 233407172,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 635.6999999999534,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 234959860,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 562.3000000000466,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 236470704,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 601.9000000000233,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 237985276,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 567.3000000000466,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 239493696,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 645,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 239937652,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 549.4000000000233,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 214215708,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 524.7000000000698,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 213861168,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 594.6999999999534,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 215552200,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 564.2000000000698,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 213471296,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 564.9000000000233,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 213121772,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 634.8000000000466,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 213783540,
+          "textures": 74,
+          "geometries": 285
+        },
+        {
+          "ms": 603.5999999999767,
+          "calls": 255,
+          "triangles": 516908,
+          "heap": 213468880,
+          "textures": 74,
+          "geometries": 285
+        }
+      ],
+      "mean": 578.0388888889057,
+      "fps": 1.7299874095360246
+    }
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}
